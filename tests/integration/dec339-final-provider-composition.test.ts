@@ -393,7 +393,27 @@ test("DEC339 final integration: controller HTTP same-ID update, durable Changes,
     assert.equal(provider.applied.length, 0);
     const one = "changed-first\nmiddle\nlast\n";
     await edit(a, one); await update(a, provider, one, "upload-update");
-    await run(a); assert.deepEqual(await run(b), ["download-update"]);
+    await run(a);
+    // Failed HTTP Changes replay cannot advance trusted state or mutate either copy.
+    const prior = await authority(b);
+    const fence = await b.inventory.continuityRootHint(); assert.ok(fence);
+    const before = await b.inventory.publicationSnapshot(fence);
+    if (before.status !== "trusted-fence") throw new Error("prior inventory untrusted");
+    const writes = provider.applied.length;
+    provider.refuseChanges = true;
+    try {
+      assert.equal(await b.controller.previewManual(), undefined);
+      assert.equal(b.controller.currentSurface().status.kind, "recovery-required");
+      assert.equal((await authority(b)).changeCursor, prior.changeCursor);
+      const after = await b.inventory.publicationSnapshot(fence);
+      if (after.status !== "trusted-fence") throw new Error("inventory lost after failed replay");
+      assert.equal(after.value.activeGeneration, before.value.activeGeneration);
+      assert.equal(after.value.canonicalCursor, before.value.canonicalCursor);
+      assert.deepEqual(b.local.files.get(String(PATH)), encode(initial));
+      assert.deepEqual(provider.bytes, encode(one));
+      assert.equal(provider.applied.length, writes);
+    } finally { provider.refuseChanges = false; }
+    assert.deepEqual(await run(b), ["download-update"]);
     await stateProof(a, provider, one); await stateProof(b, provider, one);
     const two = "changed-first\nmiddle\nchanged-last\n";
     await edit(b, two); await update(b, provider, two, "upload-update");

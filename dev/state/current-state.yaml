@@ -2840,7 +2840,7 @@ dec339_final_integration_planning_2026_11_25:
   next_action: "OWNER_AUTHORIZE_BOUNDED_INTEGRATION_BRANCH_ASSEMBLY_AND_SOFTWARE_QUALIFICATION"
  
 dec339_final_integration_execution_2026_11_25:
-  status: "ASSEMBLED_TEST_AUTHORING_PENDING_PHXCI_QUALIFICATION"
+  status: "INTEGRATION_CANDIDATE_READY_FOR_INITIAL_PHXCI"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC339_DEC362_FINAL_INTEGRATION"
   handoff-count: 0
@@ -2861,7 +2861,9 @@ dec339_final_integration_execution_2026_11_25:
   integration_candidate_execution_authorized: true
   integration_merge_reconciliation: "MASTER_ONLY_IDEA_GITIGNORE_RETAINED_NO_SHIPPING_CHANGE"
   new_test: "tests/integration/dec339-final-provider-composition.test.ts"
-  test_authoring_status: "INITIAL_NATIVE_REGRESSION_AUTHORED_NOT_EXECUTED"
+  test_authoring_status: "NATIVE_PROVIDER_COMPOSITION_AND_FAILED_CHANGES_ORACLES_AUTHORED_NOT_EXECUTED"
+  source_readiness: "STATIC_REVIEW_COMPLETE_RUNTIME_NOT_VERIFIED"
+  source_readiness_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-final-integration-source-readiness-2026-11-25.md"
   phxci_runtime_pin: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   qualification: "PENDING_NO_NEW_EXECUTION"
   reviewer_status: "NOT_HANDED_OFF"
@@ -2873,4 +2875,4 @@ dec339_final_integration_execution_2026_11_25:
   physical_testing_authorized: false
   live_drive_vault_device_operations_authorized: false
   installation_promotion_release_authorized: false
-  next_action: "FINISH_INTEGRATED_TEST_ADEQUACY_AND_SOURCE_READINESS_THEN_EXACT_CANDIDATE_PHXCI"
+  next_action: "INITIAL_EXACT_CANDIDATE_PHXCI_SOFTWARE_ONLY_OWNER_LAUNCH"
