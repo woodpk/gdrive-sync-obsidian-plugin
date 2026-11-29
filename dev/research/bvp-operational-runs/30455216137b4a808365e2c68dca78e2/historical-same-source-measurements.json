@@ -1,0 +1,1651 @@
+{
+  "provenance": {
+    "kind": "HISTORICAL_SAME_SOURCE_PHXCI_NOT_DIRECT_OPERATIONAL_MEASUREMENTS",
+    "source": "b40c7b914dc24410c73e7bf04f791231130831e9",
+    "run": "7962480e-c22a-4bc3-977f-778651cfbb86",
+    "evidenceCommit": "0817b0e731e8243314b9caf98d630cf37da16356",
+    "resultBlob": "a6a86c4a745faecdc633a21a0e04aec70fe3f70f",
+    "stage": "test-focused",
+    "extraction": "Verbatim diagnostic JSON values parsed from original stdout; no new execution."
+  },
+  "rows": {
+    "BU02_SIMULATED_LIFECYCLE": [
+      {
+        "enabled": false,
+        "setupStorage": [
+          {
+            "authority": 1942,
+            "inventory": 0
+          },
+          {
+            "authority": 1942,
+            "inventory": 0
+          }
+        ],
+        "steady": {
+          "requests": 15,
+          "categories": {
+            "account": 3,
+            "exact-id": 5,
+            "domain-list": 6,
+            "changes": 1
+          },
+          "responsePayloadBytes": 3180,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 3330,
+          "providerElapsedMs": 0.7496000000001004,
+          "wallMs": 20.5766000000001,
+          "cpuMs": 32,
+          "heapBefore": 14645384,
+          "heapAfter": 14515728,
+          "rssBefore": 63148032,
+          "rssAfter": 63361024,
+          "storage": [
+            {
+              "authority": 1942,
+              "inventory": 0
+            },
+            {
+              "authority": 1942,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "steadyPreview": {
+          "requests": 17,
+          "categories": {
+            "account": 3,
+            "exact-id": 4,
+            "domain-list": 6,
+            "cursor": 1,
+            "parent-list": 2,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 3004,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 3798,
+          "providerElapsedMs": 0.8034000000004653,
+          "wallMs": 8.462600000000066,
+          "cpuMs": 0,
+          "heapBefore": 14535776,
+          "heapAfter": 15374808,
+          "rssBefore": 63361024,
+          "rssAfter": 63377408,
+          "storage": [
+            {
+              "authority": 1942,
+              "inventory": 0
+            },
+            {
+              "authority": 1942,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "upload": {
+          "requests": 37,
+          "categories": {
+            "account": 7,
+            "exact-id": 9,
+            "domain-list": 14,
+            "changes": 1,
+            "parent-list": 5,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 7492,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 8686,
+          "providerElapsedMs": 2.9178000000003976,
+          "wallMs": 61.03020000000015,
+          "cpuMs": 62,
+          "heapBefore": 15401040,
+          "heapAfter": 15303896,
+          "rssBefore": 63381504,
+          "rssAfter": 65646592,
+          "storage": [
+            {
+              "authority": 3824,
+              "inventory": 0
+            },
+            {
+              "authority": 1942,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "download": {
+          "requests": 35,
+          "categories": {
+            "account": 7,
+            "exact-id": 11,
+            "domain-list": 12,
+            "changes": 1,
+            "parent-list": 3,
+            "content-range": 1
+          },
+          "responsePayloadBytes": 8090,
+          "contentResponseBytes": 5,
+          "requestUrlBytes": 7593,
+          "providerElapsedMs": 3.3682999999996355,
+          "wallMs": 66.12889999999993,
+          "cpuMs": 47,
+          "heapBefore": 15319376,
+          "heapAfter": 15466520,
+          "rssBefore": 65646592,
+          "rssAfter": 69099520,
+          "storage": [
+            {
+              "authority": 3824,
+              "inventory": 0
+            },
+            {
+              "authority": 4689,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "edit": {
+          "requests": 47,
+          "categories": {
+            "account": 9,
+            "exact-id": 11,
+            "domain-list": 18,
+            "changes": 1,
+            "parent-list": 7,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 10919,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 11072,
+          "providerElapsedMs": 2.336900000000014,
+          "wallMs": 48.86869999999999,
+          "cpuMs": 63,
+          "heapBefore": 20294168,
+          "heapAfter": 21509408,
+          "rssBefore": 71421952,
+          "rssAfter": 73895936,
+          "storage": [
+            {
+              "authority": 4551,
+              "inventory": 0
+            },
+            {
+              "authority": 6437,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "receive": {
+          "requests": 35,
+          "categories": {
+            "account": 7,
+            "exact-id": 11,
+            "domain-list": 12,
+            "changes": 1,
+            "parent-list": 3,
+            "content-range": 1
+          },
+          "responsePayloadBytes": 8091,
+          "contentResponseBytes": 6,
+          "requestUrlBytes": 7593,
+          "providerElapsedMs": 2.468299999999772,
+          "wallMs": 70.66120000000001,
+          "cpuMs": 78,
+          "heapBefore": 21591504,
+          "heapAfter": 23090872,
+          "rssBefore": 73895936,
+          "rssAfter": 75321344,
+          "storage": [
+            {
+              "authority": 6934,
+              "inventory": 0
+            },
+            {
+              "authority": 6437,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "final": {
+          "requests": 15,
+          "categories": {
+            "account": 3,
+            "exact-id": 5,
+            "domain-list": 6,
+            "changes": 1
+          },
+          "responsePayloadBytes": 3180,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 3330,
+          "providerElapsedMs": 0.7147000000002208,
+          "wallMs": 46.10329999999999,
+          "cpuMs": 16,
+          "heapBefore": 23029664,
+          "heapAfter": 22505056,
+          "rssBefore": 76374016,
+          "rssAfter": 77443072,
+          "storage": [
+            {
+              "authority": 7208,
+              "inventory": 0
+            },
+            {
+              "authority": 7169,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        }
+      },
+      {
+        "enabled": true,
+        "setupStorage": [
+          {
+            "authority": 1674,
+            "inventory": 4462
+          },
+          {
+            "authority": 1674,
+            "inventory": 4462
+          }
+        ],
+        "steady": {
+          "requests": 12,
+          "categories": {
+            "account": 2,
+            "exact-id": 6,
+            "cursor": 3,
+            "changes": 1
+          },
+          "responsePayloadBytes": 1766,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 1992,
+          "providerElapsedMs": 0.5356999999999061,
+          "wallMs": 28.40059999999994,
+          "cpuMs": 31,
+          "heapBefore": 25669000,
+          "heapAfter": 23273176,
+          "rssBefore": 82415616,
+          "rssAfter": 83435520,
+          "storage": [
+            {
+              "authority": 1674,
+              "inventory": 4462
+            },
+            {
+              "authority": 1674,
+              "inventory": 4462
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "steadyPreview": {
+          "requests": 12,
+          "categories": {
+            "account": 2,
+            "exact-id": 6,
+            "cursor": 3,
+            "changes": 1
+          },
+          "responsePayloadBytes": 1766,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 1992,
+          "providerElapsedMs": 0.40329999999971733,
+          "wallMs": 11.208000000000084,
+          "cpuMs": 16,
+          "heapBefore": 23298752,
+          "heapAfter": 24592960,
+          "rssBefore": 83435520,
+          "rssAfter": 83546112,
+          "storage": [
+            {
+              "authority": 1674,
+              "inventory": 4462
+            },
+            {
+              "authority": 1674,
+              "inventory": 4462
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "upload": {
+          "requests": 34,
+          "categories": {
+            "account": 6,
+            "exact-id": 10,
+            "cursor": 3,
+            "changes": 1,
+            "domain-list": 8,
+            "parent-list": 5,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 6078,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 7348,
+          "providerElapsedMs": 2.3364999999998872,
+          "wallMs": 51.20809999999983,
+          "cpuMs": 78,
+          "heapBefore": 24664528,
+          "heapAfter": 25790936,
+          "rssBefore": 83554304,
+          "rssAfter": 85921792,
+          "storage": [
+            {
+              "authority": 3556,
+              "inventory": 4462
+            },
+            {
+              "authority": 1674,
+              "inventory": 4462
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "download": {
+          "requests": 31,
+          "categories": {
+            "account": 6,
+            "exact-id": 10,
+            "cursor": 3,
+            "changes": 1,
+            "parent-list": 4,
+            "domain-list": 6,
+            "content-range": 1
+          },
+          "responsePayloadBytes": 6553,
+          "contentResponseBytes": 5,
+          "requestUrlBytes": 6185,
+          "providerElapsedMs": 1.977299999999559,
+          "wallMs": 65.91519999999991,
+          "cpuMs": 47,
+          "heapBefore": 25822008,
+          "heapAfter": 26620736,
+          "rssBefore": 85925888,
+          "rssAfter": 87523328,
+          "storage": [
+            {
+              "authority": 3556,
+              "inventory": 4462
+            },
+            {
+              "authority": 4372,
+              "inventory": 7808
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "edit": {
+          "requests": 44,
+          "categories": {
+            "account": 8,
+            "exact-id": 12,
+            "cursor": 3,
+            "changes": 1,
+            "domain-list": 12,
+            "parent-list": 7,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 9505,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 9734,
+          "providerElapsedMs": 2.7871000000013737,
+          "wallMs": 70.38400000000001,
+          "cpuMs": 125,
+          "heapBefore": 32557392,
+          "heapAfter": 27906496,
+          "rssBefore": 90181632,
+          "rssAfter": 96620544,
+          "storage": [
+            {
+              "authority": 4234,
+              "inventory": 7808
+            },
+            {
+              "authority": 5850,
+              "inventory": 7808
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "receive": {
+          "requests": 31,
+          "categories": {
+            "account": 6,
+            "exact-id": 10,
+            "cursor": 3,
+            "changes": 1,
+            "parent-list": 4,
+            "domain-list": 6,
+            "content-range": 1
+          },
+          "responsePayloadBytes": 6554,
+          "contentResponseBytes": 6,
+          "requestUrlBytes": 6185,
+          "providerElapsedMs": 1.9953000000014072,
+          "wallMs": 79.76790000000028,
+          "cpuMs": 109,
+          "heapBefore": 28027256,
+          "heapAfter": 36063400,
+          "rssBefore": 96624640,
+          "rssAfter": 102453248,
+          "storage": [
+            {
+              "authority": 6569,
+              "inventory": 11153
+            },
+            {
+              "authority": 5850,
+              "inventory": 7808
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "final": {
+          "requests": 12,
+          "categories": {
+            "account": 2,
+            "exact-id": 6,
+            "cursor": 3,
+            "changes": 1
+          },
+          "responsePayloadBytes": 1766,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 1992,
+          "providerElapsedMs": 0.4232999999999265,
+          "wallMs": 49.01630000000023,
+          "cpuMs": 63,
+          "heapBefore": 30463192,
+          "heapAfter": 36103136,
+          "rssBefore": 107053056,
+          "rssAfter": 107343872,
+          "storage": [
+            {
+              "authority": 6569,
+              "inventory": 11153
+            },
+            {
+              "authority": 6529,
+              "inventory": 11153
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        }
+      }
+    ],
+    "BU02_NESTED_STEADY": [
+      {
+        "enabled": false,
+        "size": 24,
+        "setup": {
+          "requests": 85,
+          "categories": {
+            "account": 15,
+            "exact-id": 20,
+            "domain-list": 30,
+            "cursor": 1,
+            "parent-list": 18,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 35045,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 19902,
+          "providerElapsedMs": 6.896100000007209,
+          "wallMs": 271.8163000000004,
+          "cpuMs": 297,
+          "heapBefore": 38523520,
+          "heapAfter": 37649520,
+          "rssBefore": 121729024,
+          "rssAfter": 120098816,
+          "storage": [
+            {
+              "authority": 28875,
+              "inventory": 0
+            },
+            {
+              "authority": 583,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "runs": [
+          {
+            "completeAutomatic": {
+              "requests": 15,
+              "categories": {
+                "account": 3,
+                "exact-id": 5,
+                "domain-list": 6,
+                "changes": 1
+              },
+              "responsePayloadBytes": 3181,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 3331,
+              "providerElapsedMs": 0.5202999999928579,
+              "wallMs": 359.96020000000135,
+              "cpuMs": 360,
+              "heapBefore": 35605800,
+              "heapAfter": 37975768,
+              "rssBefore": 120324096,
+              "rssAfter": 123326464,
+              "storage": [
+                {
+                  "authority": 35754,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 25,
+              "categories": {
+                "account": 3,
+                "exact-id": 8,
+                "domain-list": 6,
+                "cursor": 1,
+                "parent-list": 6,
+                "marked-census": 1
+              },
+              "responsePayloadBytes": 21389,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 5586,
+              "providerElapsedMs": 1.9613999999965017,
+              "wallMs": 18.946500000000015,
+              "cpuMs": 47,
+              "heapBefore": 37982632,
+              "heapAfter": 42964992,
+              "rssBefore": 123326464,
+              "rssAfter": 123375616,
+              "storage": [
+                {
+                  "authority": 35754,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          },
+          {
+            "completeAutomatic": {
+              "requests": 15,
+              "categories": {
+                "account": 3,
+                "exact-id": 5,
+                "domain-list": 6,
+                "changes": 1
+              },
+              "responsePayloadBytes": 3181,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 3331,
+              "providerElapsedMs": 0.3250000000007276,
+              "wallMs": 348.97860000000037,
+              "cpuMs": 328,
+              "heapBefore": 42973760,
+              "heapAfter": 45162320,
+              "rssBefore": 123375616,
+              "rssAfter": 123736064,
+              "storage": [
+                {
+                  "authority": 35754,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 25,
+              "categories": {
+                "account": 3,
+                "exact-id": 8,
+                "domain-list": 6,
+                "cursor": 1,
+                "parent-list": 6,
+                "marked-census": 1
+              },
+              "responsePayloadBytes": 21389,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 5586,
+              "providerElapsedMs": 2.0601999999944383,
+              "wallMs": 23.89509999999973,
+              "cpuMs": 63,
+              "heapBefore": 45168856,
+              "heapAfter": 36332560,
+              "rssBefore": 123736064,
+              "rssAfter": 124395520,
+              "storage": [
+                {
+                  "authority": 35754,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          },
+          {
+            "completeAutomatic": {
+              "requests": 15,
+              "categories": {
+                "account": 3,
+                "exact-id": 5,
+                "domain-list": 6,
+                "changes": 1
+              },
+              "responsePayloadBytes": 3181,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 3331,
+              "providerElapsedMs": 0.6035000000065338,
+              "wallMs": 347.1934000000001,
+              "cpuMs": 343,
+              "heapBefore": 36340560,
+              "heapAfter": 38793440,
+              "rssBefore": 124395520,
+              "rssAfter": 124829696,
+              "storage": [
+                {
+                  "authority": 35754,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 25,
+              "categories": {
+                "account": 3,
+                "exact-id": 8,
+                "domain-list": 6,
+                "cursor": 1,
+                "parent-list": 6,
+                "marked-census": 1
+              },
+              "responsePayloadBytes": 21389,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 5586,
+              "providerElapsedMs": 1.6726000000016938,
+              "wallMs": 17.714599999999336,
+              "cpuMs": 15,
+              "heapBefore": 38799976,
+              "heapAfter": 43711112,
+              "rssBefore": 124829696,
+              "rssAfter": 124858368,
+              "storage": [
+                {
+                  "authority": 35754,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          }
+        ]
+      },
+      {
+        "enabled": true,
+        "size": 24,
+        "setup": {
+          "requests": 85,
+          "categories": {
+            "account": 15,
+            "exact-id": 20,
+            "domain-list": 30,
+            "cursor": 1,
+            "parent-list": 18,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 35045,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 19902,
+          "providerElapsedMs": 5.402100000002974,
+          "wallMs": 227.90450000000055,
+          "cpuMs": 266,
+          "heapBefore": 44753320,
+          "heapAfter": 42401048,
+          "rssBefore": 125378560,
+          "rssAfter": 126685184,
+          "storage": [
+            {
+              "authority": 28875,
+              "inventory": 0
+            },
+            {
+              "authority": 583,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "runs": [
+          {
+            "completeAutomatic": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1770,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1993,
+              "providerElapsedMs": 0.3871999999992113,
+              "wallMs": 340.3615000000009,
+              "cpuMs": 328,
+              "heapBefore": 47733288,
+              "heapAfter": 43534072,
+              "rssBefore": 129007616,
+              "rssAfter": 129970176,
+              "storage": [
+                {
+                  "authority": 35483,
+                  "inventory": 24531
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1770,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1993,
+              "providerElapsedMs": 0.4404999999987922,
+              "wallMs": 24.623500000001513,
+              "cpuMs": 32,
+              "heapBefore": 43581208,
+              "heapAfter": 50685832,
+              "rssBefore": 129982464,
+              "rssAfter": 130273280,
+              "storage": [
+                {
+                  "authority": 35483,
+                  "inventory": 24531
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          },
+          {
+            "completeAutomatic": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1770,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1993,
+              "providerElapsedMs": 0.1956000000009226,
+              "wallMs": 316.3562000000002,
+              "cpuMs": 297,
+              "heapBefore": 50732992,
+              "heapAfter": 46349360,
+              "rssBefore": 130281472,
+              "rssAfter": 129585152,
+              "storage": [
+                {
+                  "authority": 35483,
+                  "inventory": 24531
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1770,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1993,
+              "providerElapsedMs": 0.4749999999967258,
+              "wallMs": 23.27349999999933,
+              "cpuMs": 15,
+              "heapBefore": 46395984,
+              "heapAfter": 53240776,
+              "rssBefore": 129585152,
+              "rssAfter": 130064384,
+              "storage": [
+                {
+                  "authority": 35483,
+                  "inventory": 24531
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          },
+          {
+            "completeAutomatic": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1770,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1993,
+              "providerElapsedMs": 0.20780000000195287,
+              "wallMs": 320.0740000000005,
+              "cpuMs": 328,
+              "heapBefore": 53287792,
+              "heapAfter": 47941448,
+              "rssBefore": 130064384,
+              "rssAfter": 132902912,
+              "storage": [
+                {
+                  "authority": 35483,
+                  "inventory": 24531
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1770,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1993,
+              "providerElapsedMs": 0.27770000000236905,
+              "wallMs": 24.502999999998792,
+              "cpuMs": 16,
+              "heapBefore": 47988072,
+              "heapAfter": 55296424,
+              "rssBefore": 132902912,
+              "rssAfter": 133566464,
+              "storage": [
+                {
+                  "authority": 35483,
+                  "inventory": 24531
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          }
+        ]
+      },
+      {
+        "enabled": false,
+        "size": 128,
+        "setup": {
+          "requests": 85,
+          "categories": {
+            "account": 15,
+            "exact-id": 20,
+            "domain-list": 30,
+            "cursor": 1,
+            "parent-list": 18,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 101728,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 19902,
+          "providerElapsedMs": 14.6404999999977,
+          "wallMs": 2169.4568,
+          "cpuMs": 2140,
+          "heapBefore": 59465504,
+          "heapAfter": 52712448,
+          "rssBefore": 133591040,
+          "rssAfter": 142483456,
+          "storage": [
+            {
+              "authority": 120329,
+              "inventory": 0
+            },
+            {
+              "authority": 583,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "runs": [
+          {
+            "completeAutomatic": {
+              "requests": 15,
+              "categories": {
+                "account": 3,
+                "exact-id": 5,
+                "domain-list": 6,
+                "changes": 1
+              },
+              "responsePayloadBytes": 3182,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 3332,
+              "providerElapsedMs": 0.5940000000045984,
+              "wallMs": 4474.541099999999,
+              "cpuMs": 4578,
+              "heapBefore": 38966976,
+              "heapAfter": 20763880,
+              "rssBefore": 127090688,
+              "rssAfter": 118853632,
+              "storage": [
+                {
+                  "authority": 151989,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 25,
+              "categories": {
+                "account": 3,
+                "exact-id": 8,
+                "domain-list": 6,
+                "cursor": 1,
+                "parent-list": 6,
+                "marked-census": 1
+              },
+              "responsePayloadBytes": 88072,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 5586,
+              "providerElapsedMs": 4.55449999999837,
+              "wallMs": 59.64679999999862,
+              "cpuMs": 78,
+              "heapBefore": 20770704,
+              "heapAfter": 25924248,
+              "rssBefore": 118853632,
+              "rssAfter": 122318848,
+              "storage": [
+                {
+                  "authority": 151989,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          },
+          {
+            "completeAutomatic": {
+              "requests": 15,
+              "categories": {
+                "account": 3,
+                "exact-id": 5,
+                "domain-list": 6,
+                "changes": 1
+              },
+              "responsePayloadBytes": 3182,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 3332,
+              "providerElapsedMs": 0.3778000000093016,
+              "wallMs": 3973.3669999999984,
+              "cpuMs": 4031,
+              "heapBefore": 25932496,
+              "heapAfter": 29244360,
+              "rssBefore": 122318848,
+              "rssAfter": 123224064,
+              "storage": [
+                {
+                  "authority": 151989,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 25,
+              "categories": {
+                "account": 3,
+                "exact-id": 8,
+                "domain-list": 6,
+                "cursor": 1,
+                "parent-list": 6,
+                "marked-census": 1
+              },
+              "responsePayloadBytes": 88072,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 5586,
+              "providerElapsedMs": 4.981300000010378,
+              "wallMs": 58.01050000000032,
+              "cpuMs": 93,
+              "heapBefore": 29251000,
+              "heapAfter": 29754464,
+              "rssBefore": 123236352,
+              "rssAfter": 118185984,
+              "storage": [
+                {
+                  "authority": 151989,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          },
+          {
+            "completeAutomatic": {
+              "requests": 15,
+              "categories": {
+                "account": 3,
+                "exact-id": 5,
+                "domain-list": 6,
+                "changes": 1
+              },
+              "responsePayloadBytes": 3182,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 3332,
+              "providerElapsedMs": 0.3392000000058033,
+              "wallMs": 3978.2163999999975,
+              "cpuMs": 4109,
+              "heapBefore": 29762480,
+              "heapAfter": 34639280,
+              "rssBefore": 118185984,
+              "rssAfter": 125992960,
+              "storage": [
+                {
+                  "authority": 151989,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 25,
+              "categories": {
+                "account": 3,
+                "exact-id": 8,
+                "domain-list": 6,
+                "cursor": 1,
+                "parent-list": 6,
+                "marked-census": 1
+              },
+              "responsePayloadBytes": 88072,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 5586,
+              "providerElapsedMs": 4.00539999999819,
+              "wallMs": 42.077699999998,
+              "cpuMs": 63,
+              "heapBefore": 34645832,
+              "heapAfter": 33038248,
+              "rssBefore": 125992960,
+              "rssAfter": 123457536,
+              "storage": [
+                {
+                  "authority": 151989,
+                  "inventory": 0
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          }
+        ]
+      },
+      {
+        "enabled": true,
+        "size": 128,
+        "setup": {
+          "requests": 85,
+          "categories": {
+            "account": 15,
+            "exact-id": 20,
+            "domain-list": 30,
+            "cursor": 1,
+            "parent-list": 18,
+            "marked-census": 1
+          },
+          "responsePayloadBytes": 101728,
+          "contentResponseBytes": 0,
+          "requestUrlBytes": 19902,
+          "providerElapsedMs": 7.726099999996222,
+          "wallMs": 1499.798999999999,
+          "cpuMs": 1610,
+          "heapBefore": 37287600,
+          "heapAfter": 31468160,
+          "rssBefore": 123883520,
+          "rssAfter": 116359168,
+          "storage": [
+            {
+              "authority": 120329,
+              "inventory": 0
+            },
+            {
+              "authority": 583,
+              "inventory": 0
+            }
+          ],
+          "wireBytesMeasured": false,
+          "simulatedMutationCallsIncludedInHttpCount": false
+        },
+        "runs": [
+          {
+            "completeAutomatic": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1774,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1994,
+              "providerElapsedMs": 0.35930000000371365,
+              "wallMs": 3996.459999999999,
+              "cpuMs": 4062,
+              "heapBefore": 27705304,
+              "heapAfter": 37945832,
+              "rssBefore": 121937920,
+              "rssAfter": 126566400,
+              "storage": [
+                {
+                  "authority": 151715,
+                  "inventory": 96696
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1774,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1994,
+              "providerElapsedMs": 0.22950000000128057,
+              "wallMs": 80.0193999999974,
+              "cpuMs": 78,
+              "heapBefore": 38094120,
+              "heapAfter": 28795440,
+              "rssBefore": 126590976,
+              "rssAfter": 117997568,
+              "storage": [
+                {
+                  "authority": 151715,
+                  "inventory": 96696
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          },
+          {
+            "completeAutomatic": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1774,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1994,
+              "providerElapsedMs": 0.1871000000028289,
+              "wallMs": 4056.3881000000038,
+              "cpuMs": 4235,
+              "heapBefore": 28944928,
+              "heapAfter": 38896128,
+              "rssBefore": 118157312,
+              "rssAfter": 125779968,
+              "storage": [
+                {
+                  "authority": 151715,
+                  "inventory": 96696
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1774,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1994,
+              "providerElapsedMs": 0.19209999998565763,
+              "wallMs": 61.68770000000222,
+              "cpuMs": 109,
+              "heapBefore": 39043976,
+              "heapAfter": 29772408,
+              "rssBefore": 125779968,
+              "rssAfter": 118288384,
+              "storage": [
+                {
+                  "authority": 151715,
+                  "inventory": 96696
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          },
+          {
+            "completeAutomatic": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1774,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1994,
+              "providerElapsedMs": 0.18619999998918502,
+              "wallMs": 3831.4607000000033,
+              "cpuMs": 3891,
+              "heapBefore": 29920832,
+              "heapAfter": 38482104,
+              "rssBefore": 118345728,
+              "rssAfter": 127655936,
+              "storage": [
+                {
+                  "authority": 151715,
+                  "inventory": 96696
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            },
+            "manualPlanning": {
+              "requests": 12,
+              "categories": {
+                "account": 2,
+                "exact-id": 6,
+                "cursor": 3,
+                "changes": 1
+              },
+              "responsePayloadBytes": 1774,
+              "contentResponseBytes": 0,
+              "requestUrlBytes": 1994,
+              "providerElapsedMs": 0.20880000000761356,
+              "wallMs": 65.87400000000343,
+              "cpuMs": 62,
+              "heapBefore": 38629952,
+              "heapAfter": 27517128,
+              "rssBefore": 127655936,
+              "rssAfter": 123080704,
+              "storage": [
+                {
+                  "authority": 151715,
+                  "inventory": 96696
+                },
+                {
+                  "authority": 583,
+                  "inventory": 0
+                }
+              ],
+              "wireBytesMeasured": false,
+              "simulatedMutationCallsIncludedInHttpCount": false
+            }
+          }
+        ]
+      }
+    ],
+    "BU02_PAIRED_SCENARIO": [
+      {
+        "scenario": "s06d-remote-rename",
+        "enabled": false,
+        "steps": 13,
+        "requests": 115,
+        "responseBytes": 23151
+      },
+      {
+        "scenario": "s06d-remote-rename",
+        "enabled": true,
+        "steps": 13,
+        "requests": 122,
+        "responseBytes": 23672
+      },
+      {
+        "scenario": "s06b-binary-conflict",
+        "enabled": false,
+        "steps": 15,
+        "requests": 90,
+        "responseBytes": 17026
+      },
+      {
+        "scenario": "s06b-binary-conflict",
+        "enabled": true,
+        "steps": 15,
+        "requests": 97,
+        "responseBytes": 17547
+      },
+      {
+        "scenario": "s07c-cancel-before-effect",
+        "enabled": false,
+        "steps": 11,
+        "requests": 105,
+        "responseBytes": 19034
+      },
+      {
+        "scenario": "s07c-cancel-before-effect",
+        "enabled": true,
+        "steps": 11,
+        "requests": 116,
+        "responseBytes": 20711
+      },
+      {
+        "scenario": "s07c-cancel-after-effect",
+        "enabled": false,
+        "steps": 14,
+        "requests": 112,
+        "responseBytes": 22030
+      },
+      {
+        "scenario": "s07c-cancel-after-effect",
+        "enabled": true,
+        "steps": 14,
+        "requests": 123,
+        "responseBytes": 23707
+      },
+      {
+        "scenario": "s07a-ambiguous-applied",
+        "enabled": false,
+        "steps": 16,
+        "requests": 124,
+        "responseBytes": 24402
+      },
+      {
+        "scenario": "s07a-ambiguous-applied",
+        "enabled": true,
+        "steps": 16,
+        "requests": 126,
+        "responseBytes": 23005
+      },
+      {
+        "scenario": "s07c-cloned-state-detected",
+        "enabled": false,
+        "steps": 8,
+        "requests": 73,
+        "responseBytes": 13346
+      },
+      {
+        "scenario": "s07c-cloned-state-detected",
+        "enabled": true,
+        "steps": 8,
+        "requests": 84,
+        "responseBytes": 15023
+      },
+      {
+        "scenario": "s06c-local-deletion",
+        "enabled": false,
+        "steps": 18,
+        "requests": 232,
+        "responseBytes": 62277
+      },
+      {
+        "scenario": "s06c-local-deletion",
+        "enabled": true,
+        "steps": 18,
+        "requests": 239,
+        "responseBytes": 63023
+      },
+      {
+        "scenario": "s07d-remote-source-changed-after-preview",
+        "enabled": false,
+        "steps": 13,
+        "requests": 91,
+        "responseBytes": 18658
+      },
+      {
+        "scenario": "s07d-remote-source-changed-after-preview",
+        "enabled": true,
+        "steps": 13,
+        "requests": 103,
+        "responseBytes": 20417
+      },
+      {
+        "scenario": "s07e-destructive-threshold-blocked",
+        "enabled": false,
+        "steps": 106,
+        "requests": 618,
+        "responseBytes": 340119
+      },
+      {
+        "scenario": "s07e-destructive-threshold-blocked",
+        "enabled": true,
+        "steps": 106,
+        "requests": 625,
+        "responseBytes": 341739
+      }
+    ],
+    "S07F_MEASUREMENT": [
+      {
+        "name": "large-file-virtual-sync",
+        "node": "v22.23.2",
+        "platform": "win32",
+        "arch": "x64",
+        "fileBytes": 16777216,
+        "sourceChunkBytes": 65536,
+        "elapsedMs": 766.3437,
+        "sampledMemory": {
+          "before": {
+            "rss": 49930240,
+            "heapUsed": 8086112,
+            "external": 2344921,
+            "arrayBuffers": 19423
+          },
+          "afterFixture": {
+            "rss": 85528576,
+            "heapUsed": 8087504,
+            "external": 61129587,
+            "arrayBuffers": 33572689
+          },
+          "afterSync": {
+            "rss": 124616704,
+            "heapUsed": 8951688,
+            "external": 69576420,
+            "arrayBuffers": 67217959
+          },
+          "sampledMax": {
+            "rss": 124616704,
+            "heapUsed": 8951688,
+            "external": 69576420,
+            "arrayBuffers": 67217959
+          }
+        }
+      },
+      {
+        "name": "large-vault-virtual-sync",
+        "node": "v22.23.2",
+        "platform": "win32",
+        "arch": "x64",
+        "fileCount": 256,
+        "bytesPerFile": 4096,
+        "initialUploadOperationCount": 256,
+        "updateOperationCount": 64,
+        "fixtureElapsedMs": 52.3592,
+        "initialSyncElapsedMs": 30944.533,
+        "updateSyncElapsedMs": 28227.1836,
+        "sampledMemory": {
+          "before": {
+            "rss": 124751872,
+            "heapUsed": 9170696,
+            "external": 69582399,
+            "arrayBuffers": 67223938
+          },
+          "afterFixture": {
+            "rss": 129126400,
+            "heapUsed": 9644512,
+            "external": 70651797,
+            "arrayBuffers": 68293336
+          },
+          "afterInitialSync": {
+            "rss": 159375360,
+            "heapUsed": 49237616,
+            "external": 11574648,
+            "arrayBuffers": 9218732
+          },
+          "afterUpdateFixture": {
+            "rss": 141873152,
+            "heapUsed": 35745576,
+            "external": 7330348,
+            "arrayBuffers": 4974432
+          },
+          "afterUpdateSync": {
+            "rss": 167510016,
+            "heapUsed": 41871280,
+            "external": 14218535,
+            "arrayBuffers": 11862619
+          },
+          "sampledMax": {
+            "rss": 167510016,
+            "heapUsed": 49237616,
+            "external": 70651797,
+            "arrayBuffers": 68293336
+          }
+        }
+      }
+    ]
+  }
+}
