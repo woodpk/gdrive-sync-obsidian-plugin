@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
-import { resolve } from "node:path";
+import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { deepEqual, equal, match, notEqual, ok, rejects } from "node:assert/strict";
 import { test } from "node:test";
 import { Script } from "node:vm";
@@ -254,5 +254,104 @@ test("S08B validation artifact is separate, production-faithful, traceable, and 
   }finally{
     if(previousVersion===undefined)delete process.env.BVP_VALIDATION_PRERELEASE_VERSION;
     else process.env.BVP_VALIDATION_PRERELEASE_VERSION=previousVersion;
+  }
+});
+
+/** PHX-CI-owned artifact staging test; never installs or dispatches anything. */
+async function stageValidationPair(destination: string, expectedSource: string) {
+  match(expectedSource, /^[0-9a-f]{40}$/);
+  const git = spawnSync("git", ["-C", repositoryRoot, "rev-parse", "HEAD"], { encoding: "utf8" });
+  equal(git.status, 0);
+  equal(git.stdout.trim(), expectedSource);
+  // Exclusive directory creation; existing or partial staging is never overwritten.
+  mkdirSync(destination);
+  const shippingManifest = readFileSync(resolve(repositoryRoot, "manifest.json"));
+  const shippingMain = readFileSync(resolve(repositoryRoot, "main.js"));
+  const priorVersion = process.env.BVP_VALIDATION_PRERELEASE_VERSION;
+  const staged = [];
+  try {
+    for (const platform of ["windows", "ios"] as const) {
+      if (platform === "windows") delete process.env.BVP_VALIDATION_PRERELEASE_VERSION;
+      else process.env.BVP_VALIDATION_PRERELEASE_VERSION = "0.1.20-bvp.4";
+      const built = await buildValidationArtifact(repositoryRoot);
+      equal(built.sourceCommit, expectedSource);
+      const output = join(destination, platform);
+      mkdirSync(output);
+      for (const name of ["main.js", "manifest.json", "build-identity.json"]) {
+        copyFileSync(join(built.outputDirectory, name), join(output, name), constants.COPYFILE_EXCL);
+      }
+      const main = readFileSync(join(output, "main.js"));
+      const manifest = readFileSync(join(output, "manifest.json"));
+      const identity = JSON.parse(readFileSync(join(output, "build-identity.json"), "utf8"));
+      equal(identity.schemaVersion, 1);
+      equal(identity.sourceCommit, expectedSource);
+      equal(identity.productionEntrypoint, "src/main.ts");
+      equal(identity.artifact, "main.js");
+      equal(identity.artifactSize, statSync(join(output, "main.js")).size);
+      equal(identity.artifactSha256, sha256(main));
+      equal(identity.artifactSha256, built.artifactSha256);
+      equal(identity.manifestSha256, sha256(manifest));
+      equal(identity.manifestSha256, built.manifestSha256);
+      equal(JSON.parse(manifest.toString("utf8")).id, "brain-google-drive-sync");
+      equal(JSON.parse(manifest.toString("utf8")).version, platform === "windows" ? "0.1.19" : "0.1.20-bvp.4");
+      if (platform === "windows") deepEqual(manifest, shippingManifest);
+      else {
+        const expected = JSON.parse(shippingManifest.toString("utf8"));
+        expected.version = "0.1.20-bvp.4";
+        deepEqual(JSON.parse(manifest.toString("utf8")), expected);
+      }
+      equal(main.includes(BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL), true);
+      notEqual(sha256(main), sha256(shippingMain));
+      staged.push({ platform, sourceCommit: expectedSource, artifactSize: identity.artifactSize as number,
+        artifactSha256: identity.artifactSha256 as string, manifestSha256: identity.manifestSha256 as string,
+        identitySha256: sha256(readFileSync(join(output, "build-identity.json"))) });
+    }
+    equal(staged[0]!.artifactSha256, staged[1]!.artifactSha256);
+    notEqual(staged[0]!.manifestSha256, staged[1]!.manifestSha256);
+    deepEqual(readFileSync(resolve(repositoryRoot, "manifest.json")), shippingManifest);
+    deepEqual(readFileSync(resolve(repositoryRoot, "main.js")), shippingMain);
+    return staged;
+  } finally {
+    if (priorVersion === undefined) delete process.env.BVP_VALIDATION_PRERELEASE_VERSION;
+    else process.env.BVP_VALIDATION_PRERELEASE_VERSION = priorVersion;
+  }
+}
+
+test("S09 current validation artifacts stage paired immutable identities without overwrite or shipping changes", async () => {
+  const configured = process.env.BVP_VALIDATION_STAGE_ROOT;
+  const expected = process.env.BVP_VALIDATION_STAGE_SOURCE;
+  // Both staging selectors must be present, or neither. Normal PHX-CI runs
+  // exercise the same packaging and collision oracle in disposable test storage.
+  equal(configured === undefined, expected === undefined);
+  const git = spawnSync("git", ["-C", repositoryRoot, "rev-parse", "HEAD"], { encoding: "utf8" });
+  equal(git.status, 0);
+  const source = git.stdout.trim();
+  const scratch = mkdtempSync(resolve(repositoryRoot, ".test-build", "s09-stage-"));
+  try {
+    await rejects(() => stageValidationPair(join(scratch, "wrong-source"), "0".repeat(40)));
+    equal(existsSync(join(scratch, "wrong-source")), false);
+    const occupied = join(scratch, "occupied");
+    mkdirSync(occupied);
+    await rejects(() => stageValidationPair(occupied, source));
+    deepEqual(realpathSync(occupied), realpathSync(join(scratch, "occupied")));
+    let destination = join(scratch, "pair");
+    if (configured !== undefined && expected !== undefined) {
+      equal(process.platform, "win32");
+      match(configured, /^C:\\temp\\[0-9a-f]{32}\\validation-artifacts$/i);
+      equal(expected, source);
+      equal(resolve(configured).toLowerCase(), configured.toLowerCase());
+      equal(realpathSync(dirname(configured)).toLowerCase(), dirname(configured).toLowerCase());
+      destination = configured;
+    }
+    const identities = await stageValidationPair(destination, source);
+    await rejects(() => stageValidationPair(destination, source));
+    for (const identity of identities) {
+      equal(sha256(readFileSync(join(destination, identity.platform, "main.js"))), identity.artifactSha256);
+      equal(sha256(readFileSync(join(destination, identity.platform, "manifest.json"))), identity.manifestSha256);
+      equal(sha256(readFileSync(join(destination, identity.platform, "build-identity.json"))), identity.identitySha256);
+    }
+    if (configured !== undefined) console.log("BVP_VALIDATION_STAGE_IDENTITIES=" + JSON.stringify(identities));
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
   }
 });
