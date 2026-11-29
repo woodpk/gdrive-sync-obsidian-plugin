@@ -317,9 +317,23 @@ async function stageValidationPair(destination: string, expectedSource: string) 
   }
 }
 
+test("S09 staging operator removes inherited selectors rather than passing empty prerelease values", () => {
+  const operator = readFileSync(resolve(repositoryRoot, "dev/scripts/Invoke-PHXCI-S09-WindowsRelayCorrection.ps1"), "utf8");
+  const clearAt = operator.indexOf("foreach ($name in @('BVP_VALIDATION_STAGE_ROOT','BVP_VALIDATION_STAGE_SOURCE','BVP_VALIDATION_PRERELEASE_VERSION'))");
+  ok(clearAt >= 0);
+  const clearEnd = operator.indexOf("if ($StageValidationArtifacts) {", clearAt);
+  ok(clearEnd > clearAt);
+  match(operator.slice(clearAt, clearEnd), /Remove-Item -LiteralPath \$envPath -ErrorAction Stop/);
+  for (const name of ["BVP_VALIDATION_STAGE_ROOT", "BVP_VALIDATION_STAGE_SOURCE", "BVP_VALIDATION_PRERELEASE_VERSION"]) {
+    equal(operator.includes("[Environment]::SetEnvironmentVariable('" + name + "', $null, 'Process')"), false);
+  }
+  // The actual child process is also tested below in the explicit staging run.
+});
+
 test("S09 current validation artifacts stage paired immutable identities without overwrite or shipping changes", async () => {
   const configured = process.env.BVP_VALIDATION_STAGE_ROOT;
   const expected = process.env.BVP_VALIDATION_STAGE_SOURCE;
+  if (configured !== undefined) equal(process.env.BVP_VALIDATION_PRERELEASE_VERSION, undefined);
   // Both staging selectors must be present, or neither. Normal PHX-CI runs
   // exercise the same packaging and collision oracle in disposable test storage.
   equal(configured === undefined, expected === undefined);

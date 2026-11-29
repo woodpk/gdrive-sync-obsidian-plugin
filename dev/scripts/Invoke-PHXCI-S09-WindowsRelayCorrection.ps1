@@ -133,9 +133,12 @@ try {
     if ($iosId -cnotmatch '^device:[a-f0-9]{32}$') { throw 'Invalid iOS device identity; no test dispatched.' }
   }
   # Isolate staging selectors from ambient caller state; restore on every exit.
-  [Environment]::SetEnvironmentVariable('BVP_VALIDATION_STAGE_ROOT', $null, 'Process')
-  [Environment]::SetEnvironmentVariable('BVP_VALIDATION_STAGE_SOURCE', $null, 'Process')
-  [Environment]::SetEnvironmentVariable('BVP_VALIDATION_PRERELEASE_VERSION', $null, 'Process')
+  # PowerShell/.NET may marshal a null string argument as an empty value.
+  # Env: removal guarantees absence rather than an invalid empty prerelease.
+  foreach ($name in @('BVP_VALIDATION_STAGE_ROOT','BVP_VALIDATION_STAGE_SOURCE','BVP_VALIDATION_PRERELEASE_VERSION')) {
+    $envPath = 'Env:' + $name
+    if (Test-Path -LiteralPath $envPath) { Remove-Item -LiteralPath $envPath -ErrorAction Stop }
+  }
   if ($StageValidationArtifacts) {
     $env:BVP_VALIDATION_STAGE_ROOT = $stageRoot
     $env:BVP_VALIDATION_STAGE_SOURCE = $ExpectedSourceSha

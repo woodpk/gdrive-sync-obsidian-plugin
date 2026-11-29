@@ -2928,14 +2928,18 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 s09_current_validation_artifact_2026_11_28:
-  status: "STAGING_CANDIDATE_AUTHORED_AWAITING_PHXCI"
+  status: "STAGING_R1_CORRECTED_AWAITING_PHXCI"
   branch: "build/ws07-s09-validation-artifact-20261128"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-validation-artifact-rebind-2026-11-28.md"
   handoff-count: 0
   handoff-recipient-role: BUILDER
   proposed_validation_prerelease: "0.1.20-bvp.4"
-  stage_status: "NOT_RUN"
+  stage_status: "R1_BLOCKED_FOCUSED_FAILURE_STAGED_BYTES_UNAPPROVED"
   physical_dispatch_authorized: false
   deployment_status: "NOT_PERFORMED"
   next_action: "RUN_PINNED_PHXCI_SOFTWARE_ONLY_STAGE_VALIDATION_ARTIFACTS"
+  staging_r1_run_id: "6972afce-a8b5-4e41-b41f-cc207496b47a"
+  staging_r1_evidence_commit: "905f4a0eeab6baedc3f5bcd895c12c8611e28647"
+  staging_r1_source: "932f2ae780ff15096c5282a8bce6dab5486c983b"
+  staging_r1_correction: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-validation-artifact-staging-r1-correction-2026-11-29.md"
