@@ -2878,7 +2878,7 @@ dec339_final_integration_execution_2026_11_25:
   qualified_artifact_sha256: "fc85bd84de3c1fcce41b7d24833e8163e2890d92178e3b3b0d094d0437996291"
   qualified_artifact_purpose: "DEVELOPMENT_OBSERVATION_NOT_PROMOTION"
   reviewer_status: "PASS_WITH_MINOR_FINDINGS_REVIEWER_TO_BUILDER_HANDOFF_2"
-  direct_operational_verification: "PENDING_SEPARATE_AUTHORIZATION"
+  direct_operational_verification: "AUTHORIZED_NOT_RUN"
   master_merge_authorized: false
   inventory_activation_authorized: false
   d339_06_activation_authorized: false
@@ -2886,7 +2886,7 @@ dec339_final_integration_execution_2026_11_25:
   physical_testing_authorized: false
   live_drive_vault_device_operations_authorized: false
   installation_promotion_release_authorized: false
-  next_action: "OWNER_AUTHORIZE_SEPARATE_DIRECT_BVP_OPERATIONAL_SIMULATED_VERIFICATION_BEFORE_MASTER_MERGE_REQUEST"
+  next_action: "EXECUTE_EXISTING_DIRECT_DETERMINISTIC_BVP_BATTERIES_AND_ASSESS_METRIC_LIMITS"
   reviewer_verdict: "PASS_WITH_MINOR_FINDINGS"
   reviewer_blind_report: "dev/reviews/dec339-dec362-final-integration-blind-source-review-2026-11-28.md"
   reviewer_blind_report_commit: "3827a36625b43978cd61af3ceb2f05288f965b4a"
@@ -2904,4 +2904,10 @@ dec339_final_integration_execution_2026_11_25:
   owner_decision_packet: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-owner-decision-packet-2026-11-28.md"
   master_delta_manifest: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-master-delta-2026-11-28.md"
   master_promotion_status: "BLOCKED_OPERATIONAL_GATE_PENDING_AND_NO_OWNER_MERGE_AUTHORIZATION"
-  owner_operational_authorization: "PENDING"
+  owner_operational_authorization: "GRANTED_2026_11_28_DIRECT_DETERMINISTIC_BVP_ONLY"
+  direct_operational_execution_plan: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-direct-bvp-operational-execution-2026-11-28.md"
+  direct_operational_source_sha: "b40c7b914dc24410c73e7bf04f791231130831e9"
+  direct_operational_source_tree: "12b4250a590fedee5640517d7bc2e72ab7444347"
+  direct_operational_batteries: "dec339-metadata-continuity;s07-fault-recovery-safety"
+  direct_operational_evidence_root: "dev/research/bvp-operational-runs/"
+  direct_operational_metrics_limitation: "PUBLIC_BVP_BATTERY_STRIPS_CUSTOM_DIAGNOSTICS;SAME_SOURCE_PHX_CI_MEASUREMENTS_SUPPLEMENTAL_ONLY"
