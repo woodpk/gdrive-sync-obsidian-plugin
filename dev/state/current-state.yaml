@@ -2840,7 +2840,7 @@ dec339_final_integration_planning_2026_11_25:
   next_action: "OWNER_AUTHORIZE_BOUNDED_INTEGRATION_BRANCH_ASSEMBLY_AND_SOFTWARE_QUALIFICATION"
  
 dec339_final_integration_execution_2026_11_25:
-  status: "CLOSED_SOFTWARE_ACCEPTED_DIRECT_BVP_PASS_OWNER_METRIC_DISPOSITION_PENDING"
+  status: "OWNER_AUTHORIZED_SOURCE_INTEGRATION_PENDING_REF_UPDATE"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC339_DEC362_FINAL_INTEGRATION"
   handoff-count: 2
@@ -2878,15 +2878,15 @@ dec339_final_integration_execution_2026_11_25:
   qualified_artifact_sha256: "fc85bd84de3c1fcce41b7d24833e8163e2890d92178e3b3b0d094d0437996291"
   qualified_artifact_purpose: "DEVELOPMENT_OBSERVATION_NOT_PROMOTION"
   reviewer_status: "PASS_WITH_MINOR_FINDINGS_REVIEWER_TO_BUILDER_HANDOFF_2"
-  direct_operational_verification: "DETERMINISTIC_BATTERIES_PASS_107_OF_107_METRICS_DISPOSITION_PENDING"
-  master_merge_authorized: false
+  direct_operational_verification: "DETERMINISTIC_BATTERIES_PASS_107_OF_107_OWNER_ACCEPTED_MEASUREMENT_LIMITS"
+  master_merge_authorized: true
   inventory_activation_authorized: false
   d339_06_activation_authorized: false
   live_migration_authorized: false
   physical_testing_authorized: false
   live_drive_vault_device_operations_authorized: false
   installation_promotion_release_authorized: false
-  next_action: "OWNER_DISPOSITION_MEASUREMENT_LIMITATION_AND_SEPARATE_EXACT_MASTER_INTEGRATION_AUTHORIZATION"
+  next_action: "FAST_FORWARD_MASTER_EXACT_ACCEPTED_DESCENDANT_THEN_VERIFY_RESULT"
   reviewer_verdict: "PASS_WITH_MINOR_FINDINGS"
   reviewer_blind_report: "dev/reviews/dec339-dec362-final-integration-blind-source-review-2026-11-28.md"
   reviewer_blind_report_commit: "3827a36625b43978cd61af3ceb2f05288f965b4a"
@@ -2903,7 +2903,7 @@ dec339_final_integration_execution_2026_11_25:
   builder_closeout_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-owner-decision-packet-2026-11-28.md"
   owner_decision_packet: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-owner-decision-packet-2026-11-28.md"
   master_delta_manifest: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-master-delta-2026-11-28.md"
-  master_promotion_status: "BLOCKED_OWNER_METRIC_DISPOSITION_AND_EXACT_MERGE_AUTHORIZATION_PENDING"
+  master_promotion_status: "OWNER_AUTHORIZED_PENDING_REF_UPDATE"
   owner_operational_authorization: "GRANTED_2026_11_28_DIRECT_DETERMINISTIC_BVP_ONLY"
   direct_operational_execution_plan: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-direct-bvp-operational-execution-2026-11-28.md"
   direct_operational_source_sha: "b40c7b914dc24410c73e7bf04f791231130831e9"
@@ -2916,4 +2916,8 @@ dec339_final_integration_execution_2026_11_25:
   direct_operational_assessment: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-direct-bvp-operational-assessment-2026-11-28.md"
   direct_operational_historical_metrics: "dev/research/bvp-operational-runs/30455216137b4a808365e2c68dca78e2/historical-same-source-measurements.json"
   direct_operational_result: "25_25_AND_82_82_PASS_EXIT_0"
-  direct_operational_gate_disposition: "PENDING_OWNER_ACCEPTANCE_OF_SAME_SOURCE_HISTORICAL_METRICS_AND_SYNTHETIC_LIMITS"
+  direct_operational_gate_disposition: "OWNER_ACCEPTED_SIMULATED_MEASUREMENTS_FOR_SOURCE_INTEGRATION_REAL_WORLD_MEASUREMENTS_DEFERRED_TO_PHYSICAL_TESTING"
+  master_merge_owner_authorization: "OWNER_ACCEPTED_MEASUREMENT_LIMITS_AND_EXPLICITLY_DIRECTED_STEP_7_SOURCE_INTEGRATION_THEN_SEQUENTIAL_STEPS_8_TO_11"
+  master_merge_pre_authorization_candidate: "07c4722cc7888043f804718963a2d42b6b7a9abf"
+  master_merge_method: "NON_FORCE_FAST_FORWARD"
+  follow_on_direction: "OWNER_DIRECTED_SEQUENTIAL_STEPS_8_TO_11_SUBJECT_TO_EXACT_DEVICE_ARTIFACT_MIGRATION_AND_RELEASE_GATES"
