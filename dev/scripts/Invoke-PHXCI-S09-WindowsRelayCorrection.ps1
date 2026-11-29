@@ -12,6 +12,7 @@ param(
   [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._/-]{0,120}$')]
   [string]$SoftwareOnlyBranch,
   [switch]$SoftwareOnlyGovernance,
+  [switch]$StageValidationArtifacts,
   [switch]$RunWindowsPhysicalSmoke,
   [switch]$UseRecoveredSoftwareEvidence,
   [switch]$RecoverPreviouslyDispatchedWindowsSmoke,
@@ -26,11 +27,18 @@ if (Get-Variable PSNativeCommandUseErrorActionPreference -ErrorAction SilentlyCo
 $code = 1
 $operatorException = ''
 $runRoot = ''
+$stageRoot = ''
 $framework = '4cf0c865c7b189641e2acebc0a6ad757b6f01992'
 $branch = 'NOT_SELECTED'
 try {
 $branch = 'fix/s09-bvp-live-controller-20261022'
 # Explicit software-only feature verification cannot select any physical or recovery mode.
+if ($StageValidationArtifacts -and (-not $SoftwareOnlyBranch -or $SoftwareOnlyGovernance -or $RunWindowsPhysicalSmoke -or $UseRecoveredSoftwareEvidence -or $RecoverPreviouslyDispatchedWindowsSmoke -or $RunS09AReadinessSoftware -or $RunS09ADualPhysicalReadiness)) {
+  throw 'Validation artifact staging requires ordinary software-only mode and cannot be combined with physical or recovery modes.'
+}
+if ($StageValidationArtifacts -and $SoftwareOnlyBranch -cne 'build/ws07-s09-validation-artifact-20261128') {
+  throw 'Unexpected artifact staging branch.'
+}
 if ($SoftwareOnlyGovernance -and -not $SoftwareOnlyBranch) {
   throw 'Governance qualification requires an explicit software-only branch.'
 }
@@ -50,6 +58,10 @@ $runRoot = Split-Path -Parent $repository
 $phxFrontDoor = Join-Path $env:LOCALAPPDATA ('PHX-CI\runtimes\' + $framework + '\scripts\Invoke-PhxCi.ps1')
 if ($runRoot -cnotmatch '^C:\\temp\\[a-f0-9]{32}$') {
   throw "Unsafe operator run root; expected C:\temp\<GUID>."
+}
+if ($StageValidationArtifacts) {
+  $stageRoot = Join-Path $runRoot 'validation-artifacts'
+  if (Test-Path -LiteralPath $stageRoot) { throw 'Existing artifact staging preserved; use original evidence.' }
 }
 if (-not (Test-Path -LiteralPath $phxFrontDoor -PathType Leaf)) {
   throw "Pinned PHX-CI front door not installed: $phxFrontDoor"
@@ -84,6 +96,9 @@ $remote = @(& git.exe -C $repository rev-parse ('refs/remotes/origin/' + $branch
 if ($LASTEXITCODE -ne 0 -or $remote.Count -ne 1 -or $remote[0].Trim() -cne $ExpectedSourceSha) {
   throw 'Remote branch advanced or differs from the frozen source; no verification started.'
 }
+$priorStageRoot = [Environment]::GetEnvironmentVariable('BVP_VALIDATION_STAGE_ROOT', 'Process')
+$priorStageSource = [Environment]::GetEnvironmentVariable('BVP_VALIDATION_STAGE_SOURCE', 'Process')
+$priorVersion = [Environment]::GetEnvironmentVariable('BVP_VALIDATION_PRERELEASE_VERSION', 'Process')
 $priorPurpose = [Environment]::GetEnvironmentVariable('BRAIN_ARTIFACT_PURPOSE', 'Process')
 $priorClass = [Environment]::GetEnvironmentVariable('BVP_CHANGE_CLASS', 'Process')
 $priorConsent = [Environment]::GetEnvironmentVariable('BVP_OWNER_PHYSICAL_APPROVAL', 'Process')
@@ -116,6 +131,14 @@ try {
     $iosId = (Read-Host 'iPhone BRAIN test-vault Device identity (32 lowercase hexadecimal digits; device: prefix optional)').Trim()
     if ($iosId -cmatch '^[a-f0-9]{32}$') { $iosId = 'device:' + $iosId }
     if ($iosId -cnotmatch '^device:[a-f0-9]{32}$') { throw 'Invalid iOS device identity; no test dispatched.' }
+  }
+  # Isolate staging selectors from ambient caller state; restore on every exit.
+  [Environment]::SetEnvironmentVariable('BVP_VALIDATION_STAGE_ROOT', $null, 'Process')
+  [Environment]::SetEnvironmentVariable('BVP_VALIDATION_STAGE_SOURCE', $null, 'Process')
+  [Environment]::SetEnvironmentVariable('BVP_VALIDATION_PRERELEASE_VERSION', $null, 'Process')
+  if ($StageValidationArtifacts) {
+    $env:BVP_VALIDATION_STAGE_ROOT = $stageRoot
+    $env:BVP_VALIDATION_STAGE_SOURCE = $ExpectedSourceSha
   }
   $env:BRAIN_ARTIFACT_PURPOSE = 'development'
   # DEC-349: only the owner's expressly approved frozen budget change is governance-class.
@@ -222,6 +245,9 @@ try {
   if ($null -eq $priorClass) { Remove-Item Env:\BVP_CHANGE_CLASS -ErrorAction SilentlyContinue }
   else { $env:BVP_CHANGE_CLASS = $priorClass }
   foreach ($entry in @(
+    @{ Name = 'BVP_VALIDATION_STAGE_ROOT'; Value = $priorStageRoot },
+    @{ Name = 'BVP_VALIDATION_STAGE_SOURCE'; Value = $priorStageSource },
+    @{ Name = 'BVP_VALIDATION_PRERELEASE_VERSION'; Value = $priorVersion },
     @{ Name = 'BVP_OWNER_PHYSICAL_APPROVAL'; Value = $priorConsent },
     @{ Name = 'BVP_EXISTING_MAILBOX_ROOT_CONFIRMED'; Value = $priorExisting },
     @{ Name = 'BVP_WINDOWS_SMOKE_SCRATCH'; Value = $priorScratch },
@@ -265,6 +291,10 @@ if ($SoftwareOnlyBranch) {
     if ($operatorException) { $lines.Add(('  [OPERATOR] {0}' -f $operatorException)) }
     $lines.Add(('COMPLETE PHX-CI LOG: {0}' -f $logForReport))
     $lines.Add(('PRESERVED WORKSPACE: {0}' -f $rootForReport))
+    if ($StageValidationArtifacts) {
+      $lines.Add(('VALIDATION STAGING DIRECTORY: {0}' -f $stageRoot))
+      $lines.Add('STAGED ARTIFACTS: OBSERVATIONS ONLY; DO NOT INSTALL OR PUBLISH')
+    }
     $lines.Add('PHYSICAL DISPATCH: DISABLED')
     $lines.Add('===================================================')
     if ($summaryForReport -ne 'NOT_CREATED') { [IO.File]::WriteAllLines($summaryForReport,[string[]]$lines) }

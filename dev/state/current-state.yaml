@@ -2928,7 +2928,7 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 s09_current_validation_artifact_2026_11_28:
-  status: "OWNER_DIRECTED_STEP8_STAGING_PREPARATION"
+  status: "STAGING_CANDIDATE_AUTHORED_AWAITING_PHXCI"
   branch: "build/ws07-s09-validation-artifact-20261128"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-validation-artifact-rebind-2026-11-28.md"
@@ -2938,4 +2938,4 @@ s09_current_validation_artifact_2026_11_28:
   stage_status: "NOT_RUN"
   physical_dispatch_authorized: false
   deployment_status: "NOT_PERFORMED"
-  next_action: "AUTHOR_BOUNDED_PHXCI_STAGING_AND_SOURCE_READINESS"
+  next_action: "RUN_PINNED_PHXCI_SOFTWARE_ONLY_STAGE_VALIDATION_ARTIFACTS"
