@@ -2840,11 +2840,11 @@ dec339_final_integration_planning_2026_11_25:
   next_action: "OWNER_AUTHORIZE_BOUNDED_INTEGRATION_BRANCH_ASSEMBLY_AND_SOFTWARE_QUALIFICATION"
  
 dec339_final_integration_execution_2026_11_25:
-  status: "REVIEWER_FINAL_PASS_WITH_MINOR_FINDINGS_SOFTWARE_ONLY"
+  status: "CLOSED_ACCEPTED_SOFTWARE_ONLY_OWNER_OPERATIONAL_DECISION_PENDING"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC339_DEC362_FINAL_INTEGRATION"
   handoff-count: 2
-  handoff-owner-role: REVIEWER
+  handoff-owner-role: BUILDER
   handoff-recipient-role: BUILDER
   handoff-sender-role: REVIEWER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-05/DEC339_DEC362_FINAL_INTEGRATION"
@@ -2886,7 +2886,7 @@ dec339_final_integration_execution_2026_11_25:
   physical_testing_authorized: false
   live_drive_vault_device_operations_authorized: false
   installation_promotion_release_authorized: false
-  next_action: "BUILDER_OWNER_SOFTWARE_ONLY_INTEGRATION_CLOSEOUT_AND_SEPARATE_MASTER_MERGE_DECISION_PACKET"
+  next_action: "OWNER_AUTHORIZE_SEPARATE_DIRECT_BVP_OPERATIONAL_SIMULATED_VERIFICATION_BEFORE_MASTER_MERGE_REQUEST"
   reviewer_verdict: "PASS_WITH_MINOR_FINDINGS"
   reviewer_blind_report: "dev/reviews/dec339-dec362-final-integration-blind-source-review-2026-11-28.md"
   reviewer_blind_report_commit: "3827a36625b43978cd61af3ceb2f05288f965b4a"
@@ -2894,3 +2894,14 @@ dec339_final_integration_execution_2026_11_25:
   reviewer_final_report_commit: "54660405f61be9873c54ecf2b64f5a21efb24ec3"
   reviewer_minor_findings: "M01_SYNTHETIC_TRANSPORT;M02_SCOPED_CHANGES_VISIBILITY;M03_ACCEPTED_DEC363_RACE;M04_SEPARATE_OPERATIONAL_AND_PROMOTION_GATES"
   reviewer_acceptance_recommendation: "ACCEPT_EXACT_INTEGRATED_CANDIDATE_SOFTWARE_ONLY_PENDING_BUILDER_OWNER_CLOSEOUT"
+  builder_closeout_status: "COMPLETE_ACCEPTED_SOFTWARE_ONLY_NO_REQUALIFICATION_NO_PROMOTION"
+  builder_closeout_received_handoff_count: 2
+  builder_closeout_received_state_commit: "432ad629fb3d6c9a689ff325e3411b61bf4cf0d2"
+  builder_closeout_accepted_source_sha: "b40c7b914dc24410c73e7bf04f791231130831e9"
+  builder_closeout_accepted_tree: "12b4250a590fedee5640517d7bc2e72ab7444347"
+  builder_closeout_date: "2026-11-28"
+  builder_closeout_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-owner-decision-packet-2026-11-28.md"
+  owner_decision_packet: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-owner-decision-packet-2026-11-28.md"
+  master_delta_manifest: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-master-delta-2026-11-28.md"
+  master_promotion_status: "BLOCKED_OPERATIONAL_GATE_PENDING_AND_NO_OWNER_MERGE_AUTHORIZATION"
+  owner_operational_authorization: "PENDING"
