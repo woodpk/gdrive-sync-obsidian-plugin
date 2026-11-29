@@ -43,6 +43,7 @@ const currentControllerFiles = new Set([
   "test-platform/test/s09a-physical-dual-bridge.test.ts",
   "dev/scripts/Invoke-PHXCI-S09-WindowsRelayCorrection.ps1",
   "dev/scripts/Invoke-PHXCI-S09A-Deploy.ps1",
+  "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/bvp-powershell-ts-exports-part2-20261024.json",
   "dev/state/current-state.yaml",
   "dev/_ca-output.md",
   "dev/_ca-output.json",

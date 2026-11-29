@@ -2928,7 +2928,7 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 s09_current_validation_artifact_2026_11_28:
-  status: "STAGING_QUALIFIED_CURRENT_IDENTITY_BINDING_AUTHORED_AWAITING_PHXCI"
+  status: "STAGING_QUALIFIED_BINDING_R1_INVENTORY_CORRECTED_AWAITING_PHXCI"
   branch: "build/ws07-s09-validation-artifact-20261128"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-validation-artifact-rebind-2026-11-28.md"
@@ -2953,3 +2953,7 @@ s09_current_validation_artifact_2026_11_28:
   staging_windows_identity_sha256: "cf38990d1feeb3d0fc49bec87e07f0c5156f0ad007d905df5d8c08fc6852a91c"
   staging_ios_identity_sha256: "42b5ec766d9251fdbea58764d13304942a7cafffff8053a3d890f18b1887af6c"
   staging_workspace: 'C:\temp\e82c4f13f0b840dc9ce4ee9523852269\validation-artifacts'
+  binding_r1_source: "ccb7c98b002d9c75a6270a5f42edb444db1e61f8"
+  binding_r1_run_id: "cbf836ae-c8fa-43f8-816d-2316532f0ab4"
+  binding_r1_evidence_commit: "4ef1f9b7f39afbd1430fdb7a53779f325188a421"
+  binding_r1_result: "BLOCKED_664_OF_665_FOCUSED_1404_OF_1404_PRODUCT_API_EXPORT_INVENTORY_MISMATCH"
