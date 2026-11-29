@@ -1,20 +1,20 @@
-STATUS: BLOCKED
+STATUS: COMPLETE
 
 # phx-ci evidence - gdrive-sync-obsidian-plugin
 
 ## Verification summary
 
-- Change-set verification: FAIL; TEST FAILURE; Stage 'test-focused' exited unsuccessfully.
+- Change-set verification: PASS
 - Repository verification: PASS
-- Overall verification: BLOCKED; TEST FAILURE; Promotion requires PASS for both change-set and repository verification.
+- Overall verification: PASS
 
 - Framework version: 0.2.0-dev.2
-- Run ID: 6972afce-a8b5-4e41-b41f-cc207496b47a
-- Repository: C:/temp/dff900e864474d718efa810dfac55d7c/phx-f596ae51af43446b/w
+- Run ID: 058c81d4-b119-443d-bdbd-8d71f6aef044
+- Repository: C:/temp/e82c4f13f0b840dc9ce4ee9523852269/phx-861bdb3a2bef4414/w
 - Branch:
-- Verified HEAD: 932f2ae780ff15096c5282a8bce6dab5486c983b
-- Verified tree: d4e7c9463dfb17bd994363c0212e7088816ba841
-- Expected HEAD: 932f2ae780ff15096c5282a8bce6dab5486c983b
+- Verified HEAD: 1182bedd252342a25e04dd3a699c31fe49a982a1
+- Verified tree: bec9eba4ccc47a204bbbbb6bd2f851870aeac37f
+- Expected HEAD: 1182bedd252342a25e04dd3a699c31fe49a982a1
 - Base SHA: 31a664f9b3361503c693f8a52a58d24d1b292d11
 - Task version: 3.53.1
 - OS: Microsoft Windows NT 10.0.26200.0
@@ -24,28 +24,27 @@ STATUS: BLOCKED
 - npm: 10.9.8
 - nodeExecutable: C:\Program Files\nodejs\node.exe
 - npmExecutable: C:\Program Files\nodejs\npm.cmd
-- Started: 2026-11-29T05:43:26.9152754Z
-- Ended: 2026-11-29T05:47:25.5758251Z
+- Started: 2026-11-29T06:42:53.5829678Z
+- Ended: 2026-11-29T06:47:54.4939347Z
 
 ## Ordered stages
 
-- authority-check: PASS (exit 0; NONE; run 6972afce-a8b5-4e41-b41f-cc207496b47a)
-- preflight: PASS (exit 0; NONE; run 6972afce-a8b5-4e41-b41f-cc207496b47a)
-- node-preflight: PASS (exit 0; NONE; run 6972afce-a8b5-4e41-b41f-cc207496b47a)
-- node-project-files: PASS (exit 0; NONE; run 6972afce-a8b5-4e41-b41f-cc207496b47a)
-- install: PASS (exit 0; NONE; run 6972afce-a8b5-4e41-b41f-cc207496b47a)
-- typecheck: PASS (exit 0; NONE; run 6972afce-a8b5-4e41-b41f-cc207496b47a)
-- test-focused: FAIL (exit 1; TEST FAILURE; run 6972afce-a8b5-4e41-b41f-cc207496b47a; reason: Stage 'test-focused' exited unsuccessfully.)
-- test: PASS (exit 0; NONE; run 6972afce-a8b5-4e41-b41f-cc207496b47a)
-- artifact-preparation: BLOCKED (exit not executed; DEPENDENCY FAILURE; run 6972afce-a8b5-4e41-b41f-cc207496b47a; reason: Dependent stage was not executed: test-focused (prerequisite is not an executed PASS with native exit 0))
-- build: BLOCKED (exit not executed; DEPENDENCY FAILURE; run 6972afce-a8b5-4e41-b41f-cc207496b47a; reason: Dependent stage was not executed: artifact-preparation (prerequisite is not an executed PASS with native exit 0))
-- artifacts: BLOCKED (exit not executed; DEPENDENCY FAILURE; run 6972afce-a8b5-4e41-b41f-cc207496b47a; reason: Dependent stage was not executed: build (prerequisite is not an executed PASS with native exit 0))
-- check: PASS (exit 0; NONE; run 6972afce-a8b5-4e41-b41f-cc207496b47a)
-- repository-check: BLOCKED (exit not executed; DEPENDENCY FAILURE; run 6972afce-a8b5-4e41-b41f-cc207496b47a; reason: Dependent stage was not executed: artifacts (prerequisite is not an executed PASS with native exit 0))
+- authority-check: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- preflight: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- node-preflight: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- node-project-files: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- install: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- typecheck: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- test-focused: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- test: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- artifact-preparation: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- build: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- artifacts: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- check: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
+- repository-check: PASS (exit 0; NONE; run 058c81d4-b119-443d-bdbd-8d71f6aef044)
 
 ## Artifacts
 
-- None recorded for current run
+- main.js: 1095888 bytes; SHA-256 fc85bd84de3c1fcce41b7d24833e8163e2890d92178e3b3b0d094d0437996291
 
-Final verdict: BLOCKED
-Failure classification: TEST FAILURE
+Final verdict: COMPLETE
