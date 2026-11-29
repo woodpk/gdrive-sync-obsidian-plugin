@@ -2928,18 +2928,28 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 s09_current_validation_artifact_2026_11_28:
-  status: "STAGING_R1_CORRECTED_AWAITING_PHXCI"
+  status: "STAGING_QUALIFIED_CURRENT_IDENTITY_BINDING_IN_PROGRESS"
   branch: "build/ws07-s09-validation-artifact-20261128"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-validation-artifact-rebind-2026-11-28.md"
   handoff-count: 0
   handoff-recipient-role: BUILDER
   proposed_validation_prerelease: "0.1.20-bvp.4"
-  stage_status: "R1_BLOCKED_FOCUSED_FAILURE_STAGED_BYTES_UNAPPROVED"
+  stage_status: "R2_PHXCI_PASS_13_OF_13_FOCUSED_661_PRODUCT_1404_STAGED_NOT_APPROVED"
   physical_dispatch_authorized: false
   deployment_status: "NOT_PERFORMED"
-  next_action: "RUN_PINNED_PHXCI_SOFTWARE_ONLY_STAGE_VALIDATION_ARTIFACTS"
+  next_action: "BIND_EXACT_STAGED_ARTIFACTS_TO_S09A_AND_QUALIFY_CONTROLLER_ONLY"
   staging_r1_run_id: "6972afce-a8b5-4e41-b41f-cc207496b47a"
   staging_r1_evidence_commit: "905f4a0eeab6baedc3f5bcd895c12c8611e28647"
   staging_r1_source: "932f2ae780ff15096c5282a8bce6dab5486c983b"
   staging_r1_correction: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-validation-artifact-staging-r1-correction-2026-11-29.md"
+  staging_qualified_source: "1182bedd252342a25e04dd3a699c31fe49a982a1"
+  staging_qualified_tree: "bec9eba4ccc47a204bbbbb6bd2f851870aeac37f"
+  staging_run_id: "058c81d4-b119-443d-bdbd-8d71f6aef044"
+  staging_evidence_commit: "bee8a6847a843b4534e956597a3d87856813b0b1"
+  staging_artifact_sha256: "d79f6e551bf046eee6a2a727107ed5de152a8c4984b4105e5adb2ef12e702bf9"
+  staging_windows_manifest_sha256: "d4e1c6602550e5c6cbd5d233dcc993abca9955d03777a683ce4ab37b01747965"
+  staging_ios_manifest_sha256: "8ecbdff88f24c0f0ef45e1643060969440d61ba38d1b9a06d1fd1eddce02cef0"
+  staging_windows_identity_sha256: "cf38990d1feeb3d0fc49bec87e07f0c5156f0ad007d905df5d8c08fc6852a91c"
+  staging_ios_identity_sha256: "42b5ec766d9251fdbea58764d13304942a7cafffff8053a3d890f18b1887af6c"
+  staging_workspace: 'C:\temp\e82c4f13f0b840dc9ce4ee9523852269\validation-artifacts'
