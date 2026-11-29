@@ -2840,7 +2840,7 @@ dec339_final_integration_planning_2026_11_25:
   next_action: "OWNER_AUTHORIZE_BOUNDED_INTEGRATION_BRANCH_ASSEMBLY_AND_SOFTWARE_QUALIFICATION"
  
 dec339_final_integration_execution_2026_11_25:
-  status: "OWNER_AUTHORIZED_SOURCE_INTEGRATION_PENDING_REF_UPDATE"
+  status: "MASTER_SOURCE_INTEGRATED_VERIFIED_STEP8_VALIDATION_BUILD_BINDING_PENDING"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC339_DEC362_FINAL_INTEGRATION"
   handoff-count: 2
@@ -2886,7 +2886,7 @@ dec339_final_integration_execution_2026_11_25:
   physical_testing_authorized: false
   live_drive_vault_device_operations_authorized: false
   installation_promotion_release_authorized: false
-  next_action: "FAST_FORWARD_MASTER_EXACT_ACCEPTED_DESCENDANT_THEN_VERIFY_RESULT"
+  next_action: "STEP8_PREPARE_CURRENT_SOURCE_VALIDATION_ARTIFACT_AND_REBIND_PHYSICAL_OPERATOR_IDENTITY"
   reviewer_verdict: "PASS_WITH_MINOR_FINDINGS"
   reviewer_blind_report: "dev/reviews/dec339-dec362-final-integration-blind-source-review-2026-11-28.md"
   reviewer_blind_report_commit: "3827a36625b43978cd61af3ceb2f05288f965b4a"
@@ -2903,7 +2903,7 @@ dec339_final_integration_execution_2026_11_25:
   builder_closeout_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-owner-decision-packet-2026-11-28.md"
   owner_decision_packet: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-owner-decision-packet-2026-11-28.md"
   master_delta_manifest: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-final-integration-master-delta-2026-11-28.md"
-  master_promotion_status: "OWNER_AUTHORIZED_PENDING_REF_UPDATE"
+  master_promotion_status: "COMPLETE_FAST_FORWARD_VERIFIED_ACCEPTED_EXECUTABLE_SOURCE"
   owner_operational_authorization: "GRANTED_2026_11_28_DIRECT_DETERMINISTIC_BVP_ONLY"
   direct_operational_execution_plan: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-direct-bvp-operational-execution-2026-11-28.md"
   direct_operational_source_sha: "b40c7b914dc24410c73e7bf04f791231130831e9"
@@ -2921,3 +2921,8 @@ dec339_final_integration_execution_2026_11_25:
   master_merge_pre_authorization_candidate: "07c4722cc7888043f804718963a2d42b6b7a9abf"
   master_merge_method: "NON_FORCE_FAST_FORWARD"
   follow_on_direction: "OWNER_DIRECTED_SEQUENTIAL_STEPS_8_TO_11_SUBJECT_TO_EXACT_DEVICE_ARTIFACT_MIGRATION_AND_RELEASE_GATES"
+  master_integrated_commit: "c1db290c95e1f6ca3610c8ce9a8885f9dac518f2"
+  master_integrated_tree: "d9d331f790bd225052011c5b75cc95b99acc3d2c"
+  master_integration_closeout: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-master-integration-closeout-2026-11-28.md"
+  master_post_merge_verification: "EXACT_GIT_REF_TREE_AND_ALL_EXECUTABLE_BLOBS_MATCH_ACCEPTED_SOURCE_DEFAULT_OFF_CONFIRMED"
+  step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
