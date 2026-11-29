@@ -1,0 +1,16 @@
+{
+  "battery": {
+    "name": "dec339-metadata-continuity",
+    "description": "Deterministic BVP safety controls and actual inventory-backed virtual-device lifecycle, with native production transport and storage regression coverage.",
+    "kind": "deterministic-node-test",
+    "testFiles": [
+      "dec339-continuity-safety.test.js",
+      "dec339-simulated-lifecycle.test.js"
+    ]
+  },
+  "result": {
+    "status": "completed",
+    "exitCode": 0,
+    "durationMs": 26487
+  }
+}

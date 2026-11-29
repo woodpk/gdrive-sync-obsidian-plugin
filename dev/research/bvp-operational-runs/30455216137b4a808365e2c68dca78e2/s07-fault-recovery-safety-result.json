@@ -1,0 +1,26 @@
+{
+  "battery": {
+    "name": "s07-fault-recovery-safety",
+    "description": "Deterministic crash/recovery, authority, cancellation, transfer integrity, resource, destructive-safety, and scale coverage.",
+    "kind": "deterministic-node-test",
+    "testFiles": [
+      "dec339-legacy-safety-parity.test.js",
+      "s07a-crash-commit-ambiguity.test.js",
+      "s07b-automatic-incremental-prerequisite.test.js",
+      "s07b-persisted-recovery-gate-prerequisite.test.js",
+      "s07b-recovery-control-prerequisite.test.js",
+      "s07b-state-cursor-listing-root-recovery.test.js",
+      "s07c-clone-restore-cancellation-prerequisite.test.js",
+      "s07c-device-authority-cancellation.test.js",
+      "s07d-transfer-integrity-retry-backoff.test.js",
+      "s07e-quota-disk-destructive-config-lifecycle.test.js",
+      "s07e-resource-fault-prerequisite.test.js",
+      "s07f-deterministic-scale-resource-measurement.test.js"
+    ]
+  },
+  "result": {
+    "status": "completed",
+    "exitCode": 0,
+    "durationMs": 42016
+  }
+}

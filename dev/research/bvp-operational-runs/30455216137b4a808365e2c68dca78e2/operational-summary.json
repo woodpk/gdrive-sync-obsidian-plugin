@@ -1,0 +1,27 @@
+{
+  "RunId": "30455216137b4a808365e2c68dca78e2",
+  "Source": "b40c7b914dc24410c73e7bf04f791231130831e9",
+  "Tree": "12b4250a590fedee5640517d7bc2e72ab7444347",
+  "Branch": "integration/dec339-final-candidate-20261125",
+  "MasterBaseline": "08cb4a2a861f4fd697fca1c740c03b6671668715",
+  "Mode": "DETERMINISTIC_SIMULATION",
+  "PhysicalTesting": false,
+  "Node": "v22.23.2",
+  "Npm": "10.9.8",
+  "Results": [
+    {
+      "Battery": "dec339-metadata-continuity",
+      "Status": "COMPLETED",
+      "ExitCode": 0,
+      "ResultFile": "dec339-metadata-continuity-result.json",
+      "TapFile": "dec339-metadata-continuity-output.tap"
+    },
+    {
+      "Battery": "s07-fault-recovery-safety",
+      "Status": "COMPLETED",
+      "ExitCode": 0,
+      "ResultFile": "s07-fault-recovery-safety-result.json",
+      "TapFile": "s07-fault-recovery-safety-output.tap"
+    }
+  ]
+}
