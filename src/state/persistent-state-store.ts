@@ -1201,6 +1201,8 @@ export function inspectInventoryAuthorityFence(bytes: Uint8Array | undefined):
   if (parsed.status !== "ok" || !isDurableSynchronizationAuthorityState(parsed.envelope.state))
     return { status: "recovery-required", reason: "untrusted-canonical-envelope" };
   const state = parsed.envelope.state;
+  if (state.schemaVersion !== 1)
+    return { status: "recovery-required", reason: "unsupported-authority-product-schema" };
   if (new DurableSemanticStateValidator().validate(state).length !== 0)
     return { status: "recovery-required", reason: "canonical-semantic-invalid" };
   return { status: "trusted", vaultIdentity: state.vaultIdentity, deviceIdentity: state.deviceIdentity,

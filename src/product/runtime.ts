@@ -13,7 +13,7 @@ import { beginGoogleAuthorization, openAuthorizationInSystemBrowser, type Author
 import { ObsidianLocalVaultAdapter } from "../local/obsidian-local-vault";
 import { MobileVaultAccessBoundary } from "../local/mobile-vault-access-boundary";
 import { IndexedDbInventoryAwareStateByteStorage } from "../state/indexeddb-inventory-authority-storage";
-import { IndexedDbInventoryObservationStore } from "../state/indexeddb-inventory-storage";
+import { establishInventorySchemaForPairing, IndexedDbInventoryObservationStore } from "../state/indexeddb-inventory-storage";
 import { VerifiedLocalInventoryCoordinator } from "../state/verified-local-inventory";
 import { VerifiedInventoryBaselineCoordinator } from "../state/verified-inventory-integration";
 import { PersistentSynchronizationStateStore } from "../state/persistent-state-store";
@@ -260,10 +260,27 @@ export class ProductRuntime {
       expectedVaultIdentity: vaultIdentity,
       expectedDeviceIdentity: deviceIdentity,
     };
-    // The canonical state database remains the one authority owner. Step 5 may
-    // consume an already-established v2 inventory but must never upgrade a live
-    // v1 pairing merely because the opt-in planning gate is enabled.
+    // DEC-367: upgrade the exact pairing's additive schema and preserve its
+    // canonical authority before publishing a metadata-enabled controller.
+    // Explicit legacy rollback uses the same v2-aware canonical adapter.
     const stateDatabaseName = pairingStorageKey("brain-google-drive-sync", current);
+    if (current.verifiedInventoryPlanningEnabled === true) {
+      const assertMigrationActive = () => {
+        assertActive();
+        if (this.host.settings().verifiedInventoryPlanningEnabled !== true)
+          throw new Error("inventory-migration-activation-retired");
+      };
+      try {
+        await establishInventorySchemaForPairing(stateDatabaseName, globalThis.indexedDB,
+          stateContext, assertMigrationActive);
+        assertMigrationActive();
+      } catch (cause) {
+        // No scheduler/controller has been published; retire the local adapter
+        // as well as the candidate OAuth runtime on migration failure.
+        await this.disposeProduct(false);
+        throw cause;
+      }
+    }
     const durableState = new PersistentSynchronizationStateStore(
       new IndexedDbInventoryAwareStateByteStorage(stateDatabaseName),
       1,
@@ -350,7 +367,7 @@ export class ProductRuntime {
         );
         this.unsubscribeLocalInventory = this.localInventory.subscribe();
         // LOCAL hints remain advisory; ordinary enabled REMOTE planning is strict.
-        // Neither path may implicitly migrate an existing v1 pairing.
+        // Schema establishment is complete; neither observation path may migrate it.
         void currentFence()
           .then(fence => this.localInventory?.refresh(fence))
           .catch(() => undefined);

@@ -49,6 +49,18 @@ export class BrainSyncSettingsTab extends PluginSettingTab {
     containerEl.createEl("p", { text: `First synchronization: ${settings.firstSyncCompleted ? "completed" : "preview/execute still required; automatic sync remains disabled"}` });
     if (settings.recoveryInProgress) containerEl.createEl("p", { text: `Recovery reconstruction is active. Automatic/destructive authority remains gated. Backup: ${settings.recoveryBackupId || "created when reconstruction executes"}` });
 
+    new Setting(containerEl)
+      .setName("Verified metadata inventory")
+      .setDesc("Enabled by default. Turning this off selects the v2-compatible legacy planning path without downgrading or deleting the device database. Re-enable to resume verified inventory planning.")
+      .addToggle(toggle => toggle.setValue(settings.verifiedInventoryPlanningEnabled === true)
+        .onChange(async enabled => {
+          try {
+            await this.host.updateSettings({ verifiedInventoryPlanningEnabled: enabled });
+          } catch (error) {
+            new Notice(`Metadata planning could not be initialized: ${error instanceof Error ? error.message : String(error)}`);
+          } finally { this.display(); }
+        }));
+
     new Setting(containerEl).setName("Google OAuth client ID").setDesc("Client ID from your own Google Cloud project.").addText(text => text.setValue(settings.oauthClientId).onChange(async value => this.host.updateSettings({ oauthClientId: value.trim() })));
     let pendingClientSecret = "";
     const clientSecretConfigured = Boolean(this.host.app.secretStorage.getSecret(GOOGLE_OAUTH_CLIENT_SECRET_ID));

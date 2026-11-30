@@ -2928,7 +2928,7 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 dec339_activation_migration_2026_11_29:
-  status: "OWNER_AUTHORIZED_BU01_IN_PROGRESS"
+  status: "BU01_PRODUCTION_IMPLEMENTATION_PUBLISHED_TESTS_PENDING"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC367_BU01_DEFAULT_ON_MIGRATION"
   handoff-count: 0

@@ -35,8 +35,10 @@ export interface BrainSyncSettings {
   diagnosticLogLevel: DiagnosticLogLevel;
   diagnosticConsoleMirror: boolean;
   diagnosticRetention: number;
-  /** DEC-339 Step 5: explicit opt-in to verified inventory-backed planning observations. */
+  /** DEC-367: default-on verified inventory; false is explicit v2-aware legacy rollback. */
   verifiedInventoryPlanningEnabled?: boolean;
+  /** Distinguishes a deliberate rollback from the historical default-off generation. */
+  inventoryActivationPolicyVersion?: number;
 }
 
 export const DEFAULT_SETTINGS: BrainSyncSettings = {
@@ -67,7 +69,8 @@ export const DEFAULT_SETTINGS: BrainSyncSettings = {
   diagnosticLogLevel: "info",
   diagnosticConsoleMirror: false,
   diagnosticRetention: DEFAULT_DIAGNOSTIC_RETENTION,
-  verifiedInventoryPlanningEnabled: false,
+  verifiedInventoryPlanningEnabled: true,
+  inventoryActivationPolicyVersion: 1,
 };
 
 interface PersistedPluginData {
@@ -94,6 +97,7 @@ function assertPersistedSettingsIdentity(raw: Record<string, unknown>): void {
     throw new Error("Existing BRAIN data.json has missing or invalid settings; refusing identity reset.");
   }
   const value = settings as Record<string, unknown>;
+  assertInventoryActivationPolicy(value);
   for (const key of ["deviceIdentity", "vaultIdentity", "remoteRootId"] as const) {
     if (typeof value[key] !== "string") {
       throw new Error(`Existing BRAIN data.json is missing a valid ${key}; refusing identity reset.`);
@@ -115,6 +119,31 @@ function assertPersistedSettingsIdentity(raw: Record<string, unknown>): void {
   }
 }
 
+
+/** DEC-367: reject malformed or unknown activation metadata instead of guessing a rollback. */
+function assertInventoryActivationPolicy(value: Record<string, unknown>): void {
+  const version = value.inventoryActivationPolicyVersion;
+  const enabled = value.verifiedInventoryPlanningEnabled;
+  if (version !== undefined && version !== 1)
+    throw new Error("Unsupported BRAIN inventory activation policy version; refusing settings overwrite.");
+  if (enabled !== undefined && typeof enabled !== "boolean")
+    throw new Error("Invalid BRAIN inventory activation setting; refusing settings overwrite.");
+  if (version === 1 && typeof enabled !== "boolean")
+    throw new Error("BRAIN inventory activation policy requires an explicit boolean setting.");
+}
+
+/** Normalize writes to the current policy without reviving a deliberate rollback. */
+function withInventoryActivationPolicy(next: BrainSyncSettings, current: BrainSyncSettings): BrainSyncSettings {
+  if (next.inventoryActivationPolicyVersion !== undefined && next.inventoryActivationPolicyVersion !== 1)
+    throw new Error("Unsupported BRAIN inventory activation policy version; refusing settings overwrite.");
+  if (next.verifiedInventoryPlanningEnabled !== undefined && typeof next.verifiedInventoryPlanningEnabled !== "boolean")
+    throw new Error("Invalid BRAIN inventory activation setting; refusing settings overwrite.");
+  return {
+    ...next,
+    inventoryActivationPolicyVersion: 1,
+    verifiedInventoryPlanningEnabled: next.verifiedInventoryPlanningEnabled ?? current.verifiedInventoryPlanningEnabled ?? true,
+  };
+}
 
 /** Reject write-time pairing corruption and require isolated authority on deauthorization. */
 function assertWritableSettingsIdentity(next: BrainSyncSettings, current: BrainSyncSettings): void {
@@ -201,8 +230,9 @@ export class PluginDataRepository implements AuditPersistence, DiagnosticPersist
   async saveSettings(settings: BrainSyncSettings): Promise<void> {
     const copy = { ...settings, userExclusionPatterns: [...settings.userExclusionPatterns] };
     await this.persist(current => {
-      assertWritableSettingsIdentity(copy, current.settings);
-      return { ...current, settings: copy };
+      const next = withInventoryActivationPolicy(copy, current.settings);
+      assertWritableSettingsIdentity(next, current.settings);
+      return { ...current, settings: next };
     });
   }
 
@@ -212,7 +242,7 @@ export class PluginDataRepository implements AuditPersistence, DiagnosticPersist
     await this.persist(current => {
       const prior = { ...current.settings, userExclusionPatterns: [...current.settings.userExclusionPatterns] };
       const changed = update(prior);
-      const next = { ...changed, userExclusionPatterns: [...changed.userExclusionPatterns] };
+      const next = withInventoryActivationPolicy({ ...changed, userExclusionPatterns: [...changed.userExclusionPatterns] }, current.settings);
       assertWritableSettingsIdentity(next, current.settings);
       committed = next;
       return { ...current, settings: next };
@@ -274,7 +304,11 @@ export class PluginDataRepository implements AuditPersistence, DiagnosticPersist
       if (!["off", "error", "warn", "info", "debug", "trace"].includes(merged.diagnosticLogLevel)) merged.diagnosticLogLevel = DEFAULT_SETTINGS.diagnosticLogLevel;
       merged.diagnosticConsoleMirror = Boolean(merged.diagnosticConsoleMirror);
       if (!Number.isSafeInteger(merged.diagnosticRetention)) merged.diagnosticRetention = DEFAULT_DIAGNOSTIC_RETENTION;
-      merged.verifiedInventoryPlanningEnabled = merged.verifiedInventoryPlanningEnabled === true;
+      // Historical false was the mandatory default, not a deliberate opt-out
+      // under the new policy. Only a current-policy false survives as rollback.
+      merged.verifiedInventoryPlanningEnabled = value.settings?.inventoryActivationPolicyVersion === 1
+        ? value.settings.verifiedInventoryPlanningEnabled === true : true;
+      merged.inventoryActivationPolicyVersion = 1;
       return { settings: merged, audit: Array.isArray(value.audit) ? [...value.audit] : [], diagnostics: value.diagnostics, syncAttention: Array.isArray(value.syncAttention) ? value.syncAttention.map(record => ({ ...record })) : [] };
     });
     return this.loaded;

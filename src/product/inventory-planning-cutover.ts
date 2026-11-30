@@ -14,7 +14,7 @@ export interface InventoryPlanningFenceDrive {
   }>>;
 }
 
-/** Default-off selector: the disabled branch must not construct or touch inventory dependencies. */
+/** Explicit rollback selector: the disabled branch must not construct or touch inventory dependencies. */
 export function selectPlanningAssembler<T>(
   enabled: boolean,
   legacy: () => T,

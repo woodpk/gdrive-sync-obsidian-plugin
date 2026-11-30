@@ -1,19 +1,20 @@
 /**
- * DEC-339 D339-02. Dormant, per-device IndexedDB v2 observation storage.
- * Not wired into product execution; stored inventory cannot authorize a Drive mutation.
+ * DEC-339 per-device IndexedDB v2 observation storage.
+ * Stored inventory cannot authorize a Drive mutation.
  */
 import type {
   ChangeCursor, DurableRemoteChangeBatch, InventoryCoverage, InventoryDomain,
   InventoryGeneration, InventoryGenerationManifest, InventoryIdentityFence,
   InventoryObservationStore, InventoryOverlayRecord, InventoryPublishRequest,
   InventoryPublishResult, InventoryReadLease, InventoryReadResult,
-  InventoryRemoteEntity, InventoryStageRequest, InventoryLocalObservation, RemoteObjectId, VaultPath,
+  InventoryRemoteEntity, InventoryStageRequest, InventoryLocalObservation, RemoteObjectId, VaultPath, StateLoadContext,
 } from "../contracts";
 import { inventoryContinuityGrant } from "../contracts/verified-metadata-inventory";
 import { inventoryFenceMatches } from "./verified-metadata-inventory-validation";
 import { inspectInventoryAuthorityFence, prepareInventoryAuthorityPublication } from "./persistent-state-store";
 
 const DB_VERSION = 2;
+const MIGRATION_BACKUP = "backup:inventory-v2";
 const AUTHORITY = "sync-state";
 const AUTHORITY_KEY = "current-state";
 const CONTROL = "inventory-control";
@@ -159,6 +160,95 @@ function createSchema(db: IDBDatabase): void {
     entities.createIndex("by-id", "remoteObjectId", { unique: false });
   }
 }
+/**
+ * DEC-367: establish the additive schema in the exact paired database before
+ * publishing a metadata-enabled controller. The original canonical record is
+ * copied into a unique backup slot in the SAME versionchange transaction as
+ * schema creation. A failed/blocked/retired upgrade cannot commit a new schema.
+ * Existing v2 databases are not rewritten and legacy rollback never downgrades.
+ */
+export function establishInventorySchemaForPairing(
+  databaseName: string,
+  indexedDb: IDBFactory,
+  context: StateLoadContext,
+  assertActive: () => void = () => undefined,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    assertActive();
+    if (!context.expectedVaultIdentity || !context.expectedDeviceIdentity) {
+      reject(new Error("inventory-migration-pairing-identity-required"));
+      return;
+    }
+    const action = indexedDb.open(databaseName, DB_VERSION);
+    let failed = false;
+    const fail = (cause: unknown) => {
+      failed = true;
+      reject(cause instanceof Error ? cause : new Error(String(cause)));
+    };
+    action.onblocked = () => fail(new Error("inventory-indexeddb-upgrade-blocked"));
+    action.onerror = () => fail(action.error ?? new Error("inventory-indexeddb-upgrade-failed"));
+    action.onupgradeneeded = event => {
+      const tx = action.transaction;
+      if (!tx) { fail(new Error("inventory-migration-transaction-missing")); return; }
+      const abort = (cause: unknown) => {
+        fail(cause);
+        try { tx.abort(); } catch { /* already aborting */ }
+      };
+      if (failed) { abort(new Error("inventory-migration-retired")); return; }
+      try {
+        assertActive();
+        const db = action.result;
+        if (event.oldVersion === 0) {
+          if (context.expectation !== "new-installation")
+            throw new Error("inventory-migration-expected-state-missing");
+          createSchema(db);
+          return;
+        }
+        if (event.oldVersion !== 1 || !db.objectStoreNames.contains(AUTHORITY))
+          throw new Error("inventory-migration-incompatible-source-schema");
+        const authority = tx.objectStore(AUTHORITY);
+        const read = authority.get(AUTHORITY_KEY);
+        read.onerror = () => abort(read.error ?? new Error("inventory-migration-state-read-failed"));
+        read.onsuccess = () => {
+          try {
+            assertActive();
+            if (read.result === undefined) {
+              if (context.expectation !== "new-installation")
+                throw new Error("inventory-migration-expected-state-missing");
+            } else {
+              const bytes: unknown = read.result;
+              if (!(bytes instanceof Uint8Array))
+                throw new Error("inventory-migration-canonical-bytes-invalid");
+              const fence = inspectInventoryAuthorityFence(bytes);
+              if (fence.status !== "trusted")
+                throw new Error("inventory-migration-" + fence.reason);
+              if (fence.vaultIdentity !== context.expectedVaultIdentity ||
+                  fence.deviceIdentity !== context.expectedDeviceIdentity)
+                throw new Error("inventory-migration-pairing-mismatch");
+              // add, not put: an unexpected backup collision must abort.
+              const backup = authority.add(bytes.slice(), MIGRATION_BACKUP);
+              backup.onerror = () => abort(backup.error ?? new Error("inventory-migration-backup-failed"));
+            }
+            createSchema(db);
+          } catch (cause) { abort(cause); }
+        };
+      } catch (cause) { abort(cause); }
+    };
+    action.onsuccess = () => {
+      const db = action.result;
+      try {
+        if (failed) return;
+        assertActive();
+        const required = [AUTHORITY, CONTROL, MANIFESTS, STAGES, LOCAL, COVERAGE, ENTITIES];
+        if (db.version !== DB_VERSION || required.some(name => !db.objectStoreNames.contains(name)))
+          throw new Error("inventory-schema-not-established");
+        resolve();
+      } catch (cause) { fail(cause); }
+      finally { db.close(); }
+    };
+  });
+}
+
 function entityRecord(row: InventoryOverlayRecord): EntityRow {
   if (row.kind === "mask")
     return { generation: row.generation, remoteObjectId: row.remoteObjectId, kind: "mask" };
@@ -196,9 +286,9 @@ function contentDomainRoot(f: InventoryIdentityFence, domain: InventoryDomain): 
 }
 
 /**
- * Builder/storage paths may perform the additive v1->v2 upgrade. Step-5 runtime
- * consumption uses allowSchemaUpgrade=false and therefore requires an already
- * established v2 schema; it never migrates a live pairing merely by opting in.
+ * Storage fixtures may establish the additive schema directly. Production
+ * activation calls establishInventorySchemaForPairing first; subsequent
+ * consumption uses allowSchemaUpgrade=false and never silently migrates.
  * Neither mode edits the canonical envelope merely by opening the database.
  */
 export class IndexedDbInventoryObservationStore implements InventoryObservationStore {
