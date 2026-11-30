@@ -2928,7 +2928,7 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 dec339_activation_migration_2026_11_29:
-  status: "BU01_PRODUCTION_IMPLEMENTATION_PUBLISHED_TESTS_PENDING"
+  status: "BU01_CANDIDATE_PREPARED_AWAITING_WINDOWS_PHXCI"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC367_BU01_DEFAULT_ON_MIGRATION"
   handoff-count: 0
@@ -2949,4 +2949,10 @@ dec339_activation_migration_2026_11_29:
   release_authorized: false
   prior_s09_8ab_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
   prior_s09_artifacts: "PRESERVE_HISTORICAL_RESTAGE_AFTER_NEW_SHIPPING_SOURCE"
-  next_action: "IMPLEMENT_BU01_AND_QUALIFY_THROUGH_PHXCI_THEN_INDEPENDENT_REVIEW"
+  next_action: "EXECUTE_PINNED_SOFTWARE_ONLY_PHXCI_RETURN_ORIGINAL_EVIDENCE"
+  source_readiness_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-bu01-source-readiness-2026-11-29.md"
+  executable_candidate_commit: "0b47759e5a03255f8f360ff578c3688453c6528e"
+  executable_candidate_tree: "07d4c0303c04e74225a7c6f14aacb9e9cd607fe8"
+  qualification_status: "NOT_RUN"
+  phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
+  change_class: "ordinary"
