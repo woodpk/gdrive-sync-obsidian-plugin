@@ -9,12 +9,12 @@ STATUS: COMPLETE
 - Overall verification: PASS
 
 - Framework version: 0.2.0-dev.2
-- Run ID: 71936739-5f06-4c02-9f8e-9d2658a1d4a5
-- Repository: C:/temp/a2ed81e1e82340ab823f97357b111ff8/phx-9fc5d7d7df6b4054/w
+- Run ID: 90e35fe3-440d-4c14-965e-bed16a939706
+- Repository: C:/temp/14593128a0f84727937838b7ef3ececa/phx-1ea2988093ae4c5c/w
 - Branch:
-- Verified HEAD: bf9706bc8ea09c177e4f9d375aaad887f46706a6
-- Verified tree: 7ec83e4524bc97cf2e533584be4f296b04204793
-- Expected HEAD: bf9706bc8ea09c177e4f9d375aaad887f46706a6
+- Verified HEAD: 56df854f99a732b847dae7d12199abd2d761e293
+- Verified tree: ee5d621f071337cd27c06fda1c4397804910461b
+- Expected HEAD: 56df854f99a732b847dae7d12199abd2d761e293
 - Base SHA: 31a664f9b3361503c693f8a52a58d24d1b292d11
 - Task version: 3.53.1
 - OS: Microsoft Windows NT 10.0.26200.0
@@ -24,24 +24,24 @@ STATUS: COMPLETE
 - npm: 10.9.8
 - nodeExecutable: C:\Program Files\nodejs\node.exe
 - npmExecutable: C:\Program Files\nodejs\npm.cmd
-- Started: 2026-11-30T13:19:32.0203469Z
-- Ended: 2026-11-30T13:24:08.8779241Z
+- Started: 2026-11-30T17:31:30.2855445Z
+- Ended: 2026-11-30T17:36:33.8015423Z
 
 ## Ordered stages
 
-- authority-check: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- preflight: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- node-preflight: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- node-project-files: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- install: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- typecheck: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- test-focused: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- test: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- artifact-preparation: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- build: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- artifacts: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- check: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
-- repository-check: PASS (exit 0; NONE; run 71936739-5f06-4c02-9f8e-9d2658a1d4a5)
+- authority-check: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- preflight: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- node-preflight: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- node-project-files: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- install: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- typecheck: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- test-focused: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- test: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- artifact-preparation: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- build: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- artifacts: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- check: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
+- repository-check: PASS (exit 0; NONE; run 90e35fe3-440d-4c14-965e-bed16a939706)
 
 ## Artifacts
 
