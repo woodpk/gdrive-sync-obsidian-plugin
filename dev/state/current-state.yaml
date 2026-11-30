@@ -2926,3 +2926,27 @@ dec339_final_integration_execution_2026_11_25:
   master_integration_closeout: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-dec362-master-integration-closeout-2026-11-28.md"
   master_post_merge_verification: "EXACT_GIT_REF_TREE_AND_ALL_EXECUTABLE_BLOBS_MATCH_ACCEPTED_SOURCE_DEFAULT_OFF_CONFIRMED"
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
+
+dec339_activation_migration_2026_11_29:
+  status: "OWNER_AUTHORIZED_BU01_IN_PROGRESS"
+  active_workstream: "WS-05-integrated-sync-product"
+  active_build_unit: "DEC367_BU01_DEFAULT_ON_MIGRATION"
+  handoff-count: 0
+  handoff-owner-role: BUILDER
+  handoff-recipient-role: BUILDER
+  handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-05/DEC367_BU01_DEFAULT_ON_MIGRATION"
+  branch: "build/ws05/dec339-activation-migration-20261129"
+  master_baseline_sha: "31a664f9b3361503c693f8a52a58d24d1b292d11"
+  builder_session: "build-brain-74"
+  authority: "DEC-367"
+  planning: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-activation-migration-2026-11-29.md"
+  activation_implementation_authorized: true
+  controlled_migration_implementation_authorized: true
+  d339_06_completion_authorized: true
+  actual_installed_state_migration: "NOT_PERFORMED"
+  installation_authorized: false
+  physical_dispatch_authorized: false
+  release_authorized: false
+  prior_s09_8ab_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
+  prior_s09_artifacts: "PRESERVE_HISTORICAL_RESTAGE_AFTER_NEW_SHIPPING_SOURCE"
+  next_action: "IMPLEMENT_BU01_AND_QUALIFY_THROUGH_PHXCI_THEN_INDEPENDENT_REVIEW"
