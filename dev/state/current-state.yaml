@@ -2928,17 +2928,17 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 s09_current_validation_artifact_2026_11_28:
-  status: "STAGING_QUALIFIED_BINDING_R1_INVENTORY_CORRECTED_AWAITING_PHXCI"
+  status: "STAGING_AND_CURRENT_BINDING_QUALIFIED_AWAITING_INDEPENDENT_FINAL_REVIEW"
   branch: "build/ws07-s09-validation-artifact-20261128"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-validation-artifact-rebind-2026-11-28.md"
-  handoff-count: 0
-  handoff-recipient-role: BUILDER
+  handoff-count: 1
+  handoff-recipient-role: REVIEWER
   proposed_validation_prerelease: "0.1.20-bvp.4"
   stage_status: "R2_PHXCI_PASS_13_OF_13_FOCUSED_661_PRODUCT_1404_STAGED_NOT_APPROVED"
   physical_dispatch_authorized: false
   deployment_status: "NOT_PERFORMED"
-  next_action: "QUALIFY_CURRENT_S09A_CONTROLLER_BINDING_WITH_STAGING_DISABLED"
+  next_action: "INDEPENDENT_FINAL_REVIEW_STAGING_AND_BINDING_ONLY"
   staging_r1_run_id: "6972afce-a8b5-4e41-b41f-cc207496b47a"
   staging_r1_evidence_commit: "905f4a0eeab6baedc3f5bcd895c12c8611e28647"
   staging_r1_source: "932f2ae780ff15096c5282a8bce6dab5486c983b"
@@ -2957,3 +2957,11 @@ s09_current_validation_artifact_2026_11_28:
   binding_r1_run_id: "cbf836ae-c8fa-43f8-816d-2316532f0ab4"
   binding_r1_evidence_commit: "4ef1f9b7f39afbd1430fdb7a53779f325188a421"
   binding_r1_result: "BLOCKED_664_OF_665_FOCUSED_1404_OF_1404_PRODUCT_API_EXPORT_INVENTORY_MISMATCH"
+  review_scope: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-current-validation-staging-binding-review-scope-2026-11-29.md"
+  review_feature: "WS-07/S09 Step 8A/8B — current validation artifact staging and S09A identity binding"
+  binding_qualified_source: "828bd4938840fc059cdfe164ac196bacd2b26044"
+  binding_qualified_tree: "d6f729660c0e184cff2a351de1d476fddaf7e078"
+  binding_run_id: "142a4a3e-44a7-471e-bb75-f124310d06f7"
+  binding_evidence_commit: "b4d53d7d9a8bb24ccaeeb00e1b6e1c14c124dc05"
+  binding_result: "PASS_13_OF_13_FOCUSED_665_OF_665_PRODUCT_1404_OF_1404"
+  remaining_after_review: "CURRENT_ARTIFACT_INSTALLATION_AND_PHYSICAL_OPERATOR_PREPARATION_SEPARATE_GATES"
