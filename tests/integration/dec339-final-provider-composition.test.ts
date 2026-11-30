@@ -571,10 +571,11 @@ for (const scenario of convergenceCases) {
     const intendedContent = { algorithm: "sha256" as const,
       hash: contractId<"ContentHash">("sha256:" + digest(provider.bytes)), sizeBytes: provider.bytes.length };
     const intentId = contractId<"MutationIntentId">("intent:convergence-comparison");
-    const descriptor = { kind: "remote-file", targetSide: "remote", mutationKind: "create",
+    const descriptor: RecoverablePhysicalMutationDescriptorV1_1 = {
+      kind: "remote-file", targetSide: "remote", mutationKind: "create",
       targetPath, intendedContent, remoteMutation: { kind: "reserved-file-create",
-        intentId, reservedRemoteObjectId: ID, path: targetPath, intendedContent } }
-      satisfies RecoverablePhysicalMutationDescriptorV1_1;
+        intentId, reservedRemoteObjectId: ID, path: targetPath, intendedContent },
+    };
     let fullCalls = 0;
     const outcome = await verifyPostDispatchConvergenceRead(
       contractId<"OperationId">("operation:convergence-comparison"), "effect:1", descriptor, {},
