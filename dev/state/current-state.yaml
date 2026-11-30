@@ -3127,14 +3127,14 @@ s09_current_validation_artifact_2026_11_28:
   release_authorized: false
 
 s09_dec367_integration_2026_11_30:
-  status: "INT01_INT02_SOFTWARE_QUALIFIED_AWAITING_FINAL_INDEPENDENT_REVIEW"
+  status: "INT01_INT02_COMPLETE_ACCEPTED_SOFTWARE_ONLY"
   branch: "build/ws07/s09-dec367-integration"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   metadata_closeout: "c7148be4de389653db91d977be744fcb65509d1c"
   s09_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-integration-and-restaging-2026-11-30.md"
   handoff-count: 2
-  handoff-owner-role: REVIEWER
+  handoff-owner-role: BUILDER
   handoff-recipient-role: BUILDER
   handoff-sender-role: REVIEWER
   handoff-direction: REVIEWER_TO_BUILDER
@@ -3146,7 +3146,7 @@ s09_dec367_integration_2026_11_30:
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "BUILDER_INT01_INT02_SOFTWARE_ACCEPTANCE_CLOSEOUT_INT03_SEPARATE_AUTHORIZATION"
+  next_action: "OWNER_AUTHORIZE_BOUNDED_INT03_SOFTWARE_ONLY_INSTALLATION_PREPARATION"
   stage_prerelease: "0.1.20-bvp.5"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   expected_focused_count: 665
@@ -3188,4 +3188,17 @@ s09_dec367_integration_2026_11_30:
   independent_review_minor_findings: "M01_EXTERNAL_STAGE_REOBSERVATION;M02_IOS_IDENTITY_FILE_INSTALL_CHECK;M03_DESCENDANT_QUALIFICATION;M04_DISPOSABLE_BUILD_NOT_STAGED_PAIR"
   independent_review_validation_executed: false
   external_stage_current_integrity: "NOT_REOBSERVED_SINCE_INT01"
-  int03_status: "PENDING_SEPARATE_INSTALLATION_PREPARATION"
+  int03_status: "SCOPE_IDENTIFIED_PENDING_SEPARATE_OWNER_AUTHORIZATION"
+  builder_closeout_status: "COMPLETE_ACCEPTED_SOFTWARE_ONLY_NO_REQUALIFICATION_NO_PROMOTION"
+  builder_closeout_session: "build-brain-75"
+  builder_closeout_received_state_commit: "3f187fed51c022b99734fa0f1d0826248b34b193"
+  builder_closeout_handoff_count: 2
+  builder_closeout_accepted_source_sha: "a2fdf779acb4798ff5d9e7e162b949232b2967e6"
+  builder_closeout_accepted_tree: "dc2e7d0b92dec3001846f339f0d993e62f1cefd7"
+  builder_closeout_record: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int01-int02-builder-closeout-2026-11-30.md"
+  builder_closeout_source_changes: "NONE"
+  minor_findings_disposition: "M01_M02_M03_M04_RETAINED_AS_INT03_AND_FUTURE_GATES_NO_WAIVER"
+  installation_preparation_authorized: false
+  live_migration_authorized: false
+  asset_publication_authorized: false
+  promotion_authorized: false
