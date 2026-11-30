@@ -272,7 +272,7 @@ async function stageValidationPair(destination: string, expectedSource: string) 
   try {
     for (const platform of ["windows", "ios"] as const) {
       if (platform === "windows") delete process.env.BVP_VALIDATION_PRERELEASE_VERSION;
-      else process.env.BVP_VALIDATION_PRERELEASE_VERSION = "0.1.20-bvp.4";
+      else process.env.BVP_VALIDATION_PRERELEASE_VERSION = "0.1.20-bvp.5";
       const built = await buildValidationArtifact(repositoryRoot);
       equal(built.sourceCommit, expectedSource);
       const output = join(destination, platform);
@@ -293,11 +293,11 @@ async function stageValidationPair(destination: string, expectedSource: string) 
       equal(identity.manifestSha256, sha256(manifest));
       equal(identity.manifestSha256, built.manifestSha256);
       equal(JSON.parse(manifest.toString("utf8")).id, "brain-google-drive-sync");
-      equal(JSON.parse(manifest.toString("utf8")).version, platform === "windows" ? "0.1.19" : "0.1.20-bvp.4");
+      equal(JSON.parse(manifest.toString("utf8")).version, platform === "windows" ? "0.1.19" : "0.1.20-bvp.5");
       if (platform === "windows") deepEqual(manifest, shippingManifest);
       else {
         const expected = JSON.parse(shippingManifest.toString("utf8"));
-        expected.version = "0.1.20-bvp.4";
+        expected.version = "0.1.20-bvp.5";
         deepEqual(JSON.parse(manifest.toString("utf8")), expected);
       }
       equal(main.includes(BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL), true);

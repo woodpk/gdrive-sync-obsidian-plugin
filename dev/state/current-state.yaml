@@ -3127,7 +3127,7 @@ s09_current_validation_artifact_2026_11_28:
   release_authorized: false
 
 s09_dec367_integration_2026_11_30:
-  status: "ACCEPTED_BRANCHES_RECONCILED_SOFTWARE_QUALIFICATION_PENDING"
+  status: "INT01_SOURCE_READY_AWAITING_PHXCI_AND_RESTAGING"
   branch: "build/ws07/s09-dec367-integration"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   metadata_closeout: "c7148be4de389653db91d977be744fcb65509d1c"
@@ -3144,4 +3144,9 @@ s09_dec367_integration_2026_11_30:
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "PREPARE_EXACT_COMBINED_SOURCE_RESTAGING_AND_PHXCI_QUALIFICATION"
+  next_action: "EXECUTE_PINNED_PHXCI_SOFTWARE_ONLY_WITH_STAGE_VALIDATION_ARTIFACTS"
+  stage_prerelease: "0.1.20-bvp.5"
+  phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
+  expected_focused_count: 665
+  expected_native_count: 1413
+  source_readiness_status: "STATIC_INSPECTION_COMPLETE_EXECUTION_PENDING"
