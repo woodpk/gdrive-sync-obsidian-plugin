@@ -2928,7 +2928,7 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 dec339_activation_migration_2026_11_29:
-  status: "BU01_CANDIDATE_PREPARED_AWAITING_WINDOWS_PHXCI"
+  status: "BU01_R1_BLOCKED_FIXTURE_CORRECTED_AWAITING_REQUALIFICATION"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC367_BU01_DEFAULT_ON_MIGRATION"
   handoff-count: 0
@@ -2953,6 +2953,11 @@ dec339_activation_migration_2026_11_29:
   source_readiness_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-bu01-source-readiness-2026-11-29.md"
   executable_candidate_commit: "0b47759e5a03255f8f360ff578c3688453c6528e"
   executable_candidate_tree: "07d4c0303c04e74225a7c6f14aacb9e9cd607fe8"
-  qualification_status: "NOT_RUN"
+  qualification_status: "R1_BLOCKED_R2_NOT_RUN"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   change_class: "ordinary"
+  prior_run_id: "ea475881-cd2c-4302-9310-bb6319d92d8f"
+  prior_run_source_sha: "b3df40fc906ed0ae7d4b1876e53184f2892397f2"
+  prior_run_evidence_commit: "58b603f6278969d1096a35b467ff26ed31970f3a"
+  prior_run_verdict: "BLOCKED_NATIVE_1407_OF_1408_FOCUSED_659_OF_659"
+  correction_scope: "G2_SCENARIO_47_NOTIFICATION_FIXTURE_BOTH_MODES_NO_PRODUCTION_CHANGE"
