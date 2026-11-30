@@ -10,7 +10,7 @@ import {
 } from "../../src/contracts";
 import { IndexedDbStateByteStorage } from "../../src/state/indexeddb-state-storage";
 import { IndexedDbInventoryAwareStateByteStorage } from "../../src/state/indexeddb-inventory-authority-storage";
-import { IndexedDbInventoryObservationStore } from "../../src/state/indexeddb-inventory-storage";
+import { establishInventorySchemaForPairing, IndexedDbInventoryObservationStore } from "../../src/state/indexeddb-inventory-storage";
 import {
   PersistentSynchronizationStateStore,
   createInitialAuthorityState,
@@ -65,6 +65,53 @@ async function upgradeSnapshot(databaseName: string): Promise<unknown> {
   }
   const result = await store.publicationSnapshot(fenceFor(databaseName));
   return { status: result.status, reason: "reason" in result ? result.reason : null };
+}
+
+async function activateInventory(databaseName: string, mode?: string): Promise<unknown> {
+  const fence = fenceFor(databaseName);
+  let activeChecks = 0;
+  try {
+    await establishInventorySchemaForPairing(databaseName, indexedDB, {
+      expectation: mode === "fresh" ? "new-installation" : "existing-pairing",
+      expectedVaultIdentity: mode === "wrong-vault"
+        ? contractId<"VaultIdentity">("wrong-vault") as VaultIdentity : fence.vaultIdentity,
+      expectedDeviceIdentity: mode === "wrong-device"
+        ? contractId<"DeviceIdentity">("wrong-device") as DeviceIdentity : fence.deviceIdentity,
+    }, () => {
+      if (mode === "retired" && ++activeChecks >= 3) throw new Error("activation-retired");
+    });
+    return { status: "established" };
+  } catch (cause) {
+    return { status: "blocked", reason: cause instanceof Error ? cause.message : String(cause) };
+  }
+}
+
+async function seedMigrationFault(databaseName: string, mode: string): Promise<unknown> {
+  const store = new IndexedDbStateByteStorage(databaseName);
+  if (mode === "corrupt") {
+    const invalid = new Uint8Array([12, 34, 56]);
+    await store.write(invalid);
+    legacyStores.set(databaseName, store);
+    return { canonicalBytes: bytes(invalid) };
+  }
+  const seeded = await seedLegacy(databaseName);
+  if (mode === "backup-collision") {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const open = indexedDB.open(databaseName, 1);
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("sync-state", "readwrite");
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error);
+        tx.onerror = () => reject(tx.error);
+        tx.objectStore("sync-state").add(new Uint8Array([91, 92]), "backup:inventory-v2");
+      });
+    } finally { db.close(); }
+  }
+  return seeded;
 }
 
 async function readLegacy(databaseName: string): Promise<unknown> {
@@ -147,11 +194,13 @@ async function databaseVersion(databaseName: string): Promise<unknown> {
 
 export async function run(
   command: string,
-  args: { readonly databaseName: string; readonly backupId?: string },
+  args: { readonly databaseName: string; readonly backupId?: string; readonly mode?: string },
 ): Promise<unknown> {
   switch (command) {
     case "seedLegacy": return seedLegacy(args.databaseName);
     case "upgradeSnapshot": return upgradeSnapshot(args.databaseName);
+    case "activateInventory": return activateInventory(args.databaseName, args.mode);
+    case "seedMigrationFault": return seedMigrationFault(args.databaseName, args.mode ?? "");
     case "readLegacy": return readLegacy(args.databaseName);
     case "readCompatible": return readCompatible(args.databaseName);
     case "readBackup": return readBackup(args.databaseName, (args as { databaseName: string; backupId: string }).backupId);

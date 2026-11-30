@@ -11,6 +11,13 @@ import { build } from "esbuild";
 interface BrowserResult {
   readonly ok: boolean;
   readonly error?: string;
+  readonly activation?: {
+    readonly nominal: { readonly seed: { readonly canonicalBytes: readonly number[]; readonly backupId: string }; readonly upgrade: { readonly status: string }; readonly retry: { readonly status: string }; readonly compatible: { readonly canonicalBytes: readonly number[] }; readonly backup: { readonly canonicalBytes: readonly number[] }; readonly oldBackup: { readonly canonicalBytes: readonly number[] }; readonly version: { readonly version: number } };
+    readonly blocked: { readonly seed: { readonly canonicalBytes: readonly number[] }; readonly first: { readonly status: string; readonly reason?: string }; readonly beforeRetry: { readonly version: number }; readonly backupBeforeRetry: { readonly status: string }; readonly retry: { readonly status: string }; readonly backup: { readonly canonicalBytes: readonly number[] } };
+    readonly faults: readonly { readonly mode: string; readonly outcome: { readonly status: string; readonly reason?: string }; readonly before: { readonly canonicalBytes: readonly number[] }; readonly after: { readonly canonicalBytes: readonly number[] }; readonly version: { readonly version: number }; readonly backup: { readonly status: string; readonly canonicalBytes: readonly number[] | null } }[];
+    readonly fresh: { readonly outcome: { readonly status: string }; readonly version: { readonly version: number }; readonly canonical: { readonly canonicalBytes: readonly number[] | null }; readonly backup: { readonly status: string } };
+    readonly missing: { readonly outcome: { readonly status: string; readonly reason?: string }; readonly version: { readonly version: number }; readonly backup: { readonly status: string } };
+  };
   readonly cooperative?: {
     readonly seed: { readonly status: string; readonly canonicalBytes: readonly number[] | null; readonly backupId: string };
     readonly upgrade: { readonly status: string; readonly reason: string | null };
@@ -186,8 +193,60 @@ async function postResult(value) {
       b, "b", "readBackup", blockedDb, { backupId: blockedSeedResult.value.backupId });
     const blockedVersionResult = await command(b, "b", "databaseVersion", blockedDb);
 
+    // Exercise the new production activation path in the same real browser
+    // and retain every original WS-02 BU-06 assertion below.
+    const activationDb = cooperativeDb + "-activation";
+    const activationSeed = (await command(a, "a", "seedLegacy", activationDb)).value;
+    const activationUpgrade = (await command(b, "b", "activateInventory", activationDb)).value;
+    const activationRetry = (await command(b, "b", "activateInventory", activationDb)).value;
+    const activationCanonical = (await command(b, "b", "readCompatible", activationDb)).value;
+    const activationBackup = (await command(b, "b", "readBackup", activationDb, { backupId: "backup:inventory-v2" })).value;
+    const activationOldBackup = (await command(b, "b", "readBackup", activationDb, { backupId: activationSeed.backupId })).value;
+    const activationVersion = (await command(b, "b", "databaseVersion", activationDb)).value;
+
+    const blockedActivationDb = blockedDb + "-activation";
+    const blockedActivationSeed = (await command(a, "a", "seedLegacy", blockedActivationDb)).value;
+    await command(a, "a", "openBlocker", blockedActivationDb);
+    const blockedActivationFirst = (await command(b, "b", "activateInventory", blockedActivationDb)).value;
+    await command(a, "a", "closeBlocker", blockedActivationDb);
+    await delay(500);
+    const beforeRetry = (await command(b, "b", "databaseVersion", blockedActivationDb)).value;
+    const backupBeforeRetry = (await command(b, "b", "readBackup", blockedActivationDb, { backupId: "backup:inventory-v2" })).value;
+    const blockedActivationRetry = (await command(b, "b", "activateInventory", blockedActivationDb)).value;
+    const blockedActivationBackup = (await command(b, "b", "readBackup", blockedActivationDb, { backupId: "backup:inventory-v2" })).value;
+
+    const faults = [];
+    for (const mode of ["wrong-vault", "wrong-device", "retired", "corrupt", "backup-collision"]) {
+      const db = activationDb + "-" + mode;
+      const before = (await command(a, "a", "seedMigrationFault", db, { mode })).value;
+      const outcome = (await command(b, "b", "activateInventory", db, { mode })).value;
+      const after = (await command(b, "b", "readCompatible", db)).value;
+      const version = (await command(b, "b", "databaseVersion", db)).value;
+      const backup = (await command(b, "b", "readBackup", db, { backupId: "backup:inventory-v2" })).value;
+      faults.push({ mode, before, outcome, after, version, backup });
+    }
+    const freshDb = activationDb + "-fresh";
+    const fresh = {
+      outcome: (await command(b, "b", "activateInventory", freshDb, { mode: "fresh" })).value,
+      version: (await command(b, "b", "databaseVersion", freshDb)).value,
+      canonical: (await command(b, "b", "readCompatible", freshDb)).value,
+      backup: (await command(b, "b", "readBackup", freshDb, { backupId: "backup:inventory-v2" })).value,
+    };
+    const missingDb = activationDb + "-missing";
+    await command(a, "a", "openBlocker", missingDb);
+    await command(a, "a", "closeBlocker", missingDb);
+    const missing = {
+      outcome: (await command(b, "b", "activateInventory", missingDb)).value,
+      version: (await command(b, "b", "databaseVersion", missingDb)).value,
+      backup: (await command(b, "b", "readBackup", missingDb, { backupId: "backup:inventory-v2" })).value,
+    };
     await postResult({
       ok: true,
+      activation: {
+        nominal: { seed: activationSeed, upgrade: activationUpgrade, retry: activationRetry, compatible: activationCanonical, backup: activationBackup, oldBackup: activationOldBackup, version: activationVersion },
+        blocked: { seed: blockedActivationSeed, first: blockedActivationFirst, beforeRetry, backupBeforeRetry, retry: blockedActivationRetry, backup: blockedActivationBackup },
+        faults, fresh, missing,
+      },
       cooperative: {
         seed: cooperativeSeedResult.value,
         upgrade: cooperativeUpgradeResult.value,
@@ -350,6 +409,42 @@ test("WS-02 BU-06 real Edge contexts arbitrate v1→v2 upgrade, blocking and rol
     assert.equal(result.ok, true, result.error ?? `browser gate failed\nSTDOUT:\n${stdout}\nSTDERR:\n${stderr}`);
     assert.ok(result.cooperative);
     assert.ok(result.blocked);
+    assert.ok(result.activation, "the actual default-on migration path must execute");
+    const activation = result.activation;
+    assert.equal(activation.nominal.upgrade.status, "established");
+    assert.equal(activation.nominal.retry.status, "established");
+    assert.equal(activation.nominal.version.version, 2);
+    assert.deepEqual(activation.nominal.compatible.canonicalBytes, activation.nominal.seed.canonicalBytes);
+    assert.deepEqual(activation.nominal.backup.canonicalBytes, activation.nominal.seed.canonicalBytes,
+      "the migration itself must create the backup from the original canonical bytes");
+    assert.deepEqual(activation.nominal.oldBackup.canonicalBytes, activation.nominal.seed.canonicalBytes);
+    assert.equal(activation.blocked.first.status, "blocked");
+    assert.match(activation.blocked.first.reason ?? "", /upgrade-blocked/);
+    assert.equal(activation.blocked.beforeRetry.version, 1,
+      "an already reported blocked upgrade must not commit late after the blocker releases");
+    assert.equal(activation.blocked.backupBeforeRetry.status, "missing");
+    assert.equal(activation.blocked.retry.status, "established");
+    assert.deepEqual(activation.blocked.backup.canonicalBytes, activation.blocked.seed.canonicalBytes);
+    assert.deepEqual(activation.faults.map(fault => fault.mode),
+      ["wrong-vault", "wrong-device", "retired", "corrupt", "backup-collision"]);
+    for (const fault of activation.faults) {
+      assert.equal(fault.outcome.status, "blocked", fault.mode);
+      assert.equal(fault.version.version, 1, fault.mode + ": failed migration must not advance the schema");
+      assert.deepEqual(fault.after.canonicalBytes, fault.before.canonicalBytes, fault.mode + ": canonical data changed");
+      if (fault.mode === "backup-collision") {
+        assert.deepEqual(fault.backup.canonicalBytes, [91, 92], "must never overwrite an existing migration backup");
+      } else {
+        assert.equal(fault.backup.status, "missing", fault.mode + ": failed transaction left a backup");
+      }
+    }
+    assert.equal(activation.fresh.outcome.status, "established");
+    assert.equal(activation.fresh.version.version, 2);
+    assert.equal(activation.fresh.canonical.canonicalBytes, null, "fresh schema creation cannot fabricate authority");
+    assert.equal(activation.fresh.backup.status, "missing");
+    assert.equal(activation.missing.outcome.status, "blocked");
+    assert.match(activation.missing.outcome.reason ?? "", /expected-state-missing/);
+    assert.equal(activation.missing.version.version, 1);
+    assert.equal(activation.missing.backup.status, "missing");
 
     assert.equal(result.cooperative.seed.status, "saved");
     assert.equal(result.cooperative.upgrade.status, "trusted-fence");

@@ -47,6 +47,8 @@ async function runtimeClass() {
 function initialSettings(): BrainSyncSettings {
   return {
     ...DEFAULT_SETTINGS,
+    // This pre-existing lifecycle fixture uses a minimal non-IDB stub and explicitly exercises the legacy rollback route.
+    verifiedInventoryPlanningEnabled: false,
     oauthClientId: "client",
     oauthRedirectUri: "https://example.invalid/callback",
     deviceIdentity: "device:existing",
