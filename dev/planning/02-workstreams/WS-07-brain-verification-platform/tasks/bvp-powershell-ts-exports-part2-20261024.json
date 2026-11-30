@@ -776,6 +776,58 @@
       "coverageTest": "bvp-powershell-api-inventory.test.ts"
     },
     {
+      "name": "currentS09AControllerPathsAllowed",
+      "kind": "function",
+      "signature": "export function currentS09AControllerPathsAllowed(paths: readonly string[]): boolean {",
+      "source": "test-platform/test/batteries/s09a-validation-artifacts.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "UNCLASSIFIED_TYPED_EXPORT_REQUIRES_SAFE_ADAPTER_AUDIT",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "not-an-operator-command",
+      "operatorCommand": null,
+      "accessRequirement": "internal-library-no-public-operator-contract",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
+      "name": "isCurrentS09AArtifact",
+      "kind": "function",
+      "signature": "export function isCurrentS09AArtifact(source: unknown, artifact: unknown): boolean {",
+      "source": "test-platform/test/batteries/s09a-validation-artifacts.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "UNCLASSIFIED_TYPED_EXPORT_REQUIRES_SAFE_ADAPTER_AUDIT",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "not-an-operator-command",
+      "operatorCommand": null,
+      "accessRequirement": "internal-library-no-public-operator-contract",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
+      "name": "resolveS09AValidationArtifacts",
+      "kind": "function",
+      "signature": "export function resolveS09AValidationArtifacts(source: unknown, artifact: unknown, windowsManifest: unknown) {",
+      "source": "test-platform/test/batteries/s09a-validation-artifacts.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "UNCLASSIFIED_TYPED_EXPORT_REQUIRES_SAFE_ADAPTER_AUDIT",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "not-an-operator-command",
+      "operatorCommand": null,
+      "accessRequirement": "internal-library-no-public-operator-contract",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
+      "name": "S09A_CURRENT_VALIDATION_ARTIFACTS",
+      "kind": "const",
+      "signature": "export const S09A_CURRENT_VALIDATION_ARTIFACTS = Object.freeze({",
+      "source": "test-platform/test/batteries/s09a-validation-artifacts.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "UNCLASSIFIED_TYPED_EXPORT_REQUIRES_SAFE_ADAPTER_AUDIT",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "not-an-operator-command",
+      "operatorCommand": null,
+      "accessRequirement": "internal-library-no-public-operator-contract",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
       "name": "virtualDeviceVaultIdentity",
       "kind": "const",
       "signature": "export const virtualDeviceVaultIdentity = (value: string): VaultIdentity =>",

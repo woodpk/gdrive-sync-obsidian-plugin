@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { getLiveBattery } from "./batteries/battery-registry";
 import { scenarioDefinitionDigest } from "../src/scenario/scenario-checkpoint";
+import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
 import {
   buildLiveRunnerArguments, publicPhysicalDeviceId,
   projectPhysicalDualReadinessResultForEvidence,
@@ -245,4 +246,77 @@ test("S09A iOS ID input is validated before expensive PHX-CI qualification and u
   strictEqual(dispatched>approval,true);
   strictEqual(operator.includes("BVP_S09A_DUAL_OWNER_APPROVAL = 'YES'"),true);
   strictEqual(operator.includes("BVP_WINDOWS_SMOKE_SCRATCH = Join-Path 'C:\\temp'"),true);
+});
+
+test("current artifact registry preserves exact historical and current pair without cross-pair fallback", () => {
+  const old = S09A_VALIDATION_ARTIFACTS, now = S09A_CURRENT_VALIDATION_ARTIFACTS;
+  strictEqual(resolveS09AValidationArtifacts(old.sourceCommit, old.artifactSha256, old.windowsManifestSha256), old);
+  strictEqual(resolveS09AValidationArtifacts(now.sourceCommit, now.artifactSha256, now.windowsManifestSha256), now);
+  strictEqual(isCurrentS09AArtifact(old.sourceCommit, old.artifactSha256), false);
+  strictEqual(isCurrentS09AArtifact(now.sourceCommit, now.artifactSha256), true);
+  for (const [source, hash, win] of [
+    [old.sourceCommit, now.artifactSha256, now.windowsManifestSha256],
+    [now.sourceCommit, old.artifactSha256, old.windowsManifestSha256],
+    [now.sourceCommit, now.artifactSha256, now.iosManifestSha256],
+    ["f".repeat(40), now.artifactSha256, now.windowsManifestSha256],
+    [now.sourceCommit, now.artifactSha256, undefined],
+  ]) strictEqual(resolveS09AValidationArtifacts(source, hash, win), undefined);
+});
+function currentSample(status: "completed" | "blocked" = "completed"): any {
+  const payload = JSON.parse(sample(status));
+  const pin = S09A_CURRENT_VALIDATION_ARTIFACTS;
+  const machine = payload.result.evidence.machine;
+  machine.liveIdentity.sourceCommit = pin.sourceCommit;
+  payload.result.evidence.machineJson = JSON.stringify(machine);
+  const observed = payload.installationObservation;
+  observed.sourceCommit = pin.sourceCommit;
+  observed.artifactSha256 = pin.artifactSha256;
+  observed.manifestSha256 = pin.windowsManifestSha256;
+  observed.devices[rawWindows] = {artifactSha256:pin.artifactSha256,manifestSha256:pin.windowsManifestSha256};
+  if(status === "completed") observed.devices[rawIos] = {artifactSha256:pin.artifactSha256,manifestSha256:pin.iosManifestSha256};
+  return payload;
+}
+test("current dual evidence is projected with same-pair device proofs; blocked does not invent missing iOS", () => {
+  const pin = S09A_CURRENT_VALIDATION_ARTIFACTS;
+  for (const status of ["completed", "blocked"] as const) {
+    const projected = projectPhysicalDualReadinessResultForEvidence(JSON.stringify(currentSample(status)), rawByLabel);
+    strictEqual(projected.includes(rawWindows), false);
+    strictEqual(projected.includes(rawIos), false);
+    const obj = JSON.parse(projected);
+    strictEqual(obj.installationObservation.sourceCommit, pin.sourceCommit);
+    strictEqual(obj.result.status, status);
+    strictEqual(obj.installationObservation.devices[publicByLabel.windows].manifestSha256, pin.windowsManifestSha256);
+    strictEqual(obj.installationObservation.devices[publicByLabel.ios]?.manifestSha256, status === "completed" ? pin.iosManifestSha256 : undefined);
+  }
+});
+test("current dual projection rejects historic iOS manifest, mixed source, missing or swapped proofs", () => {
+  for (const mutate of [
+    (p:any) => {p.installationObservation.devices[rawIos].manifestSha256 = iosManifest;},
+    (p:any) => {p.installationObservation.sourceCommit = sourceCommit;},
+    (p:any) => {p.installationObservation.devices[rawWindows].artifactSha256 = artifact;},
+    (p:any) => {delete p.installationObservation.devices[rawIos];},
+    (p:any) => {p.installationObservation.devices[rawIos].manifestSha256 = manifest;},
+    (p:any) => {p.result.evidence.machine.liveIdentity.sourceCommit = sourceCommit; p.result.evidence.machineJson=JSON.stringify(p.result.evidence.machine);},
+  ]) {
+    const p = currentSample(); mutate(p);
+    throws(() => projectPhysicalDualReadinessResultForEvidence(JSON.stringify(p), rawByLabel), /privacy|mismatch|source|installed|identity/i);
+  }
+});
+test("current controller descendant allowlist excludes product, device runtime, scenario, dependency and policy drift", () => {
+  strictEqual(currentS09AControllerPathsAllowed([
+    "test-platform/test/batteries/phxci-physical-bridge.ts",
+    "test-platform/test/batteries/run-live-battery.ts",
+    "test-platform/test/batteries/s09a-validation-artifacts.ts",
+    "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/bvp-powershell-ts-exports-part2-20261024.json",
+    "dev/state/current-state.yaml",
+    "dev/test-results/058c81d4-b119-443d-bdbd-8d71f6aef044/result.json",
+    "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-current-identity-binding-contract-2026-11-29.md",
+  ]), true);
+  for (const path of ["src/main.ts","test-platform/src/live-device/validation-entrypoint.ts",
+    "test-platform/src/build-validation-artifact.ts","test-platform/scenarios/live/s09a-dual-device-readiness.ts",
+    "package-lock.json","manifest.json","phx-ci.json","AGENTS.md",
+    "test-platform/test/batteries/unrelated.ts","dev/authority/decision-register.yaml",
+    "dev/test-results/058c81d4-b119-443d-bdbd-8d71f6aef044/../result.json"]) {
+    strictEqual(currentS09AControllerPathsAllowed([path]), false, path);
+  }
 });

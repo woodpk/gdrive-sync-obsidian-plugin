@@ -12,7 +12,7 @@ import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, re
 import { dirname, isAbsolute, join, resolve, win32 } from "node:path";
 import { getLiveBattery } from "./battery-registry";
 import { liveCommandId } from "../../src/live-device/live-scenario-executor";
-import { S09A_VALIDATION_ARTIFACTS } from "./s09a-validation-artifacts";
+import { S09A_VALIDATION_ARTIFACTS, S09A_CURRENT_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, isCurrentS09AArtifact, currentS09AControllerPathsAllowed } from "./s09a-validation-artifacts";
 import { scenarioDefinitionDigest } from "../../src/scenario/scenario-checkpoint";
 import { bvpDiagnostic, type BvpDiagnostic } from "../../src/scenario/scenario-diagnostics";
 
@@ -206,9 +206,8 @@ export function projectPhysicalDualReadinessResultForEvidence(
   }
 
   const installed = record(payload.installationObservation);
-  if (installed.sourceCommit !== S09A_VALIDATION_ARTIFACTS.sourceCommit ||
-      installed.artifactSha256 !== S09A_VALIDATION_ARTIFACTS.artifactSha256 ||
-      installed.manifestSha256 !== S09A_VALIDATION_ARTIFACTS.windowsManifestSha256) {
+  const pair = resolveS09AValidationArtifacts(installed.sourceCommit, installed.artifactSha256, installed.manifestSha256);
+  if (!pair || record(machine.liveIdentity).sourceCommit !== pair.sourceCommit) {
     fail("privacy-dual-installation-source-or-windows-manifest-mismatch");
   }
   const installations = record(installed.devices);
@@ -218,9 +217,9 @@ export function projectPhysicalDualReadinessResultForEvidence(
     if (index < 0) fail("privacy-dual-unapproved-installation-device");
     const actual = record(observation);
     const expectedManifest = index === 0
-      ? S09A_VALIDATION_ARTIFACTS.windowsManifestSha256
-      : S09A_VALIDATION_ARTIFACTS.iosManifestSha256;
-    if (actual.artifactSha256 !== S09A_VALIDATION_ARTIFACTS.artifactSha256 ||
+      ? pair.windowsManifestSha256
+      : pair.iosManifestSha256;
+    if (actual.artifactSha256 !== pair.artifactSha256 ||
         actual.manifestSha256 !== expectedManifest) {
       fail("privacy-dual-installed-device-manifest-or-artifact-mismatch");
     }
@@ -553,17 +552,21 @@ function parseResult(attempt: BridgeAttempt): void {
         fail("installed-artifact-manifest-proof-unverified");
       }
       const dualReadiness = attempt.battery === "s09a-dual-device-readiness";
-      if (dualReadiness &&
-          (attempt.sourceCommit !== S09A_VALIDATION_ARTIFACTS.sourceCommit ||
-           attempt.artifactSha256 !== S09A_VALIDATION_ARTIFACTS.artifactSha256 ||
-           observed.manifestSha256 !== S09A_VALIDATION_ARTIFACTS.windowsManifestSha256)) {
-        fail("s09a-installed-build-allowlist-mismatch");
-      }
+      const approvedPair = dualReadiness
+        ? resolveS09AValidationArtifacts(attempt.sourceCommit, attempt.artifactSha256, observed.manifestSha256)
+        : undefined;
+      if (dualReadiness && !approvedPair) fail("s09a-installed-build-allowlist-mismatch");
       const pairs = record(observed.devices);
+      if (Object.keys(pairs).some(id => !Object.values(attempt.deviceIds).includes(id))) {
+        fail("installed-device-measurement-unapproved");
+      }
       for (const [label,deviceId] of Object.entries(attempt.deviceIds)) {
+        // A blocked dual observation may have only one measured device.
+        // Never fabricate the missing proof; completed requires both.
+        if (dualReadiness && result.status === "blocked" && pairs[deviceId] === undefined) continue;
         const pair = record(pairs[deviceId]);
-        const expectedManifest = dualReadiness && label === "ios"
-          ? S09A_VALIDATION_ARTIFACTS.iosManifestSha256 : observed.manifestSha256;
+        const expectedManifest = approvedPair && label === "ios"
+          ? approvedPair.iosManifestSha256 : observed.manifestSha256;
         if (pair.artifactSha256 !== attempt.artifactSha256 ||
             pair.manifestSha256 !== expectedManifest) {
           fail("installed-device-measurement-mismatch");
@@ -738,7 +741,9 @@ export async function loadPublishedBridgeAttempt(
       fail("publication-source-not-ancestor");
     }
     const sourceChanged = await git.changedPaths(expected.sourceCommit, repository.verifiedHead);
-    if (sourceChanged.some(p =>
+    const currentDual = expected.battery === "s09a-dual-device-readiness" &&
+      isCurrentS09AArtifact(expected.sourceCommit, expected.artifactSha256);
+    if (currentDual ? !currentS09AControllerPathsAllowed(sourceChanged) : sourceChanged.some(p =>
       p !== "dev/_ca-output.md" && p !== "dev/_ca-output.json" &&
       !(p.startsWith("dev/test-results/") && !p.includes("..") && !p.includes("\\")))) {
       fail("publication-source-mismatch");
@@ -1373,7 +1378,7 @@ function recoverPrivacyBlockedWindowsSmoke(): void {
 /** PHX-stage-owned initial Windows smoke request. No raw ID leaves this process.
  * The operator never supplies the identity, build digest, scenario, or PHX run ID.
  */
-function prepareApprovedWindowsSmokeRequest(): string {
+function prepareApprovedWindowsSmokeRequest(currentDual = false): string {
   const root = resolve(process.cwd());
   const phxRunId = currentRunId(root);
   if (process.env.BVP_OWNER_PHYSICAL_APPROVAL !== "YES" ||
@@ -1391,9 +1396,10 @@ function prepareApprovedWindowsSmokeRequest(): string {
   const original = win32.join(pluginRoot, "build-identity.json");
   if (!existsSync(original)) fail("physical-installed-build-identity-missing");
   const build = record(JSON.parse(readFileSync(original, "utf8")));
-  const installedSource = S09A_VALIDATION_ARTIFACTS.sourceCommit;
-  const installedHash = S09A_VALIDATION_ARTIFACTS.artifactSha256;
-  const manifestHash = S09A_VALIDATION_ARTIFACTS.windowsManifestSha256;
+  const approved = currentDual ? S09A_CURRENT_VALIDATION_ARTIFACTS : S09A_VALIDATION_ARTIFACTS;
+  const installedSource = approved.sourceCommit;
+  const installedHash = approved.artifactSha256;
+  const manifestHash = approved.windowsManifestSha256;
   if (build.schemaVersion !== 1 || build.sourceCommit !== installedSource ||
       build.artifactSha256 !== installedHash || build.manifestSha256 !== manifestHash) {
     fail("physical-installed-build-identity-unexpected");
@@ -1454,7 +1460,7 @@ function prepareApprovedS09ADualReadinessRequest(): string {
   const rawIos = process.env.BVP_IOS_DEVICE_ID;
   if (!rawIos) fail("s09a-ios-private-routing-identity-required");
   const publicIos = publicPhysicalDeviceId(rawIos);
-  const windowsRequestPath = prepareApprovedWindowsSmokeRequest();
+  const windowsRequestPath = prepareApprovedWindowsSmokeRequest(true);
   const base = record(JSON.parse(readFileSync(windowsRequestPath, "utf8")));
   const original = record(base.expectation);
   const windowsIds = record(original.deviceIds);
@@ -1539,7 +1545,16 @@ export async function main(): Promise<void> {
   const head = spawnSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8", timeout: 10000 });
   if (head.status !== 0 || !HEX40.test(head.stdout.trim())) fail("source-unavailable");
   const currentHead = head.stdout.trim();
-  if (request.expectation.mode === "initial" && currentHead !== request.expectation.sourceCommit) {
+  const currentDual = !simulated && request.expectation.battery === "s09a-dual-device-readiness";
+  if (currentDual && !isCurrentS09AArtifact(request.expectation.sourceCommit, request.expectation.artifactSha256)) {
+    fail("s09a-current-artifact-required-for-dispatch");
+  }
+  if (!simulated && request.expectation.battery === "windows-live-smoke" &&
+      (request.expectation.sourceCommit !== S09A_VALIDATION_ARTIFACTS.sourceCommit ||
+       request.expectation.artifactSha256 !== S09A_VALIDATION_ARTIFACTS.artifactSha256)) {
+    fail("windows-smoke-historical-artifact-required");
+  }
+  if ((request.expectation.mode === "initial" || currentDual) && currentHead !== request.expectation.sourceCommit) {
     // Installed 0.1.19 BVP bytes remain pinned to the original source. Only
     // this nonshipping controller bridge, its focused tests and state/evidence
     // may advance; no product, scenario, manifest or PHX-CI config drift.
@@ -1572,8 +1587,8 @@ export async function main(): Promise<void> {
       "dev/scripts/Invoke-PHXCI-S09-WindowsRelayCorrection.ps1",
     ]);
     const changed = diff.stdout.trim().split(/\r?\n/).filter(Boolean);
-    if (!changed.length || changed.some(v => !allowed.has(v) &&
-        !/^dev\/(?:planning\/|state\/|reviews\/|test-results\/|_ca-output\.(?:md|json)$)/.test(v))) {
+    if (!changed.length || (currentDual ? !currentS09AControllerPathsAllowed(changed) : changed.some(v => !allowed.has(v) &&
+        !/^dev\/(?:planning\/|state\/|reviews\/|test-results\/|_ca-output\.(?:md|json)$)/.test(v)))) {
       fail("installed-source-executable-drift");
     }
   }
@@ -1605,6 +1620,10 @@ export async function main(): Promise<void> {
       hashFile(manifestFile) !== build.manifestSha256) {
     fail("installed-artifact-manifest-bytes-mismatch");
   }
+  if (currentDual && (build.manifestSha256 !== S09A_CURRENT_VALIDATION_ARTIFACTS.windowsManifestSha256 ||
+      hashFile(request.paths.buildIdentityFile) !== S09A_CURRENT_VALIDATION_ARTIFACTS.windowsIdentitySha256)) {
+    fail("s09a-current-windows-identity-bytes-mismatch");
+  }
   let privatePhysicalDeviceId: string | undefined;
   let privateIosDeviceId: string | undefined;
   const dualReadiness = request.expectation.battery === "s09a-dual-device-readiness";
@@ -1635,6 +1654,9 @@ export async function main(): Promise<void> {
       if (!existsSync(candidate) || hashFile(candidate) !== expected) {
         fail("installed-windows-plugin-bytes-mismatch");
       }
+    }
+    if (currentDual && hashFile(win32.join(pluginRoot, "build-identity.json")) !== S09A_CURRENT_VALIDATION_ARTIFACTS.windowsIdentitySha256) {
+      fail("s09a-current-installed-windows-identity-bytes-mismatch");
     }
     const installedData = win32.join(pluginRoot, "data.json");
     let settings: Record<string, unknown>;

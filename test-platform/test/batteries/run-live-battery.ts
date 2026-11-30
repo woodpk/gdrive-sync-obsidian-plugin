@@ -4,7 +4,7 @@ import { bvpDiagnostic, safeUnexpectedFailure } from "../../src/scenario/scenari
 
 import { DeterministicScenarioRunner } from "../../src/scenario/scenario-runner";
 import { createLiveScenarioExecutor } from "../../src/live-device/live-scenario-executor";
-import { S09A_VALIDATION_ARTIFACTS } from "./s09a-validation-artifacts";
+import { resolveS09AValidationArtifacts } from "./s09a-validation-artifacts";
 import { loadLateCompletionRecovery, withLateCompletionRecovery } from "./late-completion-recovery";
 import type { ScenarioResumeEvidence } from "../../src/scenario/scenario-checkpoint";
 import { getLiveBattery, listLiveBatteryNames } from "./battery-registry";
@@ -117,16 +117,16 @@ async function main(): Promise<void> {
     throw new Error("runner-installed-build-identity-invalid");
   }
   // The Windows participant retains its exact qualified 0.1.19 manifest.
-  // The iOS BRAT install uses the same main.js/source but an exact 0.1.20-bvp.1
-  // manifest. Never accept an arbitrary cross-device manifest or version string.
+  // The iOS BRAT install uses the exact paired manifest for the same source
+  // and artifact. Never accept a mixed pair or a version string alone.
   const s09aDualInstalled = batteryName === "s09a-dual-device-readiness";
   if (s09aDualInstalled && !expectedBuild) {
     throw new Error("s09a-installed-build-identity-file-required");
   }
-  if(s09aDualInstalled && (
-      expectedBuild!.sourceCommit !== S09A_VALIDATION_ARTIFACTS.sourceCommit ||
-      expectedBuild!.artifactSha256 !== S09A_VALIDATION_ARTIFACTS.artifactSha256 ||
-      expectedBuild!.manifestSha256 !== S09A_VALIDATION_ARTIFACTS.windowsManifestSha256)) {
+  const pairedBuild = s09aDualInstalled && expectedBuild
+    ? resolveS09AValidationArtifacts(expectedBuild.sourceCommit, expectedBuild.artifactSha256, expectedBuild.manifestSha256)
+    : undefined;
+  if (s09aDualInstalled && !pairedBuild) {
     throw new Error("s09a-installed-windows-build-not-on-release-allowlist");
   }
   const recoveryFile = optionalArg("--recover-timed-out-result-file");
@@ -148,9 +148,9 @@ async function main(): Promise<void> {
     ...(expectedBuild ? {
       expectedValidationArtifactSha256: expectedBuild.artifactSha256 as string,
       expectedValidationManifestSha256: expectedBuild.manifestSha256 as string,
-      ...(s09aDualInstalled ? {expectedValidationManifestSha256ByDevice: {
-        windows: S09A_VALIDATION_ARTIFACTS.windowsManifestSha256,
-        ios: S09A_VALIDATION_ARTIFACTS.iosManifestSha256,
+      ...(pairedBuild ? {expectedValidationManifestSha256ByDevice: {
+        windows: pairedBuild.windowsManifestSha256,
+        ios: pairedBuild.iosManifestSha256,
       }} : {}),
     } : {}),
     resultTimeoutMs: positiveIntegerArg("--result-timeout-ms", 60_000),
