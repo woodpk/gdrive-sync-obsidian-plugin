@@ -143,6 +143,9 @@ export default class BrainGoogleDriveSyncPlugin extends Plugin {
 
   private async applySettingsPatch(patch: Partial<BrainSyncSettings>): Promise<void> {
     // UI intent never owns the relocation journal or derived managed-path metadata.
+    if (patch.inventoryActivationPolicyVersion !== undefined) {
+      throw new Error("Inventory activation policy version is managed internally.");
+    }
     if (patch.managedSyncPlanErrorsExclusion !== undefined || patch.syncPlanErrorsRelocation !== undefined) {
       throw new Error("Managed sync-plan-errors metadata cannot be set by a UI patch.");
     }
@@ -187,7 +190,15 @@ export default class BrainGoogleDriveSyncPlugin extends Plugin {
       retentionLimit: this.currentSettings.diagnosticRetention,
       consoleMirror: this.currentSettings.diagnosticConsoleMirror,
     });
-    if (!relocatingSyncPlanErrors) await this.runtime?.applySettingsChange(previous, this.currentSettings);
+    if (!relocatingSyncPlanErrors) {
+      try { await this.runtime?.applySettingsChange(previous, this.currentSettings); }
+      finally {
+        // Activation/rollback replaces the controller, including when migration
+        // fails closed. Never keep the old controller's status subscription.
+        if ((previous.verifiedInventoryPlanningEnabled === true) !==
+            (this.currentSettings.verifiedInventoryPlanningEnabled === true)) this.bindStatus();
+      }
+    }
   }
 
   private authenticationButtonPressed(): number {

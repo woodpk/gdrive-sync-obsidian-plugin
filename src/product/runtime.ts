@@ -312,6 +312,7 @@ export class ProductRuntime {
           { allowSchemaUpgrade: false },
         );
         const fenceInput = async () => {
+          assertActive();
           const live = this.host.settings();
           this.assertBoundPairing(live, boundPairing);
           if (!live.verifiedInventoryPlanningEnabled)
@@ -360,16 +361,21 @@ export class ProductRuntime {
             throw new Error("inventory-planning-boundary-settings-changed");
           return observed;
         };
-        this.localInventory = new VerifiedLocalInventoryCoordinator(
+        const localInventory = new VerifiedLocalInventoryCoordinator(
           this.local!,
           inventory,
           path => scope.isManagedLogical(path),
         );
-        this.unsubscribeLocalInventory = this.localInventory.subscribe();
-        // LOCAL hints remain advisory; ordinary enabled REMOTE planning is strict.
-        // Schema establishment is complete; neither observation path may migrate it.
+        this.localInventory = localInventory;
+        this.unsubscribeLocalInventory = localInventory.subscribe();
+        // The async refresh belongs only to this runtime/coordinator. Do not
+        // hand an old pairing's fence to a newly initialized runtime.
         void currentFence()
-          .then(fence => this.localInventory?.refresh(fence))
+          .then(fence => {
+            assertActive();
+            if (this.localInventory !== localInventory) return;
+            return localInventory.refresh(fence);
+          })
           .catch(() => undefined);
         return new InventoryBackedSnapshotAssembler({
           local: this.local!,
@@ -439,7 +445,7 @@ export class ProductRuntime {
         });
         this.scheduler?.refresh();
       },
-      inventoryContinuityEnabled: () => this.host.settings().verifiedInventoryPlanningEnabled === true,
+      inventoryContinuityEnabled: () => current.verifiedInventoryPlanningEnabled === true,
       readScopeReconcileGeneration: () => this.host.settings().scopeReconcileGeneration ?? 0,
       onFullReconciliationCompleted: generation => this.completeFullReconciliation(boundPairing, generation),
       onTrustedBaselineEstablished: async () => {
@@ -480,7 +486,8 @@ export class ProductRuntime {
     if (latest.vaultIdentity !== opening.vaultIdentity ||
         latest.remoteRootId !== opening.remoteRootId ||
         latest.pairingStateNamespace !== opening.pairingStateNamespace ||
-        (opening.deviceIdentity && latest.deviceIdentity !== opening.deviceIdentity)) {
+        (opening.deviceIdentity && latest.deviceIdentity !== opening.deviceIdentity) ||
+        (latest.verifiedInventoryPlanningEnabled === true) !== (opening.verifiedInventoryPlanningEnabled === true)) {
       throw new Error("Runtime initialization authority changed; refusing stale initialization.");
     }
   }

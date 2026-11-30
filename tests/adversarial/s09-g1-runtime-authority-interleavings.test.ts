@@ -411,3 +411,92 @@ for (const transition of [
     assert.deepEqual(events, ["relocate:ops/sync-plan-errors.csv", "relocate-committed", "initialize"]);
   });
 }
+
+test("DEC367 runtime waits for exact paired schema, blocks on failed migration, retries and explicitly rolls back", async () => {
+  const h = await harness();
+  await h.host.mutateSettings(latest => ({ ...latest, verifiedInventoryPlanningEnabled: true }));
+  const originalIndexedDb = globalThis.indexedDB;
+  const opens: { name: string; version: number | undefined }[] = [];
+  const stores = new Set(["sync-state", "inventory-control", "inventory-generations",
+    "inventory-stage", "inventory-local", "inventory-coverage", "inventory-entities"]);
+  let blocked = true;
+  let closed = 0;
+  let disposed = 0;
+  const factory = {
+    open: (name: string, version?: number) => {
+      opens.push({ name, version });
+      const request: { result: unknown; onblocked?: () => void; onsuccess?: () => void } = {
+        result: { version: 2, objectStoreNames: { contains: (store: string) => stores.has(store) },
+          close: () => { closed++; } },
+      };
+      queueMicrotask(() => {
+        if (blocked) request.onblocked?.();
+        else request.onsuccess?.();
+      });
+      return request;
+    },
+  } as unknown as IDBFactory;
+  Object.defineProperty(globalThis, "indexedDB", { value: factory, configurable: true, writable: true });
+  const internals = h.runtime as unknown as RuntimeInternals;
+  Object.assign(internals, { createLocalAdapter: async () => localFixture(() => { disposed++; }) });
+  try {
+    await assert.rejects(h.runtime.initialize(), /inventory-indexeddb-upgrade-blocked/);
+    assert.equal(h.runtime.productController(), undefined);
+    assert.equal(internals.scheduler, undefined);
+    assert.equal(internals.localInventory, undefined);
+    assert.equal(h.current().verifiedInventoryPlanningEnabled, true, "failed activation must not silently fall back");
+    assert.equal(h.current().remoteRootId, h.original.remoteRootId);
+    assert.equal(disposed, 1, "failed activation disposes candidate resources");
+    assert.deepEqual(opens, [{ name: pairingStorageKey("brain-google-drive-sync", h.current()), version: 2 }]);
+    blocked = false;
+    await h.runtime.initialize();
+    const active = h.runtime.productController();
+    assert.ok(active, "successful schema establishment permits controller publication");
+    assert.ok(internals.localInventory, "enabled runtime owns the advisory inventory coordinator");
+    assert.ok(internals.scheduler);
+    assert.equal(closed, 1);
+    assert.equal(opens.length, 2);
+    const previous = h.current();
+    const disabled = await h.host.mutateSettings(latest => ({ ...latest, verifiedInventoryPlanningEnabled: false }));
+    await h.runtime.applySettingsChange(previous, disabled);
+    assert.ok(h.runtime.productController());
+    assert.notEqual(h.runtime.productController(), active);
+    assert.equal(internals.localInventory, undefined);
+    assert.equal(opens.length, 2, "rollback does not open or downgrade inventory schema");
+    assert.equal(h.current().pairingStateNamespace, h.original.pairingStateNamespace);
+  } finally {
+    await h.runtime.disposeProduct();
+    Object.defineProperty(globalThis, "indexedDB", { value: originalIndexedDb, configurable: true, writable: true });
+  }
+});
+
+test("DEC367 an initializer suspended before schema selection cannot publish a stale gate", async () => {
+  const h = await harness();
+  const originalIndexedDb = globalThis.indexedDB;
+  Object.defineProperty(globalThis, "indexedDB", { value: {} as IDBFactory, configurable: true, writable: true });
+  const adapterGate = gate();
+  let entered!: () => void;
+  const adapterEntered = new Promise<void>(resolve => { entered = resolve; });
+  let disposed = 0;
+  Object.assign(h.runtime as unknown as RuntimeInternals, {
+    createLocalAdapter: async () => {
+      entered();
+      await adapterGate.promise;
+      return localFixture(() => { disposed++; });
+    },
+  });
+  try {
+    const initializing = h.runtime.initialize();
+    await waitForEntry(adapterEntered, initializing);
+    // Persist a new policy before the settings change callback can reinitialize.
+    await h.host.mutateSettings(latest => ({ ...latest, verifiedInventoryPlanningEnabled: true }));
+    adapterGate.release();
+    await assert.rejects(initializing, /initialization authority changed/);
+    assert.equal(h.runtime.productController(), undefined);
+    assert.equal(disposed, 1);
+  } finally {
+    adapterGate.release();
+    await h.runtime.disposeProduct();
+    Object.defineProperty(globalThis, "indexedDB", { value: originalIndexedDb, configurable: true, writable: true });
+  }
+});
