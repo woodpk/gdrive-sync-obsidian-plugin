@@ -497,11 +497,12 @@ for (const scenario of convergenceCases) {
     });
     const grant = boundary.oauth.inventoryGrantBinding();
     assert.ok(grant);
+    const scope = new ProductPathScope(vp(".cfg"), () => ({ userExclusionPatterns: [] }));
     const { fence } = await buildInventoryPlanningBoundary({
       drive: boundary.drive, remoteIdentity: REMOTE,
       vaultIdentity: REMOTE.vaultIdentity,
       deviceIdentity: generateDeviceIdentity(bytes => bytes.fill(3)),
-      scopePolicyFingerprint: inventoryContinuityFingerprint(grant, "convergence-comparison"),
+      scopePolicyFingerprint: inventoryContinuityFingerprint(grant, scope.inventoryScopeFingerprint()),
     });
     // Changes in the graph after the initial trusted identity observation are
     // observable by the canonical listing, even if target proof still succeeds.
