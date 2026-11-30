@@ -2928,12 +2928,14 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 dec339_activation_migration_2026_11_29:
-  status: "BU01_R1_BLOCKED_FIXTURE_CORRECTED_AWAITING_REQUALIFICATION"
+  status: "BU01_SOFTWARE_QUALIFIED_AWAITING_FINAL_INDEPENDENT_REVIEW"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC367_BU01_DEFAULT_ON_MIGRATION"
-  handoff-count: 0
-  handoff-owner-role: BUILDER
-  handoff-recipient-role: BUILDER
+  handoff-count: 1
+  handoff-owner-role: REVIEWER
+  handoff-recipient-role: REVIEWER
+  handoff-sender-role: BUILDER
+  handoff-direction: BUILDER_TO_REVIEWER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-05/DEC367_BU01_DEFAULT_ON_MIGRATION"
   branch: "build/ws05/dec339-activation-migration-20261129"
   master_baseline_sha: "31a664f9b3361503c693f8a52a58d24d1b292d11"
@@ -2949,11 +2951,11 @@ dec339_activation_migration_2026_11_29:
   release_authorized: false
   prior_s09_8ab_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
   prior_s09_artifacts: "PRESERVE_HISTORICAL_RESTAGE_AFTER_NEW_SHIPPING_SOURCE"
-  next_action: "EXECUTE_PINNED_SOFTWARE_ONLY_PHXCI_RETURN_ORIGINAL_EVIDENCE"
+  next_action: "FINAL_INDEPENDENT_BLIND_SOURCE_THEN_EVIDENCE_REVIEW_BU01"
   source_readiness_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-bu01-source-readiness-2026-11-29.md"
-  executable_candidate_commit: "0b47759e5a03255f8f360ff578c3688453c6528e"
-  executable_candidate_tree: "07d4c0303c04e74225a7c6f14aacb9e9cd607fe8"
-  qualification_status: "R1_BLOCKED_R2_NOT_RUN"
+  executable_candidate_commit: "814da2169f342348d87e88f6a02c7f7b10eba7d8"
+  executable_candidate_tree: "9bdb5c18907fcad8d963c2fd9c2c3337cda27f93"
+  qualification_status: "R2_PASS_SOFTWARE_ONLY"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   change_class: "ordinary"
   prior_run_id: "ea475881-cd2c-4302-9310-bb6319d92d8f"
@@ -2961,3 +2963,17 @@ dec339_activation_migration_2026_11_29:
   prior_run_evidence_commit: "58b603f6278969d1096a35b467ff26ed31970f3a"
   prior_run_verdict: "BLOCKED_NATIVE_1407_OF_1408_FOCUSED_659_OF_659"
   correction_scope: "G2_SCENARIO_47_NOTIFICATION_FIXTURE_BOTH_MODES_NO_PRODUCTION_CHANGE"
+  qualified_source_sha: "814da2169f342348d87e88f6a02c7f7b10eba7d8"
+  qualified_source_tree: "9bdb5c18907fcad8d963c2fd9c2c3337cda27f93"
+  qualification_run_id: "ea8fc741-c671-49f5-bd78-245f18f45f9e"
+  qualification_evidence_commit: "eaeb0ea4b2618a5560ff16eabb28a6685e70e475"
+  qualification_evidence_directory: "dev/test-results/ea8fc741-c671-49f5-bd78-245f18f45f9e/"
+  qualification_stage_result: "13_OF_13_PASS"
+  qualification_focused_result: "659_OF_659_PASS"
+  qualification_native_result: "1408_OF_1408_PASS"
+  qualification_exit_code: 0
+  shipping_artifact_sha256: "a833473ed188b0b97b560b53125daafc58e42a5e3352e6406326cad47e99efc6"
+  shipping_artifact_bytes: 1103217
+  builder_qualification_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-bu01-qualification-2026-11-29.md"
+  independent_review_status: "PENDING"
+  d339_06_status: "PENDING_BU01_INDEPENDENT_ACCEPTANCE"
