@@ -3127,24 +3127,26 @@ s09_current_validation_artifact_2026_11_28:
   release_authorized: false
 
 s09_dec367_integration_2026_11_30:
-  status: "INT02_BINDING_SOURCE_READY_AWAITING_PHXCI"
+  status: "INT01_INT02_SOFTWARE_QUALIFIED_AWAITING_FINAL_INDEPENDENT_REVIEW"
   branch: "build/ws07/s09-dec367-integration"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   metadata_closeout: "c7148be4de389653db91d977be744fcb65509d1c"
   s09_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-integration-and-restaging-2026-11-30.md"
-  handoff-count: 0
-  handoff-owner-role: BUILDER
-  handoff-recipient-role: BUILDER
+  handoff-count: 1
+  handoff-owner-role: REVIEWER
+  handoff-recipient-role: REVIEWER
+  handoff-sender-role: BUILDER
+  handoff-direction: BUILDER_TO_REVIEWER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-07/S09_DEC367_INTEGRATION_RESTAGE"
   historical_s09_pair_status: "PRESERVED_NOT_CURRENT_INSTALLATION_CANDIDATE"
-  canonical_evidence_pointer: "INT01_ORIGINAL_PHXCI"
-  qualification_status: "INT01_PASS_INT02_NOT_RUN"
+  canonical_evidence_pointer: "INT02_ORIGINAL_PHXCI"
+  qualification_status: "INT01_AND_INT02_PASS_SOFTWARE_ONLY"
   master_integration_authorized: false
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "EXECUTE_PINNED_PHXCI_SOFTWARE_ONLY_BINDING_NO_RESTAGE"
+  next_action: "FINAL_INDEPENDENT_REVIEW_INT01_INT02_EXISTING_REVIEWER"
   stage_prerelease: "0.1.20-bvp.5"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   expected_focused_count: 665
@@ -3164,4 +3166,18 @@ s09_dec367_integration_2026_11_30:
   stage_ios_identity_sha256: "6bd31ca12bb7599d5ad3539b9ac727a9ced15dbab6a203025aca15e4660a44b1"
   shipping_artifact_sha256: "a833473ed188b0b97b560b53125daafc58e42a5e3352e6406326cad47e99efc6"
   shipping_artifact_bytes: 1103217
-  binding_status: "MEASURED_PAIR_PINNED_EXECUTION_PENDING"
+  binding_status: "MEASURED_PAIR_PINNED_QUALIFIED"
+  qualified_source_sha: "a2fdf779acb4798ff5d9e7e162b949232b2967e6"
+  qualified_source_tree: "dc2e7d0b92dec3001846f339f0d993e62f1cefd7"
+  qualification_run_id: "315b091e-fcbb-4af8-86bd-d7b95fe7713e"
+  qualification_evidence_commit: "bd6501c259feb126a02021b41ef60b8b05f8fd6f"
+  qualification_stage_result: "13_OF_13_PASS"
+  qualification_focused_result: "665_OF_665_PASS"
+  qualification_native_result: "1413_OF_1413_PASS"
+  qualification_exit_code: 0
+  builder_qualification_record: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int01-int02-qualification-2026-11-30.md"
+  neutral_review_requirements: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int01-int02-neutral-review-requirements.md"
+  reviewer_session: "review-brain-11"
+  independent_review_status: "PENDING"
+  external_stage_current_integrity: "NOT_REOBSERVED_SINCE_INT01"
+  int03_status: "PENDING_SEPARATE_INSTALLATION_PREPARATION"

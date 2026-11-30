@@ -1,0 +1,12 @@
+# S09 DEC-367 INT01/INT02 — Normative independent review scope
+
+Requirements-only review extract; not a new authority or an assessment. Provenance: DEC-367, accepted S09 Step 8 staging/binding contract, testing-platform-boundary.yaml and governing Builder–Reviewer protocol. Consult only relevant normative portions of mixed-role documents during source-first pass.
+
+- Integrate the accepted DEC-367 metadata activation/migration and D339-06 disposition with accepted S09 validation tooling without altering production safety behavior or losing either ancestry or historical evidence.
+- Keep validation-only Windows/iOS builds separate from shipping software. Stage a paired exact-source bundle, same validation main.js bytes, distinct manifest identities, versioned test-only iOS manifest, measured digests for main.js, manifest.json and build-identity.json on both platforms. No overwritten stage directory; no production manifest mutation or physical dispatch during qualification.
+- Bind only the exact measured current source and artifact/manifest/identity tuple. Reject mixed tuples, stale current candidates and version-only substitution. Preserve original historical evidence. Current dispatch must require the current pair and exact source or proven compatible descendant restricted to approved controller/evidence/documentation paths; no relaxation for production, device runtime, scenarios, policy or dependency drift.
+- Preserve fail-closed identity, provenance, privacy and missing/blocked-device evidence semantics. Retain frozen architecture, no new runner or independent verification mechanism; PHX-CI exclusive. No GitHub Actions.
+- Inspect the combined executable source and relevant controller implementation before tests/evidence. In the subsequent evidence phase assess exact immutable ancestry, test integrity, ten-family adequacy, both original qualification runs and stage/binding identity correlation.
+- Scope is software-only integration, staging and binding. Installation tooling readiness, current staged file re-observation, actual migration, live testing, master promotion, asset publication and release are separate gates, not authorized by this assignment.
+
+Source snapshot: a2fdf779acb4798ff5d9e7e162b949232b2967e6, tree dc2e7d0b92dec3001846f339f0d993e62f1cefd7. Stage source: 56df854f99a732b847dae7d12199abd2d761e293. No assessment or outcome is supplied in this extract.
