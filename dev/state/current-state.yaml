@@ -2976,7 +2976,7 @@ dec339_activation_migration_2026_11_29:
   shipping_artifact_bytes: 1103217
   builder_qualification_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-bu01-qualification-2026-11-29.md"
   independent_review_status: "PASS_WITH_MINOR_FINDINGS_SOFTWARE_ONLY"
-  d339_06_status: "SEPARATE_BU02_AUTHORIZED_PENDING_IMPLEMENTATION"
+  d339_06_status: "SEPARATE_BU02_COMPLETE_ACCEPTED_RETAIN_FULL_RECONCILIATION"
   independent_review_blind_report: "dev/reviews/dec367-bu01-blind-source-review-2026-11-29.md"
   independent_review_blind_commit: "17a43ecec2d1b1bd829f6ea8a2de61a09ad2ab67"
   independent_review_final_report: "dev/reviews/dec367-bu01-final-independent-review-2026-11-29.md"
@@ -2992,11 +2992,11 @@ dec339_activation_migration_2026_11_29:
   minor_findings_disposition: "ALL_ACKNOWLEDGED_AND_RETAINED_NO_WAIVER"
 
 dec367_bu02_d339_06_2026_11_29:
-  status: "BU02_SOFTWARE_QUALIFIED_AWAITING_FRESH_BLIND_REVIEW"
+  status: "BU02_COMPLETE_ACCEPTED_SOFTWARE_ONLY"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC367_BU02_D339_06"
   handoff-count: 4
-  handoff-owner-role: REVIEWER
+  handoff-owner-role: BUILDER
   handoff-recipient-role: BUILDER
   handoff-sender-role: REVIEWER
   handoff-direction: REVIEWER_TO_BUILDER
@@ -3007,13 +3007,13 @@ dec367_bu02_d339_06_2026_11_29:
   master_baseline_sha: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   authority: "DEC-367"
   planning: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec367-bu02-d339-06-proof-equivalence-2026-11-29.md"
-  targeted_optimization_status: "NOT_ENABLED_COUNTEREXAMPLES_QUALIFIED"
-  disposition: "RECOMMEND_RETAIN_FULL_RECONCILIATION_PENDING_INDEPENDENT_ACCEPTANCE"
+  targeted_optimization_status: "NOT_ENABLED_ACCEPTED_RETAIN_FULL_DISPOSITION"
+  disposition: "RESOLVED_RETAIN_COMPLETE_RECONCILIATION_TARGETED_OPTIMIZATION_NOT_ENABLED"
   qualification_status: "R2_PASS_SOFTWARE_ONLY"
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "BUILDER_BU02_SOFTWARE_ACCEPTANCE_CLOSEOUT_RETAIN_FULL_RECONCILIATION"
+  next_action: "PREPARE_METADATA_INTEGRATION_AND_S09_RECONCILIATION_FOR_OWNER_AUTHORIZATION"
   source_readiness_status: "STATIC_REVIEW_COMPLETE_EXECUTION_NOT_VERIFIED"
   expected_native_test_count: 1413
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
@@ -3052,3 +3052,10 @@ dec367_bu02_d339_06_2026_11_29:
   current_review_procedure_disposition: "G01_HISTORICAL_PRESERVED_OWNER_EXCEPTION_APPLIED"
   independent_review_minor_findings: "M01_COMPARISON_NOT_FULL_DISPATCH;M02_SYNTHETIC_PROVIDER_LIMITS"
   builder_correction_scope: "REVIEW_INPUT_ISOLATION_ONLY_NO_SOURCE_TEST_SCRIPT_OR_EVIDENCE_CHANGE"
+  builder_closeout_status: "COMPLETE_ACCEPTED_SOFTWARE_ONLY"
+  builder_closeout_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec367-bu02-builder-closeout-2026-11-30.md"
+  accepted_source_sha: "bf9706bc8ea09c177e4f9d375aaad887f46706a6"
+  accepted_source_tree: "7ec83e4524bc97cf2e533584be4f296b04204793"
+  minor_findings_disposition: "M01_M02_ACKNOWLEDGED_RETAINED_NO_SAFETY_WAIVER"
+  master_integration_authorized: false
+  metadata_software_work_status: "DEC367_BU01_AND_BU02_COMPLETE_ACCEPTED_SOFTWARE_ONLY"

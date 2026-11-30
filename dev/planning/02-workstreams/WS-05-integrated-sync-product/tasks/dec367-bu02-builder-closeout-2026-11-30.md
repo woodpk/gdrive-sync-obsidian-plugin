@@ -1,0 +1,17 @@
+# DEC-367 BU-02 — Builder acceptance closeout
+
+2026-11-30 | Builder build-brain-74 | COMPLETE — ACCEPTED SOFTWARE ONLY
+
+## Accepted identity and evidence
+Verified incoming Handoff B 83c8131a134661569bdab3241fdfed5ff8ae92e4, count 4, Reviewer-to-Builder, reviewer review-brain-11. Accepted source bf9706bc8ea09c177e4f9d375aaad887f46706a6, tree 7ec83e4524bc97cf2e533584be4f296b04204793; original run 71936739-5f06-4c02-9f8e-9d2658a1d4a5, evidence cb8862c720671012bd0be8fdba0c708a603f513c. Original structured qualification rechecked: 13/13 stages PASS, 659/659 focused, 1413/1413 native, zero fail/cancel/skip/todo; exit 0. main.js 1103217 bytes SHA256 a833473ed188b0b97b560b53125daafc58e42a5e3352e6406326cad47e99efc6, identical to accepted BU-01 development artifact. Source-first reassessment 347763522850dc0e89d3ea91d4d9616450073e8f; final independent review 0f2633fd7176f2a5984203c7d89c87bcbf8bceca, dev/reviews/dec367-bu02-handoff3-final-review-2026-11-30.md, PASS WITH MINOR FINDINGS — ACCEPTED SOFTWARE ONLY. Post-evidence changes are review/planning/state records only. No new qualification required for unchanged candidate.
+
+## Formal D339-06 disposition
+RESOLVED BY RETENTION OF COMPLETE RECONCILIATION — TARGETED OPTIMIZATION NOT ENABLED. DEC-367 expressly permits this disposition when proof equivalence cannot be established. Five matched synthetic-provider tests and independent source assessment establish counterexamples to the narrower proof: duplicate ancestor, unrelated config duplicates, wrong-root association and unavailable unrelated subtree. No shipping modification, no relaxation of complete-list, identity, provenance, authority, BASE, recovery or convergence requirements. Default-on verified metadata planning and controlled additive migration remain the accepted BU-01 implementation.
+
+## Retained findings
+M01: New comparisons exercise actual production read boundaries and the absent-option seam callback, not a full dispatched-create lifecycle. Adequate for retain-full disposition, not for certifying an enabled shortcut.
+M02: Synthetic provider results establish contract counterexamples, not actual live provider behavior or universal network cost. DEC-363/365 scoped residual risks remain.
+G01: Original procedural nonconformance and both earlier review reports remain historical evidence. Owner directed continued use of review-brain-11; exception applies to this handoff's reviewer freshness/blindness only. No claim of a new blind independent assessment, no waiver of product safety or release gates. The same Reviewer completed source-first reassessment and evidence review. Continue existing Reviewer sessions while capacity remains, as directed by Owner; do not require replacement solely for a new handoff.
+
+## Completion boundary
+Both DEC-367 software Build Units complete and accepted on their feature ancestry. Count stays 4; receipt and Builder closeout do not consume an additional transfer. Master remains 31a664f9b3361503c693f8a52a58d24d1b292d11. No merge, promotion, live migration, installation, physical testing, release or shortcut activation authorized. Next prepare reconciliation of accepted nonshipping S09 Step 8A/8B changes with the accepted metadata source, exact integration candidate and separate Owner authorization for master integration, followed by required qualification and validation-artifact restaging/rebinding before physical deployment. Original source, qualification and independent reports preserved.
