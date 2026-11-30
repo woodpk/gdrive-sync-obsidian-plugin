@@ -3133,11 +3133,11 @@ s09_dec367_integration_2026_11_30:
   metadata_closeout: "c7148be4de389653db91d977be744fcb65509d1c"
   s09_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-integration-and-restaging-2026-11-30.md"
-  handoff-count: 1
+  handoff-count: 2
   handoff-owner-role: REVIEWER
-  handoff-recipient-role: REVIEWER
-  handoff-sender-role: BUILDER
-  handoff-direction: BUILDER_TO_REVIEWER
+  handoff-recipient-role: BUILDER
+  handoff-sender-role: REVIEWER
+  handoff-direction: REVIEWER_TO_BUILDER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-07/S09_DEC367_INTEGRATION_RESTAGE"
   historical_s09_pair_status: "PRESERVED_NOT_CURRENT_INSTALLATION_CANDIDATE"
   canonical_evidence_pointer: "INT02_ORIGINAL_PHXCI"
@@ -3146,7 +3146,7 @@ s09_dec367_integration_2026_11_30:
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "FINAL_INDEPENDENT_REVIEW_INT01_INT02_EXISTING_REVIEWER"
+  next_action: "BUILDER_INT01_INT02_SOFTWARE_ACCEPTANCE_CLOSEOUT_INT03_SEPARATE_AUTHORIZATION"
   stage_prerelease: "0.1.20-bvp.5"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   expected_focused_count: 665
@@ -3178,6 +3178,14 @@ s09_dec367_integration_2026_11_30:
   builder_qualification_record: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int01-int02-qualification-2026-11-30.md"
   neutral_review_requirements: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int01-int02-neutral-review-requirements.md"
   reviewer_session: "review-brain-11"
-  independent_review_status: "PENDING"
+  independent_review_status: "PASS_WITH_MINOR_FINDINGS_SOFTWARE_ONLY"
+  independent_review_verdict: "PASS_WITH_MINOR_FINDINGS"
+  independent_review_blind_report: "dev/reviews/s09-dec367-int01-int02-blind-source-review-2026-11-30.md"
+  independent_review_blind_commit: "61ccb662920ad284cfd1ee8caa4dd76bbd64bb04"
+  independent_review_final_report: "dev/reviews/s09-dec367-int01-int02-final-independent-review-2026-11-30.md"
+  independent_review_final_commit: "3ef82d0028dd6b0af03d260d5db3c59b17ce22fe"
+  independent_review_scope: "INT01_INT02_SOFTWARE_ONLY_EXISTING_REVIEWER_OWNER_DIRECTED"
+  independent_review_minor_findings: "M01_EXTERNAL_STAGE_REOBSERVATION;M02_IOS_IDENTITY_FILE_INSTALL_CHECK;M03_DESCENDANT_QUALIFICATION;M04_DISPOSABLE_BUILD_NOT_STAGED_PAIR"
+  independent_review_validation_executed: false
   external_stage_current_integrity: "NOT_REOBSERVED_SINCE_INT01"
   int03_status: "PENDING_SEPARATE_INSTALLATION_PREPARATION"
