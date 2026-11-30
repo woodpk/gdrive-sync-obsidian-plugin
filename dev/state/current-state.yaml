@@ -2928,17 +2928,17 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 s09_current_validation_artifact_2026_11_28:
-  status: "STAGING_AND_CURRENT_BINDING_QUALIFIED_AWAITING_INDEPENDENT_FINAL_REVIEW"
+  status: "REVIEWER_PASS_WITH_MINOR_FINDINGS_SOFTWARE_ONLY"
   branch: "build/ws07-s09-validation-artifact-20261128"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-validation-artifact-rebind-2026-11-28.md"
-  handoff-count: 1
-  handoff-recipient-role: REVIEWER
+  handoff-count: 2
+  handoff-recipient-role: BUILDER
   proposed_validation_prerelease: "0.1.20-bvp.4"
   stage_status: "R2_PHXCI_PASS_13_OF_13_FOCUSED_661_PRODUCT_1404_STAGED_NOT_APPROVED"
   physical_dispatch_authorized: false
   deployment_status: "NOT_PERFORMED"
-  next_action: "INDEPENDENT_FINAL_REVIEW_STAGING_AND_BINDING_ONLY"
+  next_action: "BUILDER_OWNER_CLOSEOUT_AND_SEPARATELY_AUTHORIZED_INSTALLATION_PREPARATION"
   staging_r1_run_id: "6972afce-a8b5-4e41-b41f-cc207496b47a"
   staging_r1_evidence_commit: "905f4a0eeab6baedc3f5bcd895c12c8611e28647"
   staging_r1_source: "932f2ae780ff15096c5282a8bce6dab5486c983b"
@@ -2965,3 +2965,13 @@ s09_current_validation_artifact_2026_11_28:
   binding_evidence_commit: "b4d53d7d9a8bb24ccaeeb00e1b6e1c14c124dc05"
   binding_result: "PASS_13_OF_13_FOCUSED_665_OF_665_PRODUCT_1404_OF_1404"
   remaining_after_review: "CURRENT_ARTIFACT_INSTALLATION_AND_PHYSICAL_OPERATOR_PREPARATION_SEPARATE_GATES"
+  handoff-owner-role: REVIEWER
+  handoff-sender-role: REVIEWER
+  handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-07/S09_STEP8A_8B"
+  reviewer_verdict: "PASS_WITH_MINOR_FINDINGS"
+  reviewer_blind_report: "dev/reviews/ws07-s09-step8ab-blind-source-review-2026-11-29.md"
+  reviewer_blind_report_commit: "1f283a194c40cb6405f9d39e4bcf6949cb3f08e3"
+  reviewer_final_report: "dev/reviews/ws07-s09-step8ab-final-independent-review-2026-11-29.md"
+  reviewer_final_report_commit: "9dc3ee1a61197b5507d36b7a2cfb3211d0e5b876"
+  reviewer_minor_findings: "M01_EXTERNAL_STAGE_DURABILITY;M02_NO_PHYSICAL_DEVICE_PROOF;M03_CONTROLLER_DESCENDANT_GOVERNANCE;M04_SEPARATE_OWNER_GATES"
+  reviewer_acceptance_recommendation: "ACCEPT_S09_STEP8A_8B_SOFTWARE_ONLY_PENDING_BUILDER_OWNER_CLOSEOUT"
