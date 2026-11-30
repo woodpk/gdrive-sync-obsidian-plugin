@@ -12,18 +12,20 @@ export const S09A_VALIDATION_ARTIFACTS = Object.freeze({
   iosReleaseTag: "0.1.20-bvp.1",
 });
 
-/** Current staged pair, independently measured by PHX-CI run
- * 058c81d4-b119-443d-bdbd-8d71f6aef044. Deployment is a separate gate.
+/** Current staged pair, measured by PHX-CI run
+ * 90e35fe3-440d-4c14-965e-bed16a939706. Deployment is a separate gate.
+ * The superseded bvp.4 pair remains in its immutable original source and
+ * evidence; it is no longer eligible for current resolution or dispatch.
  * Keep the original October pair immutable for historical evidence.
  */
 export const S09A_CURRENT_VALIDATION_ARTIFACTS = Object.freeze({
-  sourceCommit: "1182bedd252342a25e04dd3a699c31fe49a982a1",
-  artifactSha256: "d79f6e551bf046eee6a2a727107ed5de152a8c4984b4105e5adb2ef12e702bf9",
+  sourceCommit: "56df854f99a732b847dae7d12199abd2d761e293",
+  artifactSha256: "fbe69025c28f1a4364bd37c5f2a010f437a0d96da0ba9d169677840244bb90ae",
   windowsManifestSha256: "d4e1c6602550e5c6cbd5d233dcc993abca9955d03777a683ce4ab37b01747965",
-  iosManifestSha256: "8ecbdff88f24c0f0ef45e1643060969440d61ba38d1b9a06d1fd1eddce02cef0",
-  iosReleaseTag: "0.1.20-bvp.4",
-  windowsIdentitySha256: "cf38990d1feeb3d0fc49bec87e07f0c5156f0ad007d905df5d8c08fc6852a91c",
-  iosIdentitySha256: "42b5ec766d9251fdbea58764d13304942a7cafffff8053a3d890f18b1887af6c",
+  iosManifestSha256: "fedea626293ec1d096e81fedc9d85ad8a8a653e7cb3c0ae6867034988aba276b",
+  iosReleaseTag: "0.1.20-bvp.5",
+  windowsIdentitySha256: "d87a791b57e83982f1f27099207d608a7aa70144109b78a9473530157845b45e",
+  iosIdentitySha256: "6bd31ca12bb7599d5ad3539b9ac727a9ced15dbab6a203025aca15e4660a44b1",
 });
 export function resolveS09AValidationArtifacts(source: unknown, artifact: unknown, windowsManifest: unknown) {
   return [S09A_VALIDATION_ARTIFACTS, S09A_CURRENT_VALIDATION_ARTIFACTS].find(pair =>

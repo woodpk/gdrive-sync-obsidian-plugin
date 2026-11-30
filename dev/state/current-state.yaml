@@ -3127,7 +3127,7 @@ s09_current_validation_artifact_2026_11_28:
   release_authorized: false
 
 s09_dec367_integration_2026_11_30:
-  status: "INT01_SOURCE_READY_AWAITING_PHXCI_AND_RESTAGING"
+  status: "INT02_BINDING_SOURCE_READY_AWAITING_PHXCI"
   branch: "build/ws07/s09-dec367-integration"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   metadata_closeout: "c7148be4de389653db91d977be744fcb65509d1c"
@@ -3138,15 +3138,30 @@ s09_dec367_integration_2026_11_30:
   handoff-recipient-role: BUILDER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-07/S09_DEC367_INTEGRATION_RESTAGE"
   historical_s09_pair_status: "PRESERVED_NOT_CURRENT_INSTALLATION_CANDIDATE"
-  canonical_evidence_pointer: "HISTORICAL_DEC367_BU02_UNTIL_COMBINED_QUALIFICATION"
-  qualification_status: "NOT_RUN"
+  canonical_evidence_pointer: "INT01_ORIGINAL_PHXCI"
+  qualification_status: "INT01_PASS_INT02_NOT_RUN"
   master_integration_authorized: false
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "EXECUTE_PINNED_PHXCI_SOFTWARE_ONLY_WITH_STAGE_VALIDATION_ARTIFACTS"
+  next_action: "EXECUTE_PINNED_PHXCI_SOFTWARE_ONLY_BINDING_NO_RESTAGE"
   stage_prerelease: "0.1.20-bvp.5"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   expected_focused_count: 665
   expected_native_count: 1413
   source_readiness_status: "STATIC_INSPECTION_COMPLETE_EXECUTION_PENDING"
+  stage_qualified_source: "56df854f99a732b847dae7d12199abd2d761e293"
+  stage_qualified_tree: "ee5d621f071337cd27c06fda1c4397804910461b"
+  stage_run_id: "90e35fe3-440d-4c14-965e-bed16a939706"
+  stage_evidence_commit: "4ea3bc2f49fab3b0245ec02a6ba4babea88da23b"
+  stage_result: "PASS_13_OF_13_FOCUSED_665_NATIVE_1413"
+  stage_workspace: 'C:\temp\14593128a0f84727937838b7ef3ececa\validation-artifacts'
+  stage_artifact_bytes: 1198771
+  stage_artifact_sha256: "fbe69025c28f1a4364bd37c5f2a010f437a0d96da0ba9d169677840244bb90ae"
+  stage_windows_manifest_sha256: "d4e1c6602550e5c6cbd5d233dcc993abca9955d03777a683ce4ab37b01747965"
+  stage_ios_manifest_sha256: "fedea626293ec1d096e81fedc9d85ad8a8a653e7cb3c0ae6867034988aba276b"
+  stage_windows_identity_sha256: "d87a791b57e83982f1f27099207d608a7aa70144109b78a9473530157845b45e"
+  stage_ios_identity_sha256: "6bd31ca12bb7599d5ad3539b9ac727a9ced15dbab6a203025aca15e4660a44b1"
+  shipping_artifact_sha256: "a833473ed188b0b97b560b53125daafc58e42a5e3352e6406326cad47e99efc6"
+  shipping_artifact_bytes: 1103217
+  binding_status: "MEASURED_PAIR_PINNED_EXECUTION_PENDING"
