@@ -2928,11 +2928,11 @@ dec339_final_integration_execution_2026_11_25:
   step8_status: "PREPARATION_REQUIRED_HISTORICAL_VALIDATION_ARTIFACT_ALLOWLIST_AND_DEPLOY_OPERATOR_NOT_CURRENT_SOURCE"
 
 dec339_activation_migration_2026_11_29:
-  status: "BU01_INDEPENDENT_REVIEW_PASS_WITH_MINOR_FINDINGS_SOFTWARE_ONLY"
+  status: "BU01_COMPLETE_ACCEPTED_SOFTWARE_ONLY"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC367_BU01_DEFAULT_ON_MIGRATION"
   handoff-count: 2
-  handoff-owner-role: REVIEWER
+  handoff-owner-role: BUILDER
   handoff-recipient-role: BUILDER
   handoff-sender-role: REVIEWER
   handoff-direction: REVIEWER_TO_BUILDER
@@ -2951,7 +2951,7 @@ dec339_activation_migration_2026_11_29:
   release_authorized: false
   prior_s09_8ab_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
   prior_s09_artifacts: "PRESERVE_HISTORICAL_RESTAGE_AFTER_NEW_SHIPPING_SOURCE"
-  next_action: "BUILDER_BU01_SOFTWARE_CLOSEOUT_AND_SEPARATE_D339_06_BU02"
+  next_action: "GROUND_AND_IMPLEMENT_DEC367_BU02_D339_06"
   source_readiness_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-bu01-source-readiness-2026-11-29.md"
   executable_candidate_commit: "814da2169f342348d87e88f6a02c7f7b10eba7d8"
   executable_candidate_tree: "9bdb5c18907fcad8d963c2fd9c2c3337cda27f93"
@@ -2976,7 +2976,7 @@ dec339_activation_migration_2026_11_29:
   shipping_artifact_bytes: 1103217
   builder_qualification_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-bu01-qualification-2026-11-29.md"
   independent_review_status: "PASS_WITH_MINOR_FINDINGS_SOFTWARE_ONLY"
-  d339_06_status: "SEPARATE_BU02_PENDING_BUILDER_ACTION"
+  d339_06_status: "SEPARATE_BU02_AUTHORIZED_PENDING_IMPLEMENTATION"
   independent_review_blind_report: "dev/reviews/dec367-bu01-blind-source-review-2026-11-29.md"
   independent_review_blind_commit: "17a43ecec2d1b1bd829f6ea8a2de61a09ad2ab67"
   independent_review_final_report: "dev/reviews/dec367-bu01-final-independent-review-2026-11-29.md"
@@ -2985,3 +2985,8 @@ dec339_activation_migration_2026_11_29:
   independent_review_scope: "BU01_SOFTWARE_ONLY_D339_06_EXCLUDED"
   independent_review_minor_findings: "M01_SOFTWARE_ONLY;M02_HISTORICAL_DEFAULT_ON_OPERATOR_AWARENESS;M03_S09_ARTIFACT_RESTAGING_REQUIRED;M04_RESIDUAL_PROVIDER_RACES_OUT_OF_SCOPE"
   independent_review_validation_executed: false
+  builder_closeout_status: "COMPLETE_ACCEPTED_SOFTWARE_ONLY"
+  builder_closeout_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec367-bu01-builder-closeout-2026-11-29.md"
+  accepted_source_sha: "814da2169f342348d87e88f6a02c7f7b10eba7d8"
+  accepted_source_tree: "9bdb5c18907fcad8d963c2fd9c2c3337cda27f93"
+  minor_findings_disposition: "ALL_ACKNOWLEDGED_AND_RETAINED_NO_WAIVER"
