@@ -2992,14 +2992,14 @@ dec339_activation_migration_2026_11_29:
   minor_findings_disposition: "ALL_ACKNOWLEDGED_AND_RETAINED_NO_WAIVER"
 
 dec367_bu02_d339_06_2026_11_29:
-  status: "BU02_SOFTWARE_QUALIFIED_AWAITING_FINAL_INDEPENDENT_REVIEW"
+  status: "BU02_SOFTWARE_QUALIFIED_AWAITING_FRESH_BLIND_REVIEW"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC367_BU02_D339_06"
-  handoff-count: 2
+  handoff-count: 3
   handoff-owner-role: REVIEWER
-  handoff-recipient-role: BUILDER
-  handoff-sender-role: REVIEWER
-  handoff-direction: REVIEWER_TO_BUILDER
+  handoff-recipient-role: REVIEWER
+  handoff-sender-role: BUILDER
+  handoff-direction: BUILDER_TO_REVIEWER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-05/DEC367_BU02_D339_06"
   branch: "build/ws05/dec367/bu02-d339-06"
   predecessor_closeout_sha: "3f559043d52ffd1ede024ec431c9d5d488be7ead"
@@ -3013,7 +3013,7 @@ dec367_bu02_d339_06_2026_11_29:
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "BUILDER_ROUTE_CLEAN_INDEPENDENT_REVIEW_OR_OWNER_RESOLVE_REVIEW_PROCEDURE_G01_NO_CODE_CORRECTION_INDICATED"
+  next_action: "FRESH_INDEPENDENT_REVIEWER_BLIND_PASS_NEUTRAL_REQUIREMENTS_AND_EXACT_SOURCE_THEN_EVIDENCE"
   source_readiness_status: "STATIC_REVIEW_COMPLETE_EXECUTION_NOT_VERIFIED"
   expected_native_test_count: 1413
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
@@ -3035,7 +3035,7 @@ dec367_bu02_d339_06_2026_11_29:
   shipping_artifact_sha256: "a833473ed188b0b97b560b53125daafc58e42a5e3352e6406326cad47e99efc6"
   shipping_artifact_bytes: 1103217
   builder_qualification_record: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec367-bu02-qualification-2026-11-30.md"
-  independent_review_status: "CORRECTION_REQUIRED_REVIEW_PROCEDURE_ONLY"
+  independent_review_status: "FRESH_BLIND_REVIEW_PENDING_PRIOR_G01_PRESERVED"
   independent_review_verdict: "CORRECTION_REQUIRED"
   independent_review_technical_disposition: "PASS_WITH_MINOR_FINDINGS_RETAIN_FULL_RECONCILIATION"
   independent_review_blind_report: "dev/reviews/dec367-bu02-blind-source-review-2026-11-30.md"
@@ -3044,3 +3044,8 @@ dec367_bu02_d339_06_2026_11_29:
   independent_review_final_commit: "01795007033f0c43282176e6f5444d26b9d10a1f"
   independent_review_scope: "BU02_SOFTWARE_ONLY_REVIEW_PROCEDURE_GATE_UNRESOLVED"
   independent_review_validation_executed: false
+  neutral_blind_review_scope: "dev/planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec367-bu02-neutral-review-requirements.md"
+  prior_review_state_commit: "69c5ced810e989ee3e093de696505b799e48eff1"
+  prior_review_procedure_disposition: "G01_NOT_WAIVED_FRESH_INDEPENDENT_REVIEW_REQUIRED"
+  fresh_review_requires_unexposed_session: true
+  builder_correction_scope: "REVIEW_INPUT_ISOLATION_ONLY_NO_SOURCE_TEST_SCRIPT_OR_EVIDENCE_CHANGE"
