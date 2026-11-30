@@ -22,6 +22,8 @@ import {
   type VaultIdentity, type ProtocolVersion, type ObsidianGoogleDriveBoundaryOptions,
 } from "../../src/product/local-vault-boundary-seam";
 import { FakeDatabase, withRangeOnly } from "../fixtures/deterministic-indexeddb";
+import { verifyPostDispatchConvergenceRead } from "../../src/product/authoritative-production-executor-base";
+import type { InventoryGeneration, RecoverablePhysicalMutationDescriptorV1_1 } from "../../src/contracts";
 
 const vp = (v: string) => v as VaultPath;
 const tok = (v: string) => v as ObservationToken;
@@ -98,6 +100,9 @@ class ByteProvider {
   revision = 1;
   account = ACCOUNT;
   refuseChanges = false;
+  targetParent = "integration-content";
+  readonly additionalFiles: FileMetadata[] = [];
+  unavailableListingParent?: string;
   readonly seen: Array<{ method: string; path: string; url: string }> = [];
   readonly rejected: string[] = [];
   readonly applied: Array<{ revision: number; hash: string; bytes: number }> = [];
@@ -106,7 +111,7 @@ class ByteProvider {
   get cursor() { return "cursor-" + this.revision; }
   private metadata(): FileMetadata {
     return { id: String(ID), name: String(PATH), mimeType: "text/plain",
-      parents: ["integration-content"], trashed: false, version: String(this.revision),
+      parents: [this.targetParent], trashed: false, version: String(this.revision),
       ownedByMe: true, appProperties: { brainManagedRootId: String(REMOTE.rootId), brainSyncDomain: "content" },
       size: String(this.bytes.byteLength), sha256Checksum: digest(this.bytes) };
   }
@@ -162,7 +167,7 @@ class ByteProvider {
         return json({ changes: prior === this.revision ? [] :
           [{ fileId: String(ID), removed: false, file: this.metadata() }], newStartPageToken: this.cursor });
       }
-      const all = [...this.roots(), this.metadata()];
+      const all = [...this.roots(), this.metadata(), ...this.additionalFiles];
       if (p.startsWith("/drive/v3/files/")) {
         const id = decodeURIComponent(p.slice("/drive/v3/files/".length));
         if (u.searchParams.get("alt") === "media") {
@@ -186,6 +191,8 @@ class ByteProvider {
         const marker = /^appProperties has \{ key='brainManagedRootId' and value='([^']+)' \} and trashed=false$/.exec(q);
         assert.ok(parent || marker, "unexpected list query " + q);
         assert.equal(u.searchParams.has("pageToken"), false);
+        if (parent && parent[1] === this.unavailableListingParent)
+          return json({ error: { message: "synthetic unavailable subtree" } }, 503);
         const files = all.filter(x => (!parent || x.parents.includes(parent[1]!)) &&
           (!marker || x.appProperties.brainManagedRootId === marker[1]) &&
           (!name || x.name === name[1]) && (!role || x.appProperties.brainSyncRole === role[1]));
@@ -438,3 +445,154 @@ test("DEC339 final integration: controller HTTP same-ID update, durable Changes,
     assert.equal(provider.seen.some(x => x.method === "POST" || x.method === "DELETE" || x.path.includes("generateIds")), false);
   } finally { await a.controller.beginRuntimeDisposal(); await b.controller.beginRuntimeDisposal(); }
 });
+
+// DEC-367 BU-02: compare both production read routes against precisely the
+// same provider graph, authentication, bytes and scoped root. These are
+// deliberately counterexamples to substituting a positive target observation
+// for the full executor's global completeness/uniqueness gate.
+function convergenceFolder(id: string, name: string, parent: string): FileMetadata {
+  return { id, name, parents: [parent], mimeType: FOLDER, trashed: false,
+    version: "1", ownedByMe: true, appProperties: {
+      brainManagedRootId: String(REMOTE.rootId), brainSyncDomain: "content",
+    } };
+}
+function convergenceConfig(id: string, name: string, root = String(REMOTE.rootId)): FileMetadata {
+  const bytes = encode("config");
+  return { id, name, parents: ["integration-config"], mimeType: "text/plain",
+    trashed: false, version: "1", ownedByMe: true, size: String(bytes.length),
+    sha256Checksum: digest(bytes), appProperties: {
+      brainManagedRootId: root, brainSyncDomain: "portable-config",
+    } };
+}
+
+const convergenceCases = [
+  { name: "healthy-control", expected: "complete" },
+  { name: "duplicate-ancestor", expected: "remote-listing-duplicate-path:" },
+  { name: "unrelated-config-duplicate", expected: "remote-listing-duplicate-path:" },
+  { name: "unrelated-wrong-root", expected: "managed-object-root-provenance-mismatch:" },
+  { name: "unavailable-unrelated-subtree", expected: "partial" },
+] as const;
+
+for (const scenario of convergenceCases) {
+  test("DEC367 BU02 actual HTTP convergence comparison: " + scenario.name, async () => {
+    const provider = new ByteProvider();
+    const parentId = "convergence-parent";
+    provider.targetParent = parentId;
+    provider.additionalFiles.push(convergenceFolder(parentId, "parent", "integration-content"));
+    const secrets = new Map<string, string>([
+      ["brain-gdrive-paired-account", ACCOUNT],
+      ["brain-gdrive-oauth-tokens", JSON.stringify({
+        accessToken: "integration-token", expiresAtMs: Date.now() + 86400000,
+        tokenType: "Bearer", scope: "https://www.googleapis.com/auth/drive.file",
+        inventoryGrantEpoch: "b".repeat(32),
+      })],
+    ]);
+    const boundary = createObsidianGoogleDriveBoundary({
+      oauth: { clientId: "synthetic-integration", redirectUri: "https://callback.invalid" },
+      managedRemoteIdentity: () => REMOTE,
+      secretStorage: { getSecret: key => secrets.get(key) ?? null,
+        setSecret: (key, value) => { secrets.set(key, value); } },
+      retryPolicy: { maxAttempts: 1, maxConcurrency: 1, baseDelayMs: 0, maxDelayMs: 0 },
+      requestUrl: provider.request,
+    });
+    const grant = boundary.oauth.inventoryGrantBinding();
+    assert.ok(grant);
+    const { fence } = await buildInventoryPlanningBoundary({
+      drive: boundary.drive, remoteIdentity: REMOTE,
+      vaultIdentity: REMOTE.vaultIdentity,
+      deviceIdentity: generateDeviceIdentity(bytes => bytes.fill(3)),
+      scopePolicyFingerprint: inventoryContinuityFingerprint(grant, "convergence-comparison"),
+    });
+    // Changes in the graph after the initial trusted identity observation are
+    // observable by the canonical listing, even if target proof still succeeds.
+    switch (scenario.name) {
+      case "duplicate-ancestor":
+        provider.additionalFiles.push(convergenceFolder("duplicate-parent", "parent", "integration-content"));
+        break;
+      case "unrelated-config-duplicate":
+        provider.additionalFiles.push(convergenceConfig("config-a", "settings.json"),
+          convergenceConfig("config-b", "settings.json"));
+        break;
+      case "unrelated-wrong-root":
+        provider.additionalFiles.push(convergenceConfig("foreign", "foreign.json", "other-managed-root"));
+        break;
+      case "unavailable-unrelated-subtree":
+        provider.additionalFiles.push({
+          ...convergenceFolder("blocked-config-folder", "unavailable", "integration-config"),
+          appProperties: { brainManagedRootId: String(REMOTE.rootId), brainSyncDomain: "portable-config" },
+        });
+        provider.unavailableListingParent = "blocked-config-folder";
+        break;
+    }
+    const targetPath = vp("parent/note.md");
+    const generation = "generation:convergence-comparison" as InventoryGeneration;
+    const start = provider.seen.length;
+    const observed = await boundary.metadataReader.targeted(fence, generation, {
+      remoteObjectId: ID, parentRemoteObjectId: contractId<"RemoteObjectId">(parentId),
+      domain: "content", name: String(PATH), purpose: "effect-convergence",
+      expectedRevision: String(provider.revision), expectedSizeBytes: provider.bytes.length,
+      expectedSha256: digest(provider.bytes),
+    });
+    assert.equal(observed.status, "ok", JSON.stringify(observed));
+    if (observed.status !== "ok") throw new Error("targeted control did not yield a positive observation");
+    assert.equal(observed.value.object.remoteObjectId, ID);
+    assert.equal(observed.value.observedLogicalPath, targetPath);
+    assert.deepEqual(observed.value.siblingIds, [ID]);
+    assert.equal(observed.value.object.content?.hash, "sha256:" + digest(provider.bytes));
+    assert.equal(observed.value.object.content?.sizeBytes, provider.bytes.length);
+    assert.equal(observed.value.rootWideMarkedProvenanceRechecked, true);
+    assert.equal(observed.value.executorProofAuthorized, false);
+    const targetedRequests = provider.seen.slice(start);
+    assert.ok(targetedRequests.some(x => x.path === "/drive/v3/files/" + ID));
+    assert.ok(targetedRequests.some(x => new URL(x.url).searchParams.get("q")?.includes("brainManagedRootId")));
+
+    const fullStart = provider.seen.length;
+    const full = await boundary.drive.listForReconciliation(REMOTE.rootId);
+    if (scenario.expected === "complete") {
+      assert.ok(full.ok, JSON.stringify(full));
+      assert.equal(full.value.completeness.status, "complete");
+      const matches = full.value.entries.filter(x => !x.trashed && x.path === targetPath);
+      assert.equal(matches.length, 1);
+      assert.equal(matches[0]?.remoteObjectId, ID);
+    } else if (scenario.expected === "partial") {
+      assert.ok(full.ok, JSON.stringify(full));
+      assert.equal(full.value.completeness.status, "partial");
+      assert.ok(provider.seen.slice(fullStart).some(x =>
+        new URL(x.url).searchParams.get("q")?.includes("'blocked-config-folder' in parents")));
+    } else {
+      assert.equal(full.ok, false, JSON.stringify(full));
+      if (full.ok) throw new Error("canonical listing accepted invalid global state");
+      assert.ok("detail" in full.signal && full.signal.detail?.includes(scenario.expected), JSON.stringify(full));
+    }
+
+    // Exercise the actual existing post-dispatch substitution seam with its
+    // production omission of targetedConvergence. Its canonical callback
+    // performs the same complete-list and unique-path/ID checks as verifyRemote.
+    const intendedContent = { algorithm: "sha256" as const,
+      hash: contractId<"ContentHash">("sha256:" + digest(provider.bytes)), sizeBytes: provider.bytes.length };
+    const intentId = contractId<"MutationIntentId">("intent:convergence-comparison");
+    const descriptor = { kind: "remote-file", targetSide: "remote", mutationKind: "create",
+      targetPath, intendedContent, remoteMutation: { kind: "reserved-file-create",
+        intentId, reservedRemoteObjectId: ID, path: targetPath, intendedContent } }
+      satisfies RecoverablePhysicalMutationDescriptorV1_1;
+    let fullCalls = 0;
+    const outcome = await verifyPostDispatchConvergenceRead(
+      contractId<"OperationId">("operation:convergence-comparison"), "effect:1", descriptor, {},
+      async () => {
+        fullCalls++;
+        const result = await boundary.drive.listForReconciliation(REMOTE.rootId);
+        if (!result.ok || result.value.completeness.status !== "complete")
+          return { ok: false as const, reason: "complete current REMOTE listing unavailable" };
+        const matches = result.value.entries.filter(x => !x.trashed && x.path === targetPath);
+        return matches.length === 1 && matches[0]?.remoteObjectId === ID
+          ? { ok: true as const }
+          : { ok: false as const, reason: "unique reserved identity not established" };
+      });
+    assert.equal(fullCalls, 1);
+    assert.equal(outcome.ok, scenario.expected === "complete");
+    assert.deepEqual(provider.rejected, []);
+    assert.equal(provider.seen.every(x => x.method === "GET"), true);
+    assert.equal(provider.applied.length, 0);
+    assert.deepEqual(provider.bytes, encode(initial));
+  });
+}

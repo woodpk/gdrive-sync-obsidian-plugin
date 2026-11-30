@@ -2992,7 +2992,7 @@ dec339_activation_migration_2026_11_29:
   minor_findings_disposition: "ALL_ACKNOWLEDGED_AND_RETAINED_NO_WAIVER"
 
 dec367_bu02_d339_06_2026_11_29:
-  status: "AUTHORIZED_PROOF_EQUIVALENCE_ASSESSMENT_IN_PROGRESS"
+  status: "COUNTEREXAMPLE_TESTS_AUTHORED_AWAITING_QUALIFICATION"
   active_workstream: "WS-05-integrated-sync-product"
   active_build_unit: "DEC367_BU02_D339_06"
   handoff-count: 0
@@ -3011,4 +3011,4 @@ dec367_bu02_d339_06_2026_11_29:
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "ADD_MATCHED_ADVERSARIAL_COMPARISON_TESTS_AND_QUALIFY"
+  next_action: "COMPLETE_SOURCE_READINESS_AND_EXECUTE_PINNED_PHXCI"
