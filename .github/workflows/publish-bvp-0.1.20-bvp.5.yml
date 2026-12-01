@@ -27,6 +27,13 @@ jobs:
       BVP_VALIDATION_PRERELEASE_VERSION: 0.1.20-bvp.5
       BVP_DEC359_LIVE_RUN: "NO"
     steps:
+      - name: Enable Windows Git long paths before checkout
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config --global core.longpaths true
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot enable Git long paths.' }
+          if ((git config --global --get core.longpaths) -ne 'true' -or $LASTEXITCODE -ne 0) { throw 'Git long paths were not enabled.' }
       - name: Check out exact previously qualified staging source
         uses: actions/checkout@v4
         with:
