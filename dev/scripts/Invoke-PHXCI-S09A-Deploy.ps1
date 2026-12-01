@@ -18,8 +18,10 @@ try {
   if ($root -cnotmatch '^C:\\temp\\[a-f0-9]{32}$') { throw 'Expected isolated C:\temp GUID root.' }
   if (Test-Path -LiteralPath (Join-Path $root 'int03-installation')) { throw 'Prior preparation is preserved; use a new isolated run root.' }
   $operator = Join-Path $PSScriptRoot 'Invoke-PHXCI-S09-WindowsRelayCorrection.ps1'
-  $hostExe = Join-Path $PSHOME 'pwsh.exe'
-  & $hostExe -NoLogo -NoProfile -NonInteractive -File $operator -ExpectedSourceSha $ExpectedSourceSha -SoftwareOnlyBranch 'build/ws07/s09-dec367-integration' -PrepareInt03InstallationKit
+  # The existing operator assigns global LASTEXITCODE rather than calling exit.
+  # Invoke in this child host so its reported exit is preserved, not masked by -File.
+  $global:LASTEXITCODE = 1
+  & $operator -ExpectedSourceSha $ExpectedSourceSha -SoftwareOnlyBranch 'build/ws07/s09-dec367-integration' -PrepareInt03InstallationKit
   $code = $LASTEXITCODE
 } catch {
   Write-Host ('INT03_PREPARATION_BLOCKED: ' + $_.Exception.Message)

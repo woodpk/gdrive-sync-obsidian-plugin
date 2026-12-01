@@ -3220,7 +3220,7 @@ s09_dec367_int03_2026_11_30:
   asset_publication_authorized: false
   release_authorized: false
   stage_reobservation: "MANDATORY_FOCUSED_CHAIN_PENDING_PHXCI_ORIGINAL_SIX_FILES"
-  pre_execution_audit: "STATIC_DEFECTS_CORRECTED_NO_PRIOR_SUBSTANTIVE_RUN"
+  pre_execution_audit: "STATIC_DEFECTS_CORRECTED_INITIALIZATION_AND_EXIT_PROPAGATION_NO_PRIOR_SUBSTANTIVE_RUN"
   expected_focused_count: 672
   expected_native_count: 1413
   next_action: "RUN_PINNED_PHXCI_SOFTWARE_ONLY_PREPARATION"

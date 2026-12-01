@@ -1784,16 +1784,6 @@ export function bridgeFailureDiagnostic(error:unknown):{
   });
   return{code,diagnostic};
 }
-if (require.main === module) {
-  main().catch(error => {
-    // Never print an original stack, exception message, raw path or device ID.
-    const failure=bridgeFailureDiagnostic(error);
-    console.error("BVP_PHXCI_BRIDGE_BLOCKED "+failure.code);
-    console.error("BVP_PHXCI_BRIDGE_DIAGNOSTIC "+JSON.stringify(failure.diagnostic));
-    process.exitCode=1;
-  });
-}
-
 /** INT03: prepare an exact, offline transfer kit and rehearse the three-file
  * replacement/rollback in newly created disposable directories only.
  * No live vault/device destination is accepted. No build or physical dispatch.
@@ -2012,4 +2002,14 @@ function runInt03Preparation(): void {
   if (observed.installationAuthorized !== false) fail("int03-marker-authority-invalid");
   console.log("BVP_INT03_PREPARATION=" + JSON.stringify({runId, ...observed}));
   console.log("BVP_INT03_OFFLINE_KIT=" + result.directory);
+}
+
+if (require.main === module) {
+  main().catch(error => {
+    // Never print an original stack, exception message, raw path or device ID.
+    const failure=bridgeFailureDiagnostic(error);
+    console.error("BVP_PHXCI_BRIDGE_BLOCKED "+failure.code);
+    console.error("BVP_PHXCI_BRIDGE_DIAGNOSTIC "+JSON.stringify(failure.diagnostic));
+    process.exitCode=1;
+  });
 }

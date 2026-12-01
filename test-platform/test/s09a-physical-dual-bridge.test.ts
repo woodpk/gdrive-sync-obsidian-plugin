@@ -460,6 +460,11 @@ test("INT03 focused stage explicitly requires original artifact preparation and 
   strictEqual(wrapper.includes("BVP_INT03_PREPARE_ROOT"),false);
   strictEqual(wrapper.includes("-RunS09ADualPhysicalReadiness"),false);
   strictEqual(wrapper.includes("-StageValidationArtifacts"),false);
+  strictEqual(wrapper.includes("& $operator -ExpectedSourceSha"),true);
+  strictEqual(wrapper.includes("$global:LASTEXITCODE = 1"),true);
+  strictEqual(wrapper.includes("$code = $LASTEXITCODE"),true);
+  const bridge=readFileSync(resolve(process.cwd(),"test-platform/test/batteries/phxci-physical-bridge.ts"),"utf8");
+  strictEqual(bridge.indexOf("if (require.main === module)") > bridge.indexOf("const INT03_PLATFORMS"),true);
 });
 test("INT03 preparation refuses standalone or mixed bridge CLI requests", () => {
   const entry=resolve(process.cwd(),".test-build/bvp/test-platform/test/batteries/phxci-physical-bridge.js");
