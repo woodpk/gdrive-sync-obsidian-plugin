@@ -8,7 +8,7 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve, sep, win32 } from "node:path";
 import { getLiveBattery } from "./battery-registry";
 import { liveCommandId } from "../../src/live-device/live-scenario-executor";
@@ -1847,97 +1847,236 @@ function int03WriteSet(root: string, files: Int03Set): void {
 }
 function int03Replace(root: string, name: Int03File, bytes: Buffer): void {
   const temporary = join(root, "." + name + ".int03-next-" + randomUUID());
-  writeFileSync(temporary, bytes, {flag:"wx"});
+  int03DurableWrite(temporary, bytes);
   renameSync(temporary, join(root, name));
 }
-function int03Rehearse(root: string, platform: Int03Platform, files: Int03Set, faultAfter: number | undefined): void {
-  // Both targets and their backups are created exclusively under the new kit
-  // workspace. These are synthetic prior installations, never real device data.
-  const target = join(root, platform + "-prior-install");
-  const backup = join(root, platform + "-rollback");
-  mkdirSync(target); mkdirSync(backup);
-  const oldMain = Buffer.from("synthetic prior main " + platform);
-  const oldManifest = Buffer.from("synthetic prior manifest " + platform);
-  const oldIdentity = platform === "ios" ? Buffer.from("synthetic prior identity") : undefined;
-  const old: Record<Int03File, Buffer | undefined> = {
-    "main.js": oldMain, "manifest.json": oldManifest, "build-identity.json": oldIdentity,
-  };
-  const settings = Buffer.from("synthetic settings / pairing / recovery");
-  const relay = Buffer.from("synthetic pending relay state");
-  writeFileSync(join(target, "data.json"), settings, {flag:"wx"});
-  mkdirSync(join(target, ".bvp-relay"));
-  writeFileSync(join(target, ".bvp-relay", "retained"), relay, {flag:"wx"});
-  for (const name of INT03_FILES) {
-    const previous = old[name];
-    if (previous !== undefined) {
-      writeFileSync(join(target, name), previous, {flag:"wx"});
-      writeFileSync(join(backup, name), int03Read(join(target, name)), {flag:"wx"});
+type Int03Digests = Record<Int03File, string | null>;
+type Int03Binding = {
+  target: string; platform: Int03Platform; prior: Int03Digests;
+  protectedSha256: string; stopped: true; neverStartedSinceCapture: true;
+};
+type Int03Request = {
+  binding: Int03Binding; transfer: string; backup: string;
+  operation: "install" | "rollback"; transactionId: string;
+};
+const INT03_LOCK = ".brain-installation-lock";
+function int03Stat(path: string): ReturnType<typeof lstatSync> | undefined {
+  try { return lstatSync(path); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined; throw error; }
+}
+function int03Prior(root: string): Int03Digests {
+  int03Directory(root);
+  return Object.fromEntries(INT03_FILES.map(name => {
+    const p = join(root, name);
+    return [name, int03Stat(p) === undefined ? null : int03Hash(int03Read(p))];
+  })) as Int03Digests;
+}
+function int03Same(a: Int03Digests, b: Int03Digests): boolean {
+  return INT03_FILES.every(name => a[name] === b[name]);
+}
+function int03ValidateDigests(value: unknown): Int03Digests {
+  const v = record(value);
+  if (Object.keys(v).length !== INT03_FILES.length || INT03_FILES.some(n => !Object.prototype.hasOwnProperty.call(v,n) ||
+      (v[n] !== null && (typeof v[n] !== "string" || !HEX64.test(v[n] as string))))) fail("int03-prior-digests-invalid");
+  return v as Int03Digests;
+}
+function int03Protected(root: string): string {
+  // The transaction owns only the three named files and its exclusive lock.
+  // Every other existing file and directory is observed, never rewritten.
+  const entries: [string,string][] = [];
+  let count = 0;
+  const walk = (dir: string, relative: string, depth: number): void => {
+    if (depth > 24) fail("int03-protected-depth");
+    int03Directory(dir);
+    for (const name of readdirSync(dir).sort()) {
+      if (!relative && ((INT03_FILES as readonly string[]).includes(name) || name === INT03_LOCK)) continue;
+      if (++count > 4096) fail("int03-protected-count");
+      const p = join(dir,name), rel = relative ? relative+"/"+name : name;
+      const info = lstatSync(p);
+      if (info.isSymbolicLink()) fail("int03-protected-link");
+      if (info.isDirectory()) { entries.push([rel,"directory"]); walk(p,rel,depth+1); }
+      else entries.push([rel,int03Hash(int03Read(p))]);
     }
-  }
-  writeFileSync(join(backup, "prior-files.json"), JSON.stringify(INT03_FILES.map(name =>
-    ({name, sha256: old[name] === undefined ? null : int03Hash(old[name]!)}))), {flag:"wx"});
-  const unchanged = (): void => {
-    if (!int03Read(join(target, "data.json")).equals(settings) ||
-        !int03Read(join(target, ".bvp-relay", "retained")).equals(relay)) fail("int03-protected-state-changed");
   };
-  const restored = (): void => {
-    for (const name of INT03_FILES) {
-      const p = join(target, name), previous = old[name];
-      if (previous === undefined ? existsSync(p) : !int03Read(p).equals(previous)) fail("int03-rollback-mismatch");
-    }
-    unchanged();
-  };
-  const restore = (): void => {
-    for (const name of INT03_FILES) {
-      const previous = old[name], p = join(target, name);
-      if (previous === undefined) {
-        if (existsSync(p)) { int03Read(p); unlinkSync(p); }
-      } else {
-        const saved = int03Read(join(backup, name));
-        if (!saved.equals(previous)) fail("int03-backup-mismatch");
-        int03Replace(target, name, saved);
-      }
-    }
-    restored();
-  };
-  const matches = (): boolean => INT03_FILES.every(name =>
-    existsSync(join(target, name)) && int03Read(join(target, name)).equals(files[name]));
-  const install = (injectFault: number | undefined): boolean => {
-    if (matches()) return false;
-    for (let i = 0; i < INT03_FILES.length; i++) {
-      const name = INT03_FILES[i]!;
-      int03Replace(target, name, files[name]);
-      if (injectFault === i + 1) fail("int03-injected-interruption");
-    }
-    if (!matches()) fail("int03-install-readback-mismatch");
-    unchanged();
-    return true;
-  };
-  let failure: unknown;
+  walk(root,"",0);
+  return int03Hash(Buffer.from(JSON.stringify(entries)));
+}
+function int03Binding(target: string, platform: Int03Platform): Int03Binding {
+  if (!INT03_PLATFORMS.includes(platform)) fail("int03-platform-invalid");
+  target = resolve(target);
+  return {target,platform,prior:int03Prior(target),protectedSha256:int03Protected(target),stopped:true,neverStartedSinceCapture:true};
+}
+function int03Disjoint(a: string,b: string): boolean {
+  const normal = (p:string) => process.platform === "win32" ? resolve(p).toLowerCase() : resolve(p);
+  const x=normal(a),y=normal(b);
+  return x!==y && !x.startsWith(y+sep) && !y.startsWith(x+sep);
+}
+function int03DurableWrite(path: string, bytes: Buffer): void {
+  const fd=openSync(path,"wx");
+  try { writeFileSync(fd,bytes); fsyncSync(fd); }
+  finally { closeSync(fd); }
+}
+function int03BindingEqual(a: Int03Binding,b: Int03Binding): boolean {
+  return a.target===b.target && a.platform===b.platform &&
+    a.protectedSha256===b.protectedSha256 && a.stopped===true &&
+    a.neverStartedSinceCapture===true && int03Same(a.prior,b.prior);
+}
+function int03ValidateBinding(value: unknown): Int03Binding {
+  const v=record(value);
+  if (typeof v.target!=="string" || !isAbsolute(v.target) || resolve(v.target)!==v.target ||
+      !INT03_PLATFORMS.includes(v.platform as Int03Platform) ||
+      v.stopped!==true || v.neverStartedSinceCapture!==true ||
+      typeof v.protectedSha256!=="string" || !HEX64.test(v.protectedSha256)) fail("int03-target-binding-invalid");
+  return {target:v.target,platform:v.platform as Int03Platform,prior:int03ValidateDigests(v.prior),
+    protectedSha256:v.protectedSha256,stopped:true,neverStartedSinceCapture:true};
+}
+function int03Transaction(request: Int03Request,pin:Int03Pin, checkStopped:()=>void,
+    faultAfter?:number): "installed"|"already-exact"|"rolled-back" {
+  const binding=int03ValidateBinding(request.binding), target=binding.target;
+  const {operation,transactionId}=request;
+  if (!GUID.test(transactionId) || !["install","rollback"].includes(operation) ||
+      typeof request.transfer!=="string" || typeof request.backup!=="string" ||
+      !isAbsolute(request.transfer) || !isAbsolute(request.backup) ||
+      resolve(request.transfer)!==request.transfer || resolve(request.backup)!==request.backup ||
+      !int03Disjoint(target,request.transfer) || !int03Disjoint(target,request.backup) ||
+      !int03Disjoint(request.transfer,request.backup)) fail("int03-operation-binding-invalid");
+  const transfer=request.transfer, backup=request.backup;
+  int03Directory(target); int03Directory(transfer); int03Directory(dirname(backup));
+  const files=int03Set(transfer); int03RequirePinned(files,binding.platform,pin);
+  const intended=int03Digests(files);
+  const manifestPath=join(backup,"prior-files.json");
+  const lock=join(target,INT03_LOCK);
+  checkStopped();
+  // Exclusive target lease. After process death a retained lease blocks every
+  // new operation. Never automatically remove a possibly active owner's lock.
+  int03DurableWrite(lock,Buffer.from(transactionId));
   try {
-    // Verify the backup before any replacement begins.
-    for (const name of INT03_FILES) {
-      const previous = old[name], saved = join(backup, name);
-      if (previous === undefined ? existsSync(saved) : !int03Read(saved).equals(previous)) {
-        fail("int03-backup-mismatch");
+    const protectedCheck=():void=>{
+      checkStopped();
+      if (int03Protected(target)!==binding.protectedSha256) fail("int03-protected-state-changed");
+    };
+    protectedCheck();
+    const readBackup=():Record<Int03File,Buffer|undefined>=>{
+      int03Directory(backup);
+      const saved=record(JSON.parse(int03Read(manifestPath).toString("utf8")));
+      if (saved.schemaVersion!==1 || saved.transactionId!==transactionId || saved.sourceCommit!==pin.sourceCommit ||
+          !int03BindingEqual(int03ValidateBinding(saved.binding),binding) ||
+          !int03Same(int03ValidateDigests(saved.intended),intended)) fail("int03-backup-binding-mismatch");
+      const entries=readdirSync(backup).sort();
+      const expected=["prior-files.json",...INT03_FILES.filter(n=>binding.prior[n]!==null)].sort();
+      if (JSON.stringify(entries)!==JSON.stringify(expected)) fail("int03-backup-inventory-mismatch");
+      return Object.fromEntries(INT03_FILES.map(n=>{
+        if(binding.prior[n]===null) return [n,undefined];
+        const b=int03Read(join(backup,n));
+        if(int03Hash(b)!==binding.prior[n]) fail("int03-backup-mismatch");
+        return [n,b];
+      })) as Record<Int03File,Buffer|undefined>;
+    };
+    const current=int03Prior(target);
+    if(operation==="install"){
+      if(int03Same(current,intended)){
+        // A repeat using an existing transaction must still prove its backup.
+        if(int03Stat(backup)!==undefined) readBackup();
+        else if(!int03Same(current,binding.prior)) fail("int03-unbound-exact-install");
+        protectedCheck();
+        return "already-exact";
       }
+      if(!int03Same(current,binding.prior)) fail("int03-stale-or-partial-target");
+      if(int03Stat(backup)!==undefined) fail("int03-backup-already-exists");
+      mkdirSync(backup);
+      for(const name of INT03_FILES){
+        const old=binding.prior[name];
+        if(old===null) continue;
+        const bytes=int03Read(join(target,name));
+        if(int03Hash(bytes)!==old) fail("int03-stale-prior");
+        int03DurableWrite(join(backup,name),bytes);
+      }
+      // Manifest is committed last, before any target replacement.
+      int03DurableWrite(manifestPath,Buffer.from(JSON.stringify({
+        schemaVersion:1,transactionId,sourceCommit:pin.sourceCommit,binding,intended
+      },null,2)));
+      readBackup();
+      protectedCheck();
+      if(!int03Same(int03Prior(target),binding.prior)) fail("int03-stale-prior");
+      for(let i=0;i<INT03_FILES.length;i++){
+        const name=INT03_FILES[i]!;
+        protectedCheck();
+        const expected={...binding.prior};
+        for(const prior of INT03_FILES.slice(0,i)) expected[prior]=intended[prior];
+        if(!int03Same(int03Prior(target),expected)) fail("int03-concurrent-target-change");
+        int03Replace(target,name,files[name]);
+        if(faultAfter===i+1) fail("int03-injected-interruption");
+      }
+      protectedCheck();
+      int03RequirePinned(int03Set(target),binding.platform,pin);
+      return "installed";
     }
-    if (!install(faultAfter)) fail("int03-initial-install-not-performed");
-    const snapshot = INT03_FILES.map(name => lstatSync(join(target, name)).mtimeMs);
-    if (install(undefined) || !INT03_FILES.every((name, i) => lstatSync(join(target, name)).mtimeMs === snapshot[i])) {
-      fail("int03-repeat-mismatch");
+    // Re-entry reloads the persisted manifest and prior bytes; only a known
+    // prior/intended mixture is eligible for pre-start file rollback.
+    const saved=readBackup();
+    if(INT03_FILES.some(n=>current[n]!==binding.prior[n]&&current[n]!==intended[n])) fail("int03-ambiguous-target");
+    for(const name of INT03_FILES){
+      protectedCheck();
+      const observed=int03Prior(target);
+      if(INT03_FILES.some(n=>observed[n]!==binding.prior[n]&&observed[n]!==intended[n])) fail("int03-ambiguous-target");
+      if(observed[name]===binding.prior[name]) continue;
+      const previous=saved[name];
+      if(previous===undefined){int03Read(join(target,name));unlinkSync(join(target,name));}
+      else int03Replace(target,name,previous);
     }
-    // Same main.js is insufficient; individually perturb each companion file.
-    for (const name of ["manifest.json", "build-identity.json"] as const) {
-      int03Replace(target, name, Buffer.from("synthetic wrong companion"));
-      if (!install(undefined) || !matches()) fail("int03-companion-repair-mismatch");
-    }
-  } catch (error) { failure = error; }
-  // Restore the exact previous presence/absence and bytes even after a fault.
-  // This is a synchronous rehearsal; interruption by process death is not
-  // represented as a completed rollback. The backup and absent READY record remain.
-  restore();
-  if (failure !== undefined) fail("int03-rehearsal-restored-after-failure");
+    protectedCheck();
+    if(!int03Same(int03Prior(target),binding.prior)) fail("int03-rollback-mismatch");
+    return "rolled-back";
+  } finally {
+    // Only this invocation's lease is released. Unknown/changed locks survive.
+    if(int03Read(lock).toString("utf8")!==transactionId) fail("int03-lock-ownership-lost");
+    unlinkSync(lock);
+  }
+}
+/** Disposable-only adapter. No caller can use it to select a live vault.
+ * The same transaction is consumed by the separately authorized operator.
+ */
+export function operateInt03Disposable(workspace:string,request:Int03Request,pin:Int03Pin,
+    faultAfter?:number): "installed"|"already-exact"|"rolled-back" {
+  workspace=resolve(workspace);
+  const testRoot=resolve(process.cwd(),".test-build");
+  const fixture=dirname(workspace)===testRoot && /^int03-[A-Za-z0-9]+$/.test(workspace.slice(testRoot.length+1));
+  const rehearsal=/[\\/]int03-installation[\\/]rehearsal$/.test(workspace) &&
+    (workspace.startsWith(testRoot+sep) || (process.platform==="win32" &&
+      /^C:\\temp\\[a-f0-9]{32}\\int03-installation\\rehearsal$/i.test(workspace)));
+  if(!fixture&&!rehearsal) fail("int03-disposable-workspace-required");
+  int03Directory(workspace);
+  const within=(p:string)=>isAbsolute(p)&&resolve(p)===p&&p.startsWith(workspace+sep);
+  if(!within(request.binding.target)||!within(request.backup)||
+     !(within(request.transfer)||(rehearsal&&request.transfer.startsWith(dirname(workspace)+sep+"transfer"+sep)))) fail("int03-disposable-target-outside");
+  return int03Transaction(request,pin,()=>{},faultAfter);
+}
+/** Read-only fixture binding for the same existing-install transaction. */
+export function captureInt03DisposableBinding(workspace:string,target:string,platform:Int03Platform):Int03Binding{
+  const root=resolve(process.cwd(),".test-build");
+  if(dirname(resolve(workspace))!==root||!/^int03-[A-Za-z0-9]+$/.test(resolve(workspace).slice(root.length+1))||
+      !resolve(target).startsWith(resolve(workspace)+sep)) fail("int03-disposable-workspace-required");
+  return int03Binding(target,platform);
+}
+function int03Rehearse(root:string,platform:Int03Platform,transfer:string,pin:Int03Pin,faultAfter:number|undefined):void{
+  const target=join(root,platform+"-prior-install"),backup=join(root,platform+"-rollback");
+  mkdirSync(target);
+  writeFileSync(join(target,"main.js"),Buffer.from("synthetic prior main "+platform),{flag:"wx"});
+  writeFileSync(join(target,"manifest.json"),Buffer.from("synthetic prior manifest "+platform),{flag:"wx"});
+  if(platform==="ios") writeFileSync(join(target,"build-identity.json"),Buffer.from("synthetic prior identity"),{flag:"wx"});
+  writeFileSync(join(target,"data.json"),"synthetic settings / pairing / recovery",{flag:"wx"});
+  mkdirSync(join(target,".bvp-relay"));
+  writeFileSync(join(target,".bvp-relay","retained"),"synthetic pending relay state",{flag:"wx"});
+  const request:Int03Request={binding:int03Binding(target,platform),transfer,backup,operation:"install",transactionId:randomUUID()};
+  let failure:unknown;
+  try{
+    if(operateInt03Disposable(root,request,pin,faultAfter)!=="installed") fail("int03-initial-install-not-performed");
+    const times=INT03_FILES.map(n=>lstatSync(join(target,n)).mtimeMs);
+    if(operateInt03Disposable(root,request,pin)!=="already-exact"||
+        !INT03_FILES.every((n,i)=>lstatSync(join(target,n)).mtimeMs===times[i])) fail("int03-repeat-mismatch");
+  }catch(error){failure=error;}
+  operateInt03Disposable(root,{...request,operation:"rollback"},pin);
+  if(failure!==undefined) fail("int03-rehearsal-restored-after-failure");
 }
 /** Internal PHX-CI consumer, not a public device installer. The explicit pin
  * parameter permits synthetic fixtures. The genuine stage call binds the
@@ -1971,7 +2110,7 @@ export function prepareS09AInstallationKit(stageRoot: string, workspace: string,
     int03RequirePinned(int03Set(destination), platform, pin);
     const offset = platform === "windows" ? 0 : 3;
     const localFault = faultAfter !== undefined && faultAfter > offset && faultAfter <= offset + 3 ? faultAfter - offset : undefined;
-    int03Rehearse(rehearsal, platform, captured[platform], localFault);
+    int03Rehearse(rehearsal, platform, destination, pin, localFault);
   }
   for (const platform of INT03_PLATFORMS) int03RequirePinned(int03Set(join(stageRoot, platform)), platform, pin);
   writeFileSync(join(directory, "READY.json"), JSON.stringify({

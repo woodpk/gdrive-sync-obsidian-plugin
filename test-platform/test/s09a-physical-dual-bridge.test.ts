@@ -6,14 +6,14 @@
 import { deepStrictEqual, strictEqual, throws } from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync, existsSync, unlinkSync, linkSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { resolve, join } from "node:path";
 import { getLiveBattery } from "./batteries/battery-registry";
 import { scenarioDefinitionDigest } from "../src/scenario/scenario-checkpoint";
 import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
 import {
-  prepareS09AInstallationKit, buildLiveRunnerArguments, publicPhysicalDeviceId,
+  prepareS09AInstallationKit, operateInt03Disposable, captureInt03DisposableBinding, buildLiveRunnerArguments, publicPhysicalDeviceId,
   projectPhysicalDualReadinessResultForEvidence,
   type BridgeAttempt, type LiveRunnerPaths,
 } from "./batteries/phxci-physical-bridge";
@@ -476,4 +476,109 @@ test("INT03 preparation refuses standalone or mixed bridge CLI requests", () => 
     strictEqual(r.stderr.includes("BVP_PHXCI_BRIDGE_BLOCKED"),true);
     strictEqual(r.stdout.includes("BVP_INT03_PREPARATION="),false);
   }
+});
+
+function int03Existing(platform:"windows"|"ios",present:readonly string[]){
+  const f=int03Fixture(),target=join(f.root,"existing"),backup=join(f.root,"backup");
+  mkdirSync(target);
+  const names=["main.js","manifest.json","build-identity.json"];
+  const original=new Map<string,Buffer>();
+  for(const name of present){
+    const bytes=Buffer.from("arbitrary-"+name+"-"+randomUUID());
+    original.set(name,bytes);writeFileSync(join(target,name),bytes);
+  }
+  writeFileSync(join(target,"data.json"),"arbitrary settings and pairing");
+  mkdirSync(join(target,".bvp-relay"));
+  writeFileSync(join(target,".bvp-relay","pending"),"arbitrary recovery");
+  const binding=captureInt03DisposableBinding(f.root,target,platform);
+  const request={binding,transfer:join(f.stage,platform),backup,operation:"install" as const,transactionId:randomUUID()};
+  const restored=()=>{
+    for(const name of names){
+      if(original.has(name))deepStrictEqual(readFileSync(join(target,name)),original.get(name));
+      else strictEqual(existsSync(join(target,name)),false);
+    }
+    strictEqual(readFileSync(join(target,"data.json"),"utf8"),"arbitrary settings and pairing");
+    strictEqual(readFileSync(join(target,".bvp-relay","pending"),"utf8"),"arbitrary recovery");
+  };
+  return {...f,target,backup,request,restored};
+}
+test("INT03 reusable transaction restores arbitrary existing bytes and every prior presence shape on both platform labels",()=>{
+  const names=["main.js","manifest.json","build-identity.json"];
+  for(const platform of ["windows","ios"] as const)for(let mask=0;mask<8;mask++){
+    const f=int03Existing(platform,names.filter((_,i)=>(mask&(1<<i))!==0));
+    try{
+      strictEqual(operateInt03Disposable(f.root,f.request,f.pin),"installed");
+      for(const name of names)deepStrictEqual(readFileSync(join(f.target,name)),readFileSync(join(f.request.transfer,name)));
+      strictEqual(operateInt03Disposable(f.root,f.request,f.pin),"already-exact");
+      // Serialize and reload as an independent invocation; no prior bytes in memory.
+      const reentry=JSON.parse(JSON.stringify({...f.request,operation:"rollback"})) as Parameters<typeof operateInt03Disposable>[1];
+      strictEqual(operateInt03Disposable(f.root,reentry,f.pin),"rolled-back");f.restored();
+      strictEqual(operateInt03Disposable(f.root,reentry,f.pin),"rolled-back");f.restored();
+    }finally{rmSync(f.root,{recursive:true,force:true});}
+  }
+});
+test("INT03 durable prior manifest reload recovers interrupted per-file replacement on arbitrary targets",()=>{
+  for(const platform of ["windows","ios"] as const)for(const fault of [1,2,3]){
+    const f=int03Existing(platform,["main.js","build-identity.json"]);
+    try{
+      throws(()=>operateInt03Disposable(f.root,f.request,f.pin,fault),/int03-injected-interruption/);
+      strictEqual(existsSync(join(f.backup,"prior-files.json")),true);
+      const request=JSON.parse(JSON.stringify({...f.request,operation:"rollback"})) as Parameters<typeof operateInt03Disposable>[1];
+      strictEqual(operateInt03Disposable(f.root,request,f.pin),"rolled-back");f.restored();
+    }finally{rmSync(f.root,{recursive:true,force:true});}
+  }
+});
+test("INT03 reusable transaction rejects stale binding, wrong platform, stopped/start gate, overlap and retained lease",()=>{
+  const f=int03Existing("windows",["main.js","manifest.json"]);
+  try{
+    const other=join(f.root,"other");mkdirSync(other);
+    const before=readFileSync(join(f.target,"main.js"));
+    for(const binding of [
+      {...f.request.binding,target:other},
+      {...f.request.binding,platform:"ios" as const},
+      {...f.request.binding,stopped:false as unknown as true},
+      {...f.request.binding,neverStartedSinceCapture:false as unknown as true}
+    ])throws(()=>operateInt03Disposable(f.root,{...f.request,binding},f.pin));
+    throws(()=>operateInt03Disposable(f.root,{...f.request,backup:join(f.target,"backup")},f.pin));
+    writeFileSync(join(f.target,".brain-installation-lock"),"other-owner");
+    throws(()=>operateInt03Disposable(f.root,f.request,f.pin));
+    strictEqual(readFileSync(join(f.target,".brain-installation-lock"),"utf8"),"other-owner");
+    unlinkSync(join(f.target,".brain-installation-lock"));
+    deepStrictEqual(readFileSync(join(f.target,"main.js")),before);
+    strictEqual(existsSync(f.backup),false);
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+});
+test("INT03 persisted rollback rejects backup tamper, foreign target bytes and changed protected state without overwrite",()=>{
+  for(const kind of ["backup","target","protected","manifest"]){
+    const f=int03Existing("ios",["main.js","manifest.json"]);
+    try{
+      strictEqual(operateInt03Disposable(f.root,f.request,f.pin),"installed");
+      if(kind==="backup")writeFileSync(join(f.backup,"main.js"),"tampered backup");
+      if(kind==="target")writeFileSync(join(f.target,"main.js"),"unknown target");
+      if(kind==="protected")writeFileSync(join(f.target,"data.json"),"changed settings");
+      if(kind==="manifest")writeFileSync(join(f.backup,"prior-files.json"),"{}");
+      const before=readFileSync(join(f.target,"main.js"));
+      throws(()=>operateInt03Disposable(f.root,{...f.request,operation:"rollback"},f.pin));
+      deepStrictEqual(readFileSync(join(f.target,"main.js")),before);
+      strictEqual(existsSync(f.backup),true);
+    }finally{rmSync(f.root,{recursive:true,force:true});}
+  }
+});
+test("INT03 no-op exact target and same-main wrong companion repair are distinct operations",()=>{
+  const f=int03Fixture(),target=join(f.root,"existing"),backup=join(f.root,"backup");
+  try{
+    mkdirSync(target);
+    const transfer=join(f.stage,"ios");
+    for(const name of ["main.js","manifest.json","build-identity.json"])writeFileSync(join(target,name),readFileSync(join(transfer,name)));
+    const binding=captureInt03DisposableBinding(f.root,target,"ios");
+    const request={binding,transfer,backup,transactionId:randomUUID(),operation:"install" as const};
+    strictEqual(operateInt03Disposable(f.root,request,f.pin),"already-exact");
+    strictEqual(existsSync(backup),false);
+    for(const name of ["manifest.json","build-identity.json"]){
+      writeFileSync(join(target,name),"wrong companion");
+      const request2={...request,binding:captureInt03DisposableBinding(f.root,target,"ios"),backup:join(f.root,name+"-backup"),transactionId:randomUUID()};
+      strictEqual(operateInt03Disposable(f.root,request2,f.pin),"installed");
+      deepStrictEqual(readFileSync(join(target,name)),readFileSync(join(transfer,name)));
+    }
+  }finally{rmSync(f.root,{recursive:true,force:true});}
 });

@@ -3204,13 +3204,13 @@ s09_dec367_integration_2026_11_30:
   promotion_authorized: false
 
 s09_dec367_int03_2026_11_30:
-  status: "QUALIFIED_AWAITING_INDEPENDENT_FINAL_REVIEW"
+  status: "F01_CORRECTION_IN_PROGRESS"
   branch: "build/ws07/s09-dec367-integration"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int03-installation-preparation-2026-11-30.md"
   predecessor_closeout: "5a5d2acc5215da7dc26a6cfd5034e11938831798"
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-07/S09_DEC367_INT03"
   handoff-count: 2
-  handoff-owner-role: REVIEWER
+  handoff-owner-role: BUILDER
   handoff-recipient-role: BUILDER
   handoff-sender-role: REVIEWER
   handoff-direction: REVIEWER_TO_BUILDER
@@ -3238,7 +3238,7 @@ s09_dec367_int03_2026_11_30:
   owner_substantive_run_count: 3
   expected_focused_count: 672
   expected_native_count: 1413
-  next_action: "BUILDER_CORRECT_F01_REUSABLE_INSTALLATION_ROLLBACK_PREPARATION_PRESERVE_QUALIFIED_KIT"
+  next_action: "COMPLETE_F01_OPERATIONAL_ROUTE_AND_IOS_TRANSPORT_BOUNDARY_THEN_QUALIFY"
   neutral_review_requirements: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int03-neutral-review-requirements.md"
   qualified_source_sha: "8e54ee4dfa36b79aa344cc22d55737b3b8043ce6"
   qualified_source_tree: "d64d1365996099c56655e316a57d13a7f58ac121"
@@ -3259,3 +3259,7 @@ s09_dec367_int03_2026_11_30:
   independent_review_blocking_finding: "F01_REUSABLE_INSTALLATION_ROLLBACK_TOOLING_ABSENT"
   independent_review_scope: "INT03_SOFTWARE_PREPARATION_ONLY_EXISTING_REVIEWER_PRIOR_EXPOSURE_DISCLOSED"
   independent_review_validation_executed: false
+
+  f01_reusable_transaction_core: "IMPLEMENTED_PENDING_OPERATIONAL_ROUTE_AND_PHXCI"
+  owner_reported_backup_location: "C:\\Users\\woodpk\\AppData\\Local\\BRAIN\\ArtifactBackups\\INT03-001155837ba74c1caa8c41acc7b57106"
+  owner_backup_integrity: "NOT_INDEPENDENTLY_REOBSERVED"

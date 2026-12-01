@@ -1047,6 +1047,32 @@
       "operatorCommand": null,
       "accessRequirement": "internal-library-no-direct-operator-contract",
       "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
+      "name": "operateInt03Disposable",
+      "kind": "function",
+      "signature": "export function operateInt03Disposable(workspace:string,request:Int03Request,pin:Int03Pin,",
+      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "PHX_CI_DISPOSABLE_EXISTING_INSTALL_TRANSACTION",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "disposable-existing-installation-only",
+      "operatorCommand": null,
+      "accessRequirement": "internal-PHX-CI-consumer-no-live-device-installer",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
+      "name": "captureInt03DisposableBinding",
+      "kind": "function",
+      "signature": "export function captureInt03DisposableBinding(workspace:string,target:string,platform:Int03Platform):Int03Binding",
+      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "PHX_CI_DISPOSABLE_EXISTING_INSTALL_TRANSACTION",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "disposable-existing-installation-only",
+      "operatorCommand": null,
+      "accessRequirement": "internal-PHX-CI-consumer-no-live-device-installer",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
     }
   ],
   "notAnOperatorApi": true
