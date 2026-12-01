@@ -3220,7 +3220,14 @@ s09_dec367_int03_2026_11_30:
   asset_publication_authorized: false
   release_authorized: false
   stage_reobservation: "MANDATORY_FOCUSED_CHAIN_PENDING_PHXCI_ORIGINAL_SIX_FILES"
-  pre_execution_audit: "STATIC_DEFECTS_CORRECTED_INITIALIZATION_AND_EXIT_PROPAGATION_NO_PRIOR_SUBSTANTIVE_RUN"
+  pre_execution_audit: "R1_CLASSIFICATION_DEFECT_CORRECTED_PENDING_R2"
+  first_qualification_source: "be1123932f885eb662100eb98d0192d44b54000b"
+  first_qualification_run: "23d81d65-c90a-472f-80be-76d20d677100"
+  first_qualification_evidence: "c1d6faf1389092f64cd24ac0d46bf1d8ee272711"
+  first_qualification_result: "BLOCKED_201_FOCUSED_671_OF_672_NATIVE_1413_OF_1413"
+  first_qualification_failure: "UNCLASSIFIABLE_BVP_POWERSHELL_WRAPPER"
+  first_qualification_original_stage_consumer: "NOT_REACHED"
+  owner_substantive_run_count: 1
   expected_focused_count: 672
   expected_native_count: 1413
   next_action: "RUN_PINNED_PHXCI_SOFTWARE_ONLY_PREPARATION"

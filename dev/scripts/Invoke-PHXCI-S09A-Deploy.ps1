@@ -17,6 +17,7 @@ try {
   $root = Split-Path -Parent $repo
   if ($root -cnotmatch '^C:\\temp\\[a-f0-9]{32}$') { throw 'Expected isolated C:\temp GUID root.' }
   if (Test-Path -LiteralPath (Join-Path $root 'int03-installation')) { throw 'Prior preparation is preserved; use a new isolated run root.' }
+  Write-Host 'BVP PHX-CI offline installation preparation; physical dispatch disabled.'
   $operator = Join-Path $PSScriptRoot 'Invoke-PHXCI-S09-WindowsRelayCorrection.ps1'
   # The existing operator assigns global LASTEXITCODE rather than calling exit.
   # Invoke in this child host so its reported exit is preserved, not masked by -File.
