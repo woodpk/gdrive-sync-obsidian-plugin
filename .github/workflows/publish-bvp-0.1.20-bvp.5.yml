@@ -1,0 +1,96 @@
+name: Publish BRAIN BVP 0.1.20-bvp.5 prerelease
+
+on:
+  push:
+    branches:
+      - release/bvp-0.1.20-bvp.5-20261201
+    paths:
+      - .github/workflows/publish-bvp-0.1.20-bvp.5.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-bvp-0.1.20-bvp.5
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: woodpk/gdrive-sync-obsidian-plugin
+      VERSION: 0.1.20-bvp.5
+      SOURCE_SHA: 56df854f99a732b847dae7d12199abd2d761e293
+      SOURCE_TREE: ee5d621f071337cd27c06fda1c4397804910461b
+      BVP_VALIDATION_PRERELEASE_VERSION: 0.1.20-bvp.5
+      BVP_DEC359_LIVE_RUN: "NO"
+    steps:
+      - name: Check out exact previously qualified staging source
+        uses: actions/checkout@v4
+        with:
+          repository: woodpk/gdrive-sync-obsidian-plugin
+          ref: 56df854f99a732b847dae7d12199abd2d761e293
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.2'
+      - name: Reproduce exact accepted iOS package
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -cne $env:SOURCE_SHA -or (git rev-parse 'HEAD^{tree}') -cne $env:SOURCE_TREE) { throw 'Source identity mismatch.' }
+          if (@(git status --porcelain --untracked-files=all).Count -ne 0) { throw 'Unexpected source checkout changes.' }
+          npm ci --no-audit --no-fund
+          node node_modules/typescript/bin/tsc -p test-platform/tsconfig.json
+          node .test-build/bvp/test-platform/src/build-validation-artifact.js
+          $dir = '.test-build/bvp-live-device/plugin'
+          $pins = [ordered]@{
+            'main.js' = 'fbe69025c28f1a4364bd37c5f2a010f437a0d96da0ba9d169677840244bb90ae'
+            'manifest.json' = 'fedea626293ec1d096e81fedc9d85ad8a8a653e7cb3c0ae6867034988aba276b'
+            'build-identity.json' = '6bd31ca12bb7599d5ad3539b9ac727a9ced15dbab6a203025aca15e4660a44b1'
+          }
+          $assets = @()
+          $lines = @()
+          foreach ($name in $pins.Keys) {
+            $file = Join-Path $dir $name
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            Write-Host "$hash  $name"
+            if ($hash -cne $pins[$name]) { throw "Qualified byte identity mismatch: $name. Publication blocked." }
+            $assets += $file
+            $lines += "$hash  $name"
+          }
+          $checksums = Join-Path $dir 'release-sha256.txt'
+          Set-Content -LiteralPath $checksums -Value $lines -Encoding utf8NoBOM
+          $assets += $checksums
+          # Create as a draft first; never overwrite an existing tag or release.
+          # The authenticated REST collection must succeed; failure is not absence.
+          $releaseTags = @(gh api "repos/$env:REPOSITORY/releases" --paginate --jq '.[].tag_name')
+          $tags = @(gh api "repos/$env:REPOSITORY/tags" --paginate --jq '.[].name')
+          if ($env:VERSION -cin $releaseTags -or $env:VERSION -cin $tags) { throw 'Existing release or tag; refusing overwrite.' }
+          $notes = @'
+          TEST ONLY — BVP validation prerelease. Not a general production release.
+
+          Owner-directed GitHub Actions publication of the exact accepted INT01 iOS artifact identities. Source: 56df854f99a732b847dae7d12199abd2d761e293; tree: ee5d621f071337cd27c06fda1c4397804910461b. PHX-CI original run: 90e35fe3-440d-4c14-965e-bed16a939706; evidence: 4ea3bc2f49fab3b0245ec02a6ba4babea88da23b. INT01/02 software acceptance preserved. Master remains unchanged; this is the accepted integration-branch staging source, not a claim of canonical-master provenance. No new software qualification, physical installation, migration, OAuth or S09 physical acceptance is claimed. INT03/F01 remain open.
+          '@
+          gh release create $env:VERSION @assets --repo $env:REPOSITORY --target $env:SOURCE_SHA --draft --prerelease --latest=false --title "BRAIN BVP $env:VERSION (test only)" --notes $notes
+          $readback = Join-Path $env:RUNNER_TEMP 'bvp5-release-readback'
+          New-Item -ItemType Directory -Path $readback | Out-Null
+          gh release download $env:VERSION --repo $env:REPOSITORY --dir $readback
+          foreach ($name in $pins.Keys) {
+            if ((Get-FileHash -LiteralPath (Join-Path $readback $name) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pins[$name]) { throw "Draft readback mismatch: $name. Draft preserved." }
+          }
+          if ((Get-FileHash -LiteralPath (Join-Path $readback 'release-sha256.txt')).Hash -cne (Get-FileHash -LiteralPath $checksums).Hash) { throw 'Draft checksum asset mismatch.' }
+          gh release edit $env:VERSION --repo $env:REPOSITORY --draft=false --prerelease --latest=false
+          $release = gh release view $env:VERSION --repo $env:REPOSITORY --json isDraft,isPrerelease,tagName,url,assets | ConvertFrom-Json
+          $tag = gh api "repos/$env:REPOSITORY/git/ref/tags/$env:VERSION" --jq '.object.sha'
+          if ($release.isDraft -or -not $release.isPrerelease -or $release.tagName -cne $env:VERSION -or $tag -cne $env:SOURCE_SHA) { throw 'Published metadata mismatch; inspect release.' }
+          $expected = @('main.js','manifest.json','build-identity.json','release-sha256.txt') | Sort-Object
+          if (Compare-Object $expected @($release.assets.name | Sort-Object)) { throw 'Published assets mismatch.' }
+          Write-Host "PUBLISHED_RELEASE_URL=$($release.url)"
+          Write-Host 'PUBLICATION_COMPLETE: Exact previously qualified artifact bytes; no device installation.'
