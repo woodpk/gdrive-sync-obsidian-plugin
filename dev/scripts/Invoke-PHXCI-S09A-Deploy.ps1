@@ -4,7 +4,8 @@
 param(
   [Parameter(Mandatory = $true)]
   [ValidatePattern('^[0-9a-f]{40}$')]
-  [string]$ExpectedSourceSha
+  [string]$ExpectedSourceSha,
+  [string]$InstallationRequestFile
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -20,12 +21,16 @@ try {
   # The PHX-CI consumer owns the specific kit path and collision checks.
   $otherEntries = @(Get-ChildItem -LiteralPath $root -Force | Where-Object { $_.FullName -ne $repo })
   if ($otherEntries.Count -ne 0) { throw 'Prior workspace contents are preserved; use a new isolated run root.' }
-  Write-Host 'BVP PHX-CI offline installation preparation; physical dispatch disabled.'
+  Write-Host 'BVP PHX-CI controlled installation preparation or separately approved operation; physical battery dispatch disabled.'
   $operator = Join-Path $PSScriptRoot 'Invoke-PHXCI-S09-WindowsRelayCorrection.ps1'
   # The existing operator assigns global LASTEXITCODE rather than calling exit.
   # Invoke in this child host so its reported exit is preserved, not masked by -File.
   $global:LASTEXITCODE = 1
-  & $operator -ExpectedSourceSha $ExpectedSourceSha -SoftwareOnlyBranch 'build/ws07/s09-dec367-integration' -PrepareInt03InstallationKit
+  if ($InstallationRequestFile) {
+    & $operator -ExpectedSourceSha $ExpectedSourceSha -SoftwareOnlyBranch 'build/ws07/s09-dec367-integration' -InstallationRequestFile $InstallationRequestFile
+  } else {
+    & $operator -ExpectedSourceSha $ExpectedSourceSha -SoftwareOnlyBranch 'build/ws07/s09-dec367-integration' -PrepareInt03InstallationKit
+  }
   $code = $LASTEXITCODE
 } catch {
   Write-Host ('INT03_PREPARATION_BLOCKED: ' + $_.Exception.Message)
@@ -33,6 +38,7 @@ try {
 } finally {
   Write-Host ('INT03_PHXCI_EXIT_CODE=' + $code)
   Write-Host ('INT03_WORKSPACE=' + $root)
-  Write-Host 'No installation, live migration or physical dispatch authorized or performed.'
+  if ($InstallationRequestFile) { Write-Host 'Operation requested; no runtime startup, live migration or physical battery dispatch authorized.' }
+  else { Write-Host 'No installation, live migration or physical dispatch authorized or performed.' }
 }
 exit $code

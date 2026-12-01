@@ -1495,6 +1495,11 @@ function prepareApprovedS09ADualReadinessRequest(): string {
 
 /** PHX-only stage subcommand: no external status publisher or checkpoint repository writer. */
 export async function main(): Promise<void> {
+  if (process.argv.includes("--operate-approved-installation")) {
+    if (process.argv.length !== 3) fail("int03-unexpected-arguments");
+    await runInt03AuthorizedOperation();
+    return;
+  }
   if (process.argv.includes("--prepare-int03-installation-kit")) {
     if (process.argv.length !== 3) fail("int03-unexpected-arguments");
     runInt03Preparation();
@@ -2141,6 +2146,139 @@ function runInt03Preparation(): void {
   if (observed.installationAuthorized !== false) fail("int03-marker-authority-invalid");
   console.log("BVP_INT03_PREPARATION=" + JSON.stringify({runId, ...observed}));
   console.log("BVP_INT03_OFFLINE_KIT=" + result.directory);
+}
+
+
+type Int03Operation = "capture"|"install"|"rollback"|"readback-installed"|"readback-prior"|"seal-before-start";
+type Int03OperatorRequest = {
+  schemaVersion:1; transactionId:string; platform:Int03Platform; operation:Int03Operation;
+  target:string; transfer:string; captureSha256?:string;
+  stopped:true; neverStartedSinceCapture:true;
+};
+const INT03_OPERATIONS:readonly Int03Operation[]=["capture","install","rollback","readback-installed","readback-prior","seal-before-start"];
+function int03ParseOperation(value:unknown):Int03OperatorRequest {
+  const r=record(value);
+  const fields=["schemaVersion","transactionId","platform","operation","target","transfer","stopped","neverStartedSinceCapture",
+    ...(r.operation==="capture"?[]:["captureSha256"])].sort();
+  if(JSON.stringify(Object.keys(r).sort())!==JSON.stringify(fields)||r.schemaVersion!==1||
+      typeof r.transactionId!=="string"||!GUID.test(r.transactionId)||
+      !INT03_PLATFORMS.includes(r.platform as Int03Platform)||!INT03_OPERATIONS.includes(r.operation as Int03Operation)||
+      typeof r.target!=="string"||!isAbsolute(r.target)||resolve(r.target)!==r.target||
+      typeof r.transfer!=="string"||!isAbsolute(r.transfer)||resolve(r.transfer)!==r.transfer||
+      r.stopped!==true||r.neverStartedSinceCapture!==true||
+      (r.operation!=="capture"&&(typeof r.captureSha256!=="string"||!HEX64.test(r.captureSha256)))) fail("int03-operator-request-invalid");
+  return r as unknown as Int03OperatorRequest;
+}
+/** Exact current feature authority; no process/environment flag alone can grant it. */
+export function int03OperationAuthority(stateText:string,requestSha256:string):string {
+  const start="\ns09_dec367_int03_2026_11_30:\n";
+  if(stateText.split(start).length!==2||!HEX64.test(requestSha256)) fail("int03-operation-not-authorized");
+  const section=stateText.split(start)[1]!.split(/\n(?=\S)/)[0]!;
+  const field=(key:string):string|undefined=>{
+    const matches=section.split(/\r?\n/).filter(l=>l.startsWith("  "+key+":"));
+    if(matches.length!==1) return undefined;
+    return matches[0]!.slice(key.length+3).trim().replace(/^"|"$/g,"");
+  };
+  const accepted=field("installation_execution_accepted_source_sha");
+  if(field("installation_authorized")!=="true"||field("installation_operation_authorized")!=="true"||
+      field("installation_operation_request_sha256")!==requestSha256||
+      !["PASS","PASS WITH MINOR FINDINGS"].includes(field("independent_review_verdict")??"")||
+      typeof accepted!=="string"||!HEX40.test(accepted)) fail("int03-operation-not-authorized");
+  return accepted;
+}
+function int03OperatorStopped():void {
+  if(process.platform!=="win32") fail("int03-windows-required");
+  // Fixed command, no user interpolation, no process termination.
+  const result=spawnSync("pwsh.exe",["-NoLogo","-NoProfile","-NonInteractive","-Command",
+    "$ErrorActionPreference='Stop'; if (@(Get-Process | Where-Object { $_.ProcessName -ieq 'Obsidian' }).Count -eq 0) { [Console]::Out.WriteLine('STOPPED') } else { [Console]::Out.WriteLine('RUNNING') }"],
+    {encoding:"utf8",timeout:15000,windowsHide:true});
+  if(result.error||result.status!==0||result.stdout.trim()!=="STOPPED") fail("int03-runtime-not-confirmed-stopped");
+}
+function int03OperatorTransaction(workspace:string,r:Int03OperatorRequest,pin:Int03Pin,checkStopped:()=>void):string {
+  int03Directory(workspace);
+  const capturePath=join(workspace,"capture.json"),backup=join(workspace,"prior");
+  const seal=join(workspace,"startup-released.json");
+  if(int03Stat(seal)!==undefined) fail("int03-prestart-window-closed");
+  const transfer=r.transfer,target=r.target;
+  if(!int03Disjoint(transfer,workspace)||!int03Disjoint(transfer,target)) fail("int03-operator-path-overlap");
+  checkStopped();
+  int03RequirePinned(int03Set(transfer),r.platform,pin);
+  if(r.operation==="capture"){
+    if(int03Stat(capturePath)!==undefined||int03Stat(backup)!==undefined||int03Stat(join(target,INT03_LOCK))!==undefined) fail("int03-capture-already-exists-or-locked");
+    const binding=int03Binding(target,r.platform);
+    checkStopped();
+    int03DurableWrite(capturePath,Buffer.from(JSON.stringify({schemaVersion:1,transactionId:r.transactionId,sourceCommit:pin.sourceCommit,transfer,binding},null,2)));
+    return "captured";
+  }
+  const captureBytes=int03Read(capturePath);
+  if(int03Hash(captureBytes)!==r.captureSha256) fail("int03-capture-digest-mismatch");
+  const capture=record(JSON.parse(captureBytes.toString("utf8")));
+  const binding=int03ValidateBinding(capture.binding);
+  if(capture.schemaVersion!==1||capture.transactionId!==r.transactionId||capture.sourceCommit!==pin.sourceCommit||
+      capture.transfer!==transfer||binding.target!==target||binding.platform!==r.platform) fail("int03-capture-binding-mismatch");
+  if(r.operation==="install"||r.operation==="rollback"){
+    return int03Transaction({binding,transfer,backup,operation:r.operation,transactionId:r.transactionId},pin,checkStopped);
+  }
+  // iOS readback must be a new device-side export, not the local prepared
+  // copy. Provenance/force-quit is an explicit Owner attestation, not a claim
+  // that Windows can independently inspect iOS processes or its sandbox.
+  const readback=r.platform==="ios"?join(workspace,"ios-readback"):target;
+  int03Directory(readback);
+  if(int03Stat(join(readback,INT03_LOCK))!==undefined||int03Protected(readback)!==binding.protectedSha256) fail("int03-readback-protected-or-locked");
+  if(r.operation==="readback-prior"){
+    if(!int03Same(int03Prior(readback),binding.prior)) fail("int03-prior-readback-mismatch");
+  }else int03RequirePinned(int03Set(readback),r.platform,pin);
+  checkStopped();
+  if(r.operation==="seal-before-start"){
+    // Permanently close binary rollback BEFORE any runtime startup. Actual
+    // startup/migration is a separate approval; a seal does not launch it.
+    int03DurableWrite(seal,Buffer.from(JSON.stringify({schemaVersion:1,transactionId:r.transactionId,sourceCommit:pin.sourceCommit,prestartRollbackClosed:true})));
+    return "prestart-window-sealed";
+  }
+  return r.operation==="readback-prior"?"prior-readback-exact":"installed-readback-exact";
+}
+/** Exercise the real operator's capture/dispatch/readback logic on an isolated
+ * disposable directory. No real host, process or device access. */
+export function operateInt03DisposableRequest(workspace:string,value:unknown,pin:Int03Pin):string {
+  workspace=resolve(workspace);
+  const root=resolve(process.cwd(),".test-build");
+  if(dirname(workspace)!==root||!/^int03-[A-Za-z0-9]+$/.test(workspace.slice(root.length+1))) fail("int03-disposable-workspace-required");
+  const r=int03ParseOperation(value);
+  if(!r.target.startsWith(workspace+sep)||!r.transfer.startsWith(workspace+sep)) fail("int03-disposable-target-outside");
+  const control=join(workspace,"operation");
+  int03Directory(control);
+  return int03OperatorTransaction(control,r,pin,()=>{});
+}
+async function runInt03AuthorizedOperation():Promise<void>{
+  const root=resolve(process.cwd());
+  const runId=currentRunId(root);
+  if(process.platform!=="win32"||!GUID.test(runId)||
+      !/^C:\\temp\\[a-f0-9]{32}\\phx-[a-f0-9]+\\w$/i.test(root)) fail("int03-operation-context-invalid");
+  const requestFile=process.env.BVP_INSTALLATION_REQUEST_FILE;
+  if(!requestFile||process.env.BVP_INSTALLATION_OWNER_CONFIRMATION!=="YES"||!process.env.LOCALAPPDATA) fail("int03-operation-not-authorized");
+  const requestPath=resolve(requestFile);
+  const privateRoot=resolve(process.env.LOCALAPPDATA,"BRAIN","ArtifactBackups","InstallationTransactions");
+  const workspace=dirname(requestPath);
+  if(requestPath!==requestFile||dirname(workspace)!==privateRoot||!GUID.test(workspace.slice(privateRoot.length+1))||
+      !/^request-[a-z-]+\.json$/.test(requestPath.slice(workspace.length+1))) fail("int03-private-request-path-invalid");
+  int03Directory(workspace);
+  const requestBytes=int03Read(requestPath);
+  const approvedSource=int03OperationAuthority(readFileSync(join(root,"dev/state/current-state.yaml"),"utf8"),int03Hash(requestBytes));
+  const r=int03ParseOperation(JSON.parse(requestBytes.toString("utf8")));
+  if(workspace.slice(privateRoot.length+1)!==r.transactionId) fail("int03-transaction-path-mismatch");
+  const git=gitEvidencePort(root);
+  const head=spawnSync("git",["-C",root,"rev-parse","HEAD"],{encoding:"utf8",timeout:15000,windowsHide:true});
+  if(head.error||head.status!==0||!HEX40.test(head.stdout.trim())) fail("int03-operation-source-unavailable");
+  const current=head.stdout.trim();
+  if(!await git.isAncestor(approvedSource,current)||
+      !(await git.changedPaths(approvedSource,current)).every(p=>p==="dev/state/current-state.yaml"||p.startsWith("dev/reviews/")||p.startsWith("dev/test-results/")||p==="dev/_ca-output.md")) fail("int03-operation-source-drift");
+  // The only supported real Windows target is the existing approved disposable
+  // vault shape. iOS operates on a local export; the actual transfer is manual.
+  if(r.platform==="windows"?!isApprovedWindowsPluginRelay(join(r.target,".bvp-relay")):
+      r.target!==join(workspace,"ios-export")) fail("int03-operation-target-invalid");
+  const result=int03OperatorTransaction(workspace,r,{...S09A_CURRENT_VALIDATION_ARTIFACTS,artifactSize:1198771},int03OperatorStopped);
+  console.log("BVP_INSTALLATION_OPERATION="+JSON.stringify({runId,operation:r.operation,platform:r.platform,result,
+    scope:r.platform==="ios"?"owner-attested-local-export":"approved-windows-disposable-vault"}));
 }
 
 if (require.main === module) {

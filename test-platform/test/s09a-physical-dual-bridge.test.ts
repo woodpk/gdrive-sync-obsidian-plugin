@@ -13,7 +13,7 @@ import { getLiveBattery } from "./batteries/battery-registry";
 import { scenarioDefinitionDigest } from "../src/scenario/scenario-checkpoint";
 import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
 import {
-  prepareS09AInstallationKit, operateInt03Disposable, captureInt03DisposableBinding, buildLiveRunnerArguments, publicPhysicalDeviceId,
+  prepareS09AInstallationKit, operateInt03Disposable, captureInt03DisposableBinding, int03OperationAuthority, operateInt03DisposableRequest, buildLiveRunnerArguments, publicPhysicalDeviceId,
   projectPhysicalDualReadinessResultForEvidence,
   type BridgeAttempt, type LiveRunnerPaths,
 } from "./batteries/phxci-physical-bridge";
@@ -581,4 +581,62 @@ test("INT03 no-op exact target and same-main wrong companion repair are distinct
       deepStrictEqual(readFileSync(join(target,name)),readFileSync(join(transfer,name)));
     }
   }finally{rmSync(f.root,{recursive:true,force:true});}
+});
+
+test("INT03 operator authorization binds exact request hash, accepted source and explicit feature grant",()=>{
+  const hash="a".repeat(64),sha="b".repeat(40);
+  const approved="\ns09_dec367_int03_2026_11_30:\n  installation_authorized: true\n  installation_operation_authorized: true\n  installation_operation_request_sha256: \""+hash+"\"\n  independent_review_verdict: \"PASS\"\n  installation_execution_accepted_source_sha: \""+sha+"\"\n";
+  strictEqual(int03OperationAuthority(approved,hash),sha);
+  for(const text of [approved.replace("installation_authorized: true","installation_authorized: false"),
+    approved.replace("installation_operation_authorized: true","installation_operation_authorized: false"),
+    approved.replace('independent_review_verdict: "PASS"','independent_review_verdict: "CORRECTION_REQUIRED"'),
+    approved+"\n  installation_authorized: true\n",approved+approved])
+    throws(()=>int03OperationAuthority(text,hash),/int03-operation-not-authorized/);
+  throws(()=>int03OperationAuthority(approved,"c".repeat(64)),/int03-operation-not-authorized/);
+  throws(()=>int03OperationAuthority(readFileSync(resolve(process.cwd(),"dev/state/current-state.yaml"),"utf8"),hash),/int03-operation-not-authorized/);
+});
+test("INT03 operator uses persisted capture for install rollback and seals binary rollback before startup",()=>{
+  const f=int03Existing("windows",["main.js","manifest.json"]);
+  try{
+    const control=join(f.root,"operation");mkdirSync(control);
+    const r={schemaVersion:1,transactionId:randomUUID(),platform:"windows",target:f.target,transfer:f.request.transfer,
+      stopped:true,neverStartedSinceCapture:true,operation:"capture"};
+    strictEqual(operateInt03DisposableRequest(f.root,r,f.pin),"captured");
+    throws(()=>operateInt03DisposableRequest(f.root,r,f.pin),/int03-capture-already-exists-or-locked/);
+    const bound={...r,captureSha256:int03Hash(readFileSync(join(control,"capture.json")))};
+    throws(()=>operateInt03DisposableRequest(f.root,{...bound,captureSha256:"f".repeat(64),operation:"install"},f.pin),/int03-capture-digest-mismatch/);
+    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"install"},f.pin),"installed");
+    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"readback-installed"},f.pin),"installed-readback-exact");
+    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"rollback"},f.pin),"rolled-back");f.restored();
+    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"readback-prior"},f.pin),"prior-readback-exact");
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+});
+test("INT03 iOS local export requires separate fresh three-file readback and permanently closes pre-start rollback",()=>{
+  const f=int03Existing("ios",["main.js","manifest.json","build-identity.json"]);
+  try{
+    const control=join(f.root,"operation");mkdirSync(control);
+    const r={schemaVersion:1,transactionId:randomUUID(),platform:"ios",target:f.target,transfer:f.request.transfer,
+      stopped:true,neverStartedSinceCapture:true,operation:"capture"};
+    strictEqual(operateInt03DisposableRequest(f.root,r,f.pin),"captured");
+    const bound={...r,captureSha256:int03Hash(readFileSync(join(control,"capture.json")))};
+    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"install"},f.pin),"installed");
+    throws(()=>operateInt03DisposableRequest(f.root,{...bound,operation:"readback-installed"},f.pin));
+    const readback=join(control,"ios-readback");
+    mkdirSync(readback);mkdirSync(join(readback,".bvp-relay"));
+    for(const n of ["main.js","manifest.json","build-identity.json","data.json"])writeFileSync(join(readback,n),readFileSync(join(f.target,n)));
+    writeFileSync(join(readback,".bvp-relay","pending"),readFileSync(join(f.target,".bvp-relay","pending")));
+    unlinkSync(join(readback,"build-identity.json"));
+    throws(()=>operateInt03DisposableRequest(f.root,{...bound,operation:"readback-installed"},f.pin));
+    writeFileSync(join(readback,"build-identity.json"),readFileSync(join(f.target,"build-identity.json")));
+    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"readback-installed"},f.pin),"installed-readback-exact");
+    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"seal-before-start"},f.pin),"prestart-window-sealed");
+    throws(()=>operateInt03DisposableRequest(f.root,{...bound,operation:"rollback"},f.pin),/int03-prestart-window-closed/);
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+});
+test("INT03 operational CLI is blocked outside PHX-CI even with owner confirmation",()=>{
+  const entry=resolve(process.cwd(),".test-build/bvp/test-platform/test/batteries/phxci-physical-bridge.js");
+  const env={...process.env,BVP_INSTALLATION_OWNER_CONFIRMATION:"YES"};
+  delete env.PHX_VERIFICATION_CONTEXT_PATH_INTERNAL;
+  const r=spawnSync(process.execPath,[entry,"--operate-approved-installation"],{env,encoding:"utf8",timeout:10000,windowsHide:true});
+  strictEqual(r.status,1);strictEqual(r.stdout.includes("BVP_INSTALLATION_OPERATION="),false);
 });

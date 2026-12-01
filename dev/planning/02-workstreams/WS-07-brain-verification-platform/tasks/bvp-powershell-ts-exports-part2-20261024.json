@@ -1073,6 +1073,32 @@
       "operatorCommand": null,
       "accessRequirement": "internal-PHX-CI-consumer-no-live-device-installer",
       "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
+      "name": "int03OperationAuthority",
+      "kind": "function",
+      "signature": "export function int03OperationAuthority(stateText:string,requestSha256:string):string",
+      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "PHX_CI_INSTALLATION_OPERATION_AUTHORITY_OR_DISPOSABLE_REQUEST",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "authority-parser-or-disposable-transaction",
+      "operatorCommand": null,
+      "accessRequirement": "internal-no-live-device-installer",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
+      "name": "operateInt03DisposableRequest",
+      "kind": "function",
+      "signature": "export function operateInt03DisposableRequest(workspace:string,value:unknown,pin:Int03Pin):string",
+      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "PHX_CI_INSTALLATION_OPERATION_AUTHORITY_OR_DISPOSABLE_REQUEST",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "authority-parser-or-disposable-transaction",
+      "operatorCommand": null,
+      "accessRequirement": "internal-no-live-device-installer",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
     }
   ],
   "notAnOperatorApi": true
