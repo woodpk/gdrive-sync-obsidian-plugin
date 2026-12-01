@@ -22,19 +22,6 @@
   ],
   "entries": [
     {
-      "name": "prepareS09AInstallationKit",
-      "kind": "function",
-      "signature": "export function prepareS09AInstallationKit(stageRoot: string, workspace: string, pin: Int03Pin, faultAfter?: number)",
-      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
-      "publicOperatorExposure": "NOT_ASSUMED",
-      "effect": "PHX_CI_CONSUMED_OFFLINE_INSTALLATION_PREPARATION",
-      "disposition": "INTERNAL_IMPLEMENTATION",
-      "sideEffectClass": "exclusive-offline-kit-and-synthetic-rehearsal-only",
-      "operatorCommand": null,
-      "accessRequirement": "internal-PHX-CI-consumer-no-live-device-installer",
-      "coverageTest": "bvp-powershell-api-inventory.test.ts"
-    },
-    {
       "name": "BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL",
       "kind": "const",
       "signature": "export const BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL = \"BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL\";",
@@ -1046,71 +1033,6 @@
       "sideEffectClass": "no-external-device-effect",
       "operatorCommand": null,
       "accessRequirement": "internal-library-no-direct-operator-contract",
-      "coverageTest": "bvp-powershell-api-inventory.test.ts"
-    },
-    {
-      "name": "operateInt03Disposable",
-      "kind": "function",
-      "signature": "export function operateInt03Disposable(workspace:string,request:Int03Request,pin:Int03Pin,",
-      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
-      "publicOperatorExposure": "NOT_ASSUMED",
-      "effect": "PHX_CI_DISPOSABLE_EXISTING_INSTALL_TRANSACTION",
-      "disposition": "INTERNAL_IMPLEMENTATION",
-      "sideEffectClass": "disposable-existing-installation-only",
-      "operatorCommand": null,
-      "accessRequirement": "internal-PHX-CI-consumer-no-live-device-installer",
-      "coverageTest": "bvp-powershell-api-inventory.test.ts"
-    },
-    {
-      "name": "captureInt03DisposableBinding",
-      "kind": "function",
-      "signature": "export function captureInt03DisposableBinding(workspace:string,target:string,platform:Int03Platform):Int03Binding",
-      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
-      "publicOperatorExposure": "NOT_ASSUMED",
-      "effect": "PHX_CI_DISPOSABLE_EXISTING_INSTALL_TRANSACTION",
-      "disposition": "INTERNAL_IMPLEMENTATION",
-      "sideEffectClass": "disposable-existing-installation-only",
-      "operatorCommand": null,
-      "accessRequirement": "internal-PHX-CI-consumer-no-live-device-installer",
-      "coverageTest": "bvp-powershell-api-inventory.test.ts"
-    },
-    {
-      "name": "int03OperationAuthority",
-      "kind": "function",
-      "signature": "export function int03OperationAuthority(stateText:string,requestSha256:string):string",
-      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
-      "publicOperatorExposure": "NOT_ASSUMED",
-      "effect": "PHX_CI_INSTALLATION_OPERATION_AUTHORITY_OR_DISPOSABLE_REQUEST",
-      "disposition": "INTERNAL_IMPLEMENTATION",
-      "sideEffectClass": "authority-parser-or-disposable-transaction",
-      "operatorCommand": null,
-      "accessRequirement": "internal-no-live-device-installer",
-      "coverageTest": "bvp-powershell-api-inventory.test.ts"
-    },
-    {
-      "name": "operateInt03DisposableRequest",
-      "kind": "function",
-      "signature": "export function operateInt03DisposableRequest(workspace:string,value:unknown,pin:Int03Pin,checkStopped:()=>void=()=>{}):string",
-      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
-      "publicOperatorExposure": "NOT_ASSUMED",
-      "effect": "PHX_CI_INSTALLATION_OPERATION_AUTHORITY_OR_DISPOSABLE_REQUEST",
-      "disposition": "INTERNAL_IMPLEMENTATION",
-      "sideEffectClass": "authority-parser-or-disposable-transaction",
-      "operatorCommand": null,
-      "accessRequirement": "internal-no-live-device-installer",
-      "coverageTest": "bvp-powershell-api-inventory.test.ts"
-    },
-    {
-      "name": "int03PrivateRequestWorkspace",
-      "kind": "function",
-      "signature": "export function int03PrivateRequestWorkspace(privateRoot:string,path:string,request?:unknown):string",
-      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
-      "publicOperatorExposure": "NOT_ASSUMED",
-      "effect": "PRIVATE_REQUEST_PATH_BINDING",
-      "disposition": "INTERNAL_IMPLEMENTATION",
-      "sideEffectClass": "pure-path-binding",
-      "operatorCommand": null,
-      "accessRequirement": "internal-no-live-device-installer",
       "coverageTest": "bvp-powershell-api-inventory.test.ts"
     }
   ],

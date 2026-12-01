@@ -13,8 +13,6 @@ param(
   [string]$SoftwareOnlyBranch,
   [switch]$SoftwareOnlyGovernance,
   [switch]$StageValidationArtifacts,
-  [switch]$PrepareInt03InstallationKit,
-  [string]$InstallationRequestFile,
   [switch]$RunWindowsPhysicalSmoke,
   [switch]$UseRecoveredSoftwareEvidence,
   [switch]$RecoverPreviouslyDispatchedWindowsSmoke,
@@ -35,21 +33,8 @@ $branch = 'NOT_SELECTED'
 try {
 $branch = 'fix/s09-bvp-live-controller-20261022'
 # Explicit software-only feature verification cannot select any physical or recovery mode.
-if ($InstallationRequestFile) {
-  if ($SoftwareOnlyBranch -cne 'build/ws07/s09-dec367-integration' -or $SoftwareOnlyGovernance -or $StageValidationArtifacts -or $PrepareInt03InstallationKit -or $RunWindowsPhysicalSmoke -or $UseRecoveredSoftwareEvidence -or $RecoverPreviouslyDispatchedWindowsSmoke -or $RunS09AReadinessSoftware -or $RunS09ADualPhysicalReadiness) {
-    throw 'Installation operation requires the exact isolated branch and no other mode.'
-  }
-  $authorityText = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../state/current-state.yaml') -Raw
-  $authoritySection = ($authorityText -split '(?m)^s09_dec367_int03_2026_11_30:\s*$')
-  if ($authoritySection.Count -ne 2 -or $authoritySection[1] -notmatch '(?m)^  installation_authorized: true\s*$' -or $authoritySection[1] -notmatch '(?m)^  installation_operation_authorized: true\s*$') {
-    throw 'No separate installation operation approval recorded; no dispatch.'
-  }
-}
 if ($StageValidationArtifacts -and (-not $SoftwareOnlyBranch -or $SoftwareOnlyGovernance -or $RunWindowsPhysicalSmoke -or $UseRecoveredSoftwareEvidence -or $RecoverPreviouslyDispatchedWindowsSmoke -or $RunS09AReadinessSoftware -or $RunS09ADualPhysicalReadiness)) {
   throw 'Validation artifact staging requires ordinary software-only mode and cannot be combined with physical or recovery modes.'
-}
-if ($PrepareInt03InstallationKit -and ($SoftwareOnlyBranch -cne 'build/ws07/s09-dec367-integration' -or $SoftwareOnlyGovernance -or $StageValidationArtifacts -or $RunWindowsPhysicalSmoke -or $UseRecoveredSoftwareEvidence -or $RecoverPreviouslyDispatchedWindowsSmoke -or $RunS09AReadinessSoftware -or $RunS09ADualPhysicalReadiness)) {
-  throw 'INT03 preparation requires the exact ordinary software-only branch; no staging or physical mode.'
 }
 if ($StageValidationArtifacts -and $SoftwareOnlyBranch -cne 'build/ws07/s09-dec367-integration') {
   throw 'Unexpected artifact staging branch.'
@@ -122,13 +107,7 @@ $priorScratch = [Environment]::GetEnvironmentVariable('BVP_WINDOWS_SMOKE_SCRATCH
 $priorIosId = [Environment]::GetEnvironmentVariable('BVP_IOS_DEVICE_ID', 'Process')
 $priorIosApproval = [Environment]::GetEnvironmentVariable('BVP_S09A_DUAL_OWNER_APPROVAL', 'Process')
 $priorIosReady = [Environment]::GetEnvironmentVariable('BVP_IOS_VALIDATION_READY_CONFIRMED', 'Process')
-$priorInstallRequest = [Environment]::GetEnvironmentVariable('BVP_INSTALLATION_REQUEST_FILE', 'Process')
-$priorInstallApproval = [Environment]::GetEnvironmentVariable('BVP_INSTALLATION_OWNER_CONFIRMATION', 'Process')
-$qualifiedCommand = if ($InstallationRequestFile) {
-  'node node_modules/typescript/bin/tsc -p test-platform/tsconfig.json && node .test-build/bvp/test-platform/test/batteries/phxci-physical-bridge.js --operate-approved-installation'
-} elseif ($PrepareInt03InstallationKit) {
-  'npm run test:bvp-root && node .test-build/bvp/test-platform/test/batteries/phxci-physical-bridge.js --prepare-int03-installation-kit'
-} elseif ($RunS09AReadinessSoftware) {
+$qualifiedCommand = if ($RunS09AReadinessSoftware) {
   'node node_modules/typescript/bin/tsc -p test-platform/tsconfig.json && node --test .test-build/bvp/test-platform/test/s09a-dual-device-readiness.test.js'
 } else {
   'npm run test:bvp-root'
@@ -163,14 +142,6 @@ try {
   if ($StageValidationArtifacts) {
     $env:BVP_VALIDATION_STAGE_ROOT = $stageRoot
     $env:BVP_VALIDATION_STAGE_SOURCE = $ExpectedSourceSha
-  }
-  if ($InstallationRequestFile) {
-    $requestPath = [IO.Path]::GetFullPath($InstallationRequestFile)
-    if (-not (Test-Path -LiteralPath $requestPath -PathType Leaf)) { throw 'Private installation request missing.' }
-    $confirmation = Read-Host 'Confirm the exact separately approved request, stopped runtime, exclusive target access, and no runtime start since capture; for iOS confirm genuine device export and stopped app (type YES)'
-    if ($confirmation -cne 'YES') { throw 'Installation operation not confirmed.' }
-    $env:BVP_INSTALLATION_REQUEST_FILE = $requestPath
-    $env:BVP_INSTALLATION_OWNER_CONFIRMATION = 'YES'
   }
   $env:BRAIN_ARTIFACT_PURPOSE = 'development'
   # DEC-349: only the owner's expressly approved frozen budget change is governance-class.
@@ -277,8 +248,6 @@ try {
   if ($null -eq $priorClass) { Remove-Item Env:\BVP_CHANGE_CLASS -ErrorAction SilentlyContinue }
   else { $env:BVP_CHANGE_CLASS = $priorClass }
   foreach ($entry in @(
-    @{ Name = 'BVP_INSTALLATION_REQUEST_FILE'; Value = $priorInstallRequest },
-    @{ Name = 'BVP_INSTALLATION_OWNER_CONFIRMATION'; Value = $priorInstallApproval },
     @{ Name = 'BVP_VALIDATION_STAGE_ROOT'; Value = $priorStageRoot },
     @{ Name = 'BVP_VALIDATION_STAGE_SOURCE'; Value = $priorStageSource },
     @{ Name = 'BVP_VALIDATION_PRERELEASE_VERSION'; Value = $priorVersion },
@@ -329,8 +298,7 @@ if ($SoftwareOnlyBranch) {
       $lines.Add(('VALIDATION STAGING DIRECTORY: {0}' -f $stageRoot))
       $lines.Add('STAGED ARTIFACTS: OBSERVATIONS ONLY; DO NOT INSTALL OR PUBLISH')
     }
-    $lines.Add('PHYSICAL BATTERY DISPATCH: DISABLED')
-    if ($InstallationRequestFile) { $lines.Add('INSTALLATION OPERATION: REQUESTED; inspect authoritative operation outcome separately.') }
+    $lines.Add('PHYSICAL DISPATCH: DISABLED')
     $lines.Add('===================================================')
     if ($summaryForReport -ne 'NOT_CREATED') { [IO.File]::WriteAllLines($summaryForReport,[string[]]$lines) }
     foreach ($line in $lines) { [Console]::Out.WriteLine($line) }

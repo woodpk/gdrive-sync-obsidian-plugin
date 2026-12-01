@@ -3146,7 +3146,7 @@ s09_dec367_integration_2026_11_30:
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "INT03_QUALIFY_OFFLINE_KIT_WITH_ORIGINAL_STAGE_REOBSERVATION"
+  next_action: "OWNER_REVIEW_SCOPE_RECOVERY_BEFORE_ANY_FURTHER_INT03_DEVELOPMENT"
   stage_prerelease: "0.1.20-bvp.5"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   expected_focused_count: 665
@@ -3187,8 +3187,8 @@ s09_dec367_integration_2026_11_30:
   independent_review_scope: "INT01_INT02_SOFTWARE_ONLY_EXISTING_REVIEWER_OWNER_DIRECTED"
   independent_review_minor_findings: "M01_EXTERNAL_STAGE_REOBSERVATION;M02_IOS_IDENTITY_FILE_INSTALL_CHECK;M03_DESCENDANT_QUALIFICATION;M04_DISPOSABLE_BUILD_NOT_STAGED_PAIR"
   independent_review_validation_executed: false
-  external_stage_current_integrity: "NOT_REOBSERVED_SINCE_INT01"
-  int03_status: "OFFLINE_PREPARATION_IMPLEMENTATION_COMMITTED_PENDING_PHXCI"
+  external_stage_current_integrity: "HISTORICAL_R3_REOBSERVATION_PASS_CURRENT_LOCAL_BYTES_NOT_REOBSERVED"
+  int03_status: "OUTSTANDING_SCOPE_RECOVERY_RESTORES_ACCEPTED_EXECUTABLE_BASELINE"
   builder_closeout_status: "COMPLETE_ACCEPTED_SOFTWARE_ONLY_NO_REQUALIFICATION_NO_PROMOTION"
   builder_closeout_session: "build-brain-75"
   builder_closeout_received_state_commit: "3f187fed51c022b99734fa0f1d0826248b34b193"
@@ -3198,13 +3198,13 @@ s09_dec367_integration_2026_11_30:
   builder_closeout_record: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int01-int02-builder-closeout-2026-11-30.md"
   builder_closeout_source_changes: "NONE"
   minor_findings_disposition: "M01_M02_M03_M04_RETAINED_AS_INT03_AND_FUTURE_GATES_NO_WAIVER"
-  installation_preparation_authorized: true
+  installation_preparation_authorized: false
   live_migration_authorized: false
   asset_publication_authorized: false
   promotion_authorized: false
 
 s09_dec367_int03_2026_11_30:
-  status: "F01_CORRECTION_IN_PROGRESS"
+  status: "OWNER_DIRECTED_SCOPE_RECOVERY_EXECUTABLE_BASELINE_RESTORED_INT03_NOT_ACCEPTED"
   branch: "build/ws07/s09-dec367-integration"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int03-installation-preparation-2026-11-30.md"
   predecessor_closeout: "5a5d2acc5215da7dc26a6cfd5034e11938831798"
@@ -3214,7 +3214,7 @@ s09_dec367_int03_2026_11_30:
   handoff-recipient-role: BUILDER
   handoff-sender-role: REVIEWER
   handoff-direction: REVIEWER_TO_BUILDER
-  installation_preparation_authorized: true
+  installation_preparation_authorized: false
   installation_authorized: false
   physical_dispatch_authorized: false
   live_migration_authorized: false
@@ -3222,7 +3222,7 @@ s09_dec367_int03_2026_11_30:
   asset_publication_authorized: false
   release_authorized: false
   stage_reobservation: "PHXCI_EXACT_SIX_ORIGINAL_FILES_AND_TRANSFER_READBACK_PASS_AT_R3"
-  pre_execution_audit: "R2_SECOND_CLASSIFIER_PREDICATE_CORRECTED_PENDING_QUALIFICATION"
+  pre_execution_audit: "SUPERSEDED_BY_OWNER_DIRECTED_SCOPE_RECOVERY"
   first_qualification_source: "be1123932f885eb662100eb98d0192d44b54000b"
   first_qualification_run: "23d81d65-c90a-472f-80be-76d20d677100"
   first_qualification_evidence: "c1d6faf1389092f64cd24ac0d46bf1d8ee272711"
@@ -3238,7 +3238,7 @@ s09_dec367_int03_2026_11_30:
   owner_substantive_run_count: 3
   expected_focused_count: 672
   expected_native_count: 1413
-  next_action: "QUALIFY_F01_DISPOSABLE_LOGIC_IOS_ACCESS_PENDING"
+  next_action: "STOP_OWNER_REVIEW_RECOVERY_NO_FURTHER_DEVELOPMENT_OR_EXECUTION"
   neutral_review_requirements: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int03-neutral-review-requirements.md"
   qualified_source_sha: "8e54ee4dfa36b79aa344cc22d55737b3b8043ce6"
   qualified_source_tree: "d64d1365996099c56655e316a57d13a7f58ac121"
@@ -3246,6 +3246,7 @@ s09_dec367_int03_2026_11_30:
   qualification_evidence_commit: "dd7063860a12a80d0293370f684dc7f7c317da4d"
   qualification_evidence_path: "dev/test-results/3df1330a-329a-4bde-87a1-db97ad2945f7/result.json"
   qualification_result: "PASS_13_OF_13_FOCUSED_672_OF_672_NATIVE_1413_OF_1413_EXIT_0"
+  qualification_scope: "HISTORICAL_OFFLINE_KIT_REJECTED_INT03_SOURCE_NOT_CURRENT_ACCEPTANCE"
   offline_kit_path: "C:\\temp\\7f845a8a79b147cfaf8cf982cfcc8baf\\int03-installation"
   staged_artifact_source: "56df854f99a732b847dae7d12199abd2d761e293"
   actual_device_installation: "NOT_EXECUTED_NOT_AUTHORIZED"
@@ -3260,9 +3261,18 @@ s09_dec367_int03_2026_11_30:
   independent_review_scope: "INT03_SOFTWARE_PREPARATION_ONLY_EXISTING_REVIEWER_PRIOR_EXPOSURE_DISCLOSED"
   independent_review_validation_executed: false
 
-  f01_reusable_transaction_core: "IMPLEMENTED_WITH_GUARDED_OPERATIONAL_ROUTE_PENDING_AUDIT_AND_PHXCI"
+  f01_reusable_transaction_core: "WITHDRAWN_OUT_OF_SCOPE_F01_REMAINS_OPEN"
   installation_operation_authorized: false
-  ios_transport_status: "IMAZING_USB_FILE_SHARING_CANDIDATE_RESEARCHED_OWNER_READ_ONLY_ACCESS_CONFIRMATION_REQUIRED"
-  f01_expected_focused_count: 685
+  ios_transport_status: "ESTABLISHED_BRAT_TEST_ONLY_PRERELEASE_ROUTE_RETAINED_IMAZING_REJECTED_BY_OWNER"
+  f01_abandoned_candidate_expected_focused_count_historical_only: 685
   owner_reported_backup_location: "C:\\Users\\woodpk\\AppData\\Local\\BRAIN\\ArtifactBackups\\INT03-001155837ba74c1caa8c41acc7b57106"
   owner_backup_integrity: "NOT_INDEPENDENTLY_REOBSERVED"
+
+  owner_scope_recovery_authorized_2026_12_01: true
+  scope_recovery_baseline: "5a5d2acc5215da7dc26a6cfd5034e11938831798"
+  scope_recovery_superseded_source: "8231465f51c3224d19c56c1e03530dff5c87703e"
+  scope_recovery_record: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int03-owner-directed-scope-recovery-2026-12-01.md"
+  scope_recovery_verification: "EXACT_BLOB_RESTORATION_STATIC_GIT_IDENTITY_ONLY_NO_NEW_PHXCI"
+  further_development_authorized: false
+  restored_baseline_focused_count_historical: 665
+  restored_baseline_native_count_historical: 1413
