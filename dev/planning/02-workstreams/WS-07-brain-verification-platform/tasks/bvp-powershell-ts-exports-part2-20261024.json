@@ -1099,6 +1099,19 @@
       "operatorCommand": null,
       "accessRequirement": "internal-no-live-device-installer",
       "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
+      "name": "int03PrivateRequestWorkspace",
+      "kind": "function",
+      "signature": "export function int03PrivateRequestWorkspace(privateRoot:string,path:string,request?:unknown):string",
+      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "PRIVATE_REQUEST_PATH_BINDING",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "pure-path-binding",
+      "operatorCommand": null,
+      "accessRequirement": "internal-no-live-device-installer",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
     }
   ],
   "notAnOperatorApi": true

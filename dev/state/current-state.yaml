@@ -3238,7 +3238,7 @@ s09_dec367_int03_2026_11_30:
   owner_substantive_run_count: 3
   expected_focused_count: 672
   expected_native_count: 1413
-  next_action: "COMPLETE_F01_READINESS_AUDIT_QUALIFY_DISPOSABLE_LOGIC_IOS_ACCESS_PENDING"
+  next_action: "QUALIFY_F01_DISPOSABLE_LOGIC_IOS_ACCESS_PENDING"
   neutral_review_requirements: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-int03-neutral-review-requirements.md"
   qualified_source_sha: "8e54ee4dfa36b79aa344cc22d55737b3b8043ce6"
   qualified_source_tree: "d64d1365996099c56655e316a57d13a7f58ac121"
@@ -3263,6 +3263,6 @@ s09_dec367_int03_2026_11_30:
   f01_reusable_transaction_core: "IMPLEMENTED_WITH_GUARDED_OPERATIONAL_ROUTE_PENDING_AUDIT_AND_PHXCI"
   installation_operation_authorized: false
   ios_transport_status: "IMAZING_USB_FILE_SHARING_CANDIDATE_RESEARCHED_OWNER_READ_ONLY_ACCESS_CONFIRMATION_REQUIRED"
-  f01_expected_focused_count: 683
+  f01_expected_focused_count: 685
   owner_reported_backup_location: "C:\\Users\\woodpk\\AppData\\Local\\BRAIN\\ArtifactBackups\\INT03-001155837ba74c1caa8c41acc7b57106"
   owner_backup_integrity: "NOT_INDEPENDENTLY_REOBSERVED"

@@ -13,7 +13,7 @@ import { getLiveBattery } from "./batteries/battery-registry";
 import { scenarioDefinitionDigest } from "../src/scenario/scenario-checkpoint";
 import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
 import {
-  prepareS09AInstallationKit, operateInt03Disposable, captureInt03DisposableBinding, int03OperationAuthority, operateInt03DisposableRequest, buildLiveRunnerArguments, publicPhysicalDeviceId,
+  prepareS09AInstallationKit, operateInt03Disposable, captureInt03DisposableBinding, int03OperationAuthority, int03PrivateRequestWorkspace, operateInt03DisposableRequest, buildLiveRunnerArguments, publicPhysicalDeviceId,
   projectPhysicalDualReadinessResultForEvidence,
   type BridgeAttempt, type LiveRunnerPaths,
 } from "./batteries/phxci-physical-bridge";
@@ -587,6 +587,7 @@ test("INT03 operator authorization binds exact request hash, accepted source and
   const hash="a".repeat(64),sha="b".repeat(40);
   const approved="\ns09_dec367_int03_2026_11_30:\n  installation_authorized: true\n  installation_operation_authorized: true\n  installation_operation_request_sha256: \""+hash+"\"\n  independent_review_verdict: \"PASS\"\n  installation_execution_accepted_source_sha: \""+sha+"\"\n";
   strictEqual(int03OperationAuthority(approved,hash),sha);
+  strictEqual(int03OperationAuthority(approved.replace(/\n/g,"\r\n"),hash),sha);
   for(const text of [approved.replace("installation_authorized: true","installation_authorized: false"),
     approved.replace("installation_operation_authorized: true","installation_operation_authorized: false"),
     approved.replace('independent_review_verdict: "PASS"','independent_review_verdict: "CORRECTION_REQUIRED"'),
@@ -620,6 +621,8 @@ test("INT03 operator uses persisted capture for install rollback and consumes ea
     strictEqual(x.dispatch(x.next("readback-installed")),"installed-readback-exact");
     strictEqual(x.dispatch(x.next("rollback")),"rolled-back");f.restored();
     strictEqual(x.dispatch(x.next("readback-prior")),"prior-readback-exact");
+    throws(()=>x.dispatch(x.next("install")),/int03-transaction-already-rolled-back/);
+    throws(()=>x.dispatch(x.next("seal-before-start")),/int03-transaction-already-rolled-back/);
   }finally{rmSync(f.root,{recursive:true,force:true});}
 });
 test("INT03 iOS export readback binds distinct exports to each request and closes binary rollback before start",()=>{
@@ -644,7 +647,7 @@ test("INT03 iOS export readback binds distinct exports to each request and close
     throws(()=>x.dispatch(x.next("seal-before-start",{readbackId:good})));
     const fresh=randomUUID();makeExport(fresh,true);
     strictEqual(x.dispatch(x.next("seal-before-start",{readbackId:fresh})),"prestart-window-sealed");
-    throws(()=>x.dispatch(x.next("rollback")),/int03-prestart-window-closed/);
+    throws(()=>x.dispatch(x.next("rollback",{readbackId:randomUUID()})),/int03-prestart-window-closed/);
   }finally{rmSync(f.root,{recursive:true,force:true});}
 });
 test("INT03 request stop gate and control lease prevent target effects and preserve failed operation evidence",()=>{
@@ -684,4 +687,40 @@ test("INT03 operational CLI is blocked outside PHX-CI even with owner confirmati
   delete env.PHX_VERIFICATION_CONTEXT_PATH_INTERNAL;
   const r=spawnSync(process.execPath,[entry,"--operate-approved-installation"],{env,encoding:"utf8",timeout:10000,windowsHide:true});
   strictEqual(r.status,1);strictEqual(r.stdout.includes("BVP_INSTALLATION_OPERATION="),false);
+});
+
+test("INT03 private request filename accepts GUID digits and binds exact operation and transaction",()=>{
+  const f=int03Existing("windows",["main.js"]);
+  try{
+    const x=int03RequestFixture(f,"windows"),root=join(f.root,"private");
+    const workspace=join(root,x.r.transactionId);
+    const path=join(workspace,"request-capture-"+x.r.requestId+".json");
+    strictEqual(int03PrivateRequestWorkspace(root,path),workspace);
+    strictEqual(int03PrivateRequestWorkspace(root,path,x.r),workspace);
+    throws(()=>int03PrivateRequestWorkspace(root,join(workspace,"request-capture.json")));
+    throws(()=>int03PrivateRequestWorkspace(root,join(workspace,"request-wrong-"+x.r.requestId+".json")));
+    throws(()=>int03PrivateRequestWorkspace(root,join(workspace,"request-install-"+x.r.requestId+".json"),x.r));
+    throws(()=>int03PrivateRequestWorkspace(root,join(root,randomUUID(),"request-capture-"+x.r.requestId+".json"),x.r));
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+});
+test("INT03 iOS rollback requires fresh export with known partial bytes and readback does not repair",()=>{
+  const f=int03Existing("ios",["main.js","manifest.json"]);
+  try{
+    const x=int03RequestFixture(f,"ios");x.capture();
+    strictEqual(x.dispatch(x.next("install")),"installed");
+    const makeExport=()=>{
+      const id=randomUUID(),dir=join(x.control,"ios-readback-"+id);
+      mkdirSync(dir);mkdirSync(join(dir,".bvp-relay"));
+      for(const n of ["main.js","manifest.json","build-identity.json","data.json"])
+        if(existsSync(join(f.target,n)))writeFileSync(join(dir,n),readFileSync(join(f.target,n)));
+      writeFileSync(join(dir,".bvp-relay","pending"),readFileSync(join(f.target,".bvp-relay","pending")));
+      return {id,dir};
+    };
+    const bad=makeExport();writeFileSync(join(bad.dir,"main.js"),"foreign device bytes");
+    throws(()=>x.dispatch(x.next("rollback",{readbackId:bad.id})),/int03-ios-ambiguous-device-export/);
+    const good=makeExport();unlinkSync(join(good.dir,"build-identity.json"));
+    strictEqual(x.dispatch(x.next("rollback",{readbackId:good.id})),"rolled-back");f.restored();
+    const prior=makeExport();
+    strictEqual(x.dispatch(x.next("readback-prior",{readbackId:prior.id})),"prior-readback-exact");
+  }finally{rmSync(f.root,{recursive:true,force:true});}
 });

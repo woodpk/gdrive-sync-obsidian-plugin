@@ -1935,6 +1935,23 @@ function int03ValidateBinding(value: unknown): Int03Binding {
   return {target:v.target,platform:v.platform as Int03Platform,prior:int03ValidateDigests(v.prior),
     protectedSha256:v.protectedSha256,stopped:true,neverStartedSinceCapture:true};
 }
+function int03ReadBackup(backup:string,binding:Int03Binding,transactionId:string,pin:Int03Pin,intended:Int03Digests):Record<Int03File,Buffer|undefined>{
+  const manifestPath=join(backup,"prior-files.json");
+  int03Directory(backup);
+  const saved=record(JSON.parse(int03Read(manifestPath).toString("utf8")));
+  if (saved.schemaVersion!==1 || saved.transactionId!==transactionId || saved.sourceCommit!==pin.sourceCommit ||
+      !int03BindingEqual(int03ValidateBinding(saved.binding),binding) ||
+      !int03Same(int03ValidateDigests(saved.intended),intended)) fail("int03-backup-binding-mismatch");
+  const entries=readdirSync(backup).sort();
+  const expected=["prior-files.json",...INT03_FILES.filter(n=>binding.prior[n]!==null)].sort();
+  if (JSON.stringify(entries)!==JSON.stringify(expected)) fail("int03-backup-inventory-mismatch");
+  return Object.fromEntries(INT03_FILES.map(n=>{
+    if(binding.prior[n]===null) return [n,undefined];
+    const b=int03Read(join(backup,n));
+    if(int03Hash(b)!==binding.prior[n]) fail("int03-backup-mismatch");
+    return [n,b];
+  })) as Record<Int03File,Buffer|undefined>;
+}
 function int03Transaction(request: Int03Request,pin:Int03Pin, checkStopped:()=>void,
     faultAfter?:number): "installed"|"already-exact"|"rolled-back" {
   const binding=int03ValidateBinding(request.binding), target=binding.target;
@@ -1961,27 +1978,11 @@ function int03Transaction(request: Int03Request,pin:Int03Pin, checkStopped:()=>v
       if (int03Protected(target)!==binding.protectedSha256) fail("int03-protected-state-changed");
     };
     protectedCheck();
-    const readBackup=():Record<Int03File,Buffer|undefined>=>{
-      int03Directory(backup);
-      const saved=record(JSON.parse(int03Read(manifestPath).toString("utf8")));
-      if (saved.schemaVersion!==1 || saved.transactionId!==transactionId || saved.sourceCommit!==pin.sourceCommit ||
-          !int03BindingEqual(int03ValidateBinding(saved.binding),binding) ||
-          !int03Same(int03ValidateDigests(saved.intended),intended)) fail("int03-backup-binding-mismatch");
-      const entries=readdirSync(backup).sort();
-      const expected=["prior-files.json",...INT03_FILES.filter(n=>binding.prior[n]!==null)].sort();
-      if (JSON.stringify(entries)!==JSON.stringify(expected)) fail("int03-backup-inventory-mismatch");
-      return Object.fromEntries(INT03_FILES.map(n=>{
-        if(binding.prior[n]===null) return [n,undefined];
-        const b=int03Read(join(backup,n));
-        if(int03Hash(b)!==binding.prior[n]) fail("int03-backup-mismatch");
-        return [n,b];
-      })) as Record<Int03File,Buffer|undefined>;
-    };
     const current=int03Prior(target);
     if(operation==="install"){
       if(int03Same(current,intended)){
         // A repeat using an existing transaction must still prove its backup.
-        if(int03Stat(backup)!==undefined) readBackup();
+        if(int03Stat(backup)!==undefined) int03ReadBackup(backup,binding,transactionId,pin,intended);
         else if(!int03Same(current,binding.prior)) fail("int03-unbound-exact-install");
         protectedCheck();
         return "already-exact";
@@ -2000,7 +2001,7 @@ function int03Transaction(request: Int03Request,pin:Int03Pin, checkStopped:()=>v
       int03DurableWrite(manifestPath,Buffer.from(JSON.stringify({
         schemaVersion:1,transactionId,sourceCommit:pin.sourceCommit,binding,intended
       },null,2)));
-      readBackup();
+      int03ReadBackup(backup,binding,transactionId,pin,intended);
       protectedCheck();
       if(!int03Same(int03Prior(target),binding.prior)) fail("int03-stale-prior");
       for(let i=0;i<INT03_FILES.length;i++){
@@ -2021,7 +2022,7 @@ function int03Transaction(request: Int03Request,pin:Int03Pin, checkStopped:()=>v
     if(int03Stat(backup)===undefined && int03Same(binding.prior,intended) && int03Same(current,binding.prior)) {
       protectedCheck(); return "rolled-back";
     }
-    const saved=readBackup();
+    const saved=int03ReadBackup(backup,binding,transactionId,pin,intended);
     if(INT03_FILES.some(n=>current[n]!==binding.prior[n]&&current[n]!==intended[n])) fail("int03-ambiguous-target");
     for(const name of INT03_FILES){
       protectedCheck();
@@ -2161,7 +2162,7 @@ type Int03OperatorRequest = {
 const INT03_OPERATIONS:readonly Int03Operation[]=["capture","install","rollback","readback-installed","readback-prior","seal-before-start"];
 function int03ParseOperation(value:unknown):Int03OperatorRequest {
   const r=record(value);
-  const iosReadback=r.platform==="ios"&&["readback-installed","readback-prior","seal-before-start"].includes(String(r.operation));
+  const iosReadback=r.platform==="ios"&&["rollback","readback-installed","readback-prior","seal-before-start"].includes(String(r.operation));
   const fields=["schemaVersion","transactionId","requestId","deviceVaultSha256","platform","operation","target","transfer","stopped","neverStartedSinceCapture",
     ...(r.operation==="capture"?[]:["captureSha256"]),...(iosReadback?["readbackId"]:[])].sort();
   if(JSON.stringify(Object.keys(r).sort())!==JSON.stringify(fields)||r.schemaVersion!==1||
@@ -2177,6 +2178,7 @@ function int03ParseOperation(value:unknown):Int03OperatorRequest {
 }
 /** Exact current feature authority; no process/environment flag alone can grant it. */
 export function int03OperationAuthority(stateText:string,requestSha256:string):string {
+  stateText=stateText.replace(/\r\n/g,"\n");
   const start="\ns09_dec367_int03_2026_11_30:\n";
   if(stateText.split(start).length!==2||!HEX64.test(requestSha256)) fail("int03-operation-not-authorized");
   const section=stateText.split(start)[1]!.split(/\n(?=\S)/)[0]!;
@@ -2229,23 +2231,55 @@ function int03OperatorTransaction(workspace:string,r:Int03OperatorRequest,pin:In
   const binding=int03ValidateBinding(capture.binding);
   if(capture.schemaVersion!==1||capture.transactionId!==r.transactionId||capture.deviceVaultSha256!==r.deviceVaultSha256||capture.sourceCommit!==pin.sourceCommit||
       capture.transfer!==transfer||binding.target!==target||binding.platform!==r.platform) fail("int03-capture-binding-mismatch");
-  if(r.operation==="install"||r.operation==="rollback"){
-    return int03Transaction({binding,transfer,backup,operation:r.operation,transactionId:r.transactionId},pin,checkStopped);
+  const installReceipt=join(workspace,"installation-completed.json"),rollbackReceipt=join(workspace,"rollback-completed.json");
+  const receipt=(path:string,allowed:readonly string[]):void=>{
+    const v=record(JSON.parse(int03Read(path).toString("utf8")));
+    if(v.schemaVersion!==1||v.transactionId!==r.transactionId||v.captureSha256!==r.captureSha256||
+        v.deviceVaultSha256!==r.deviceVaultSha256||!allowed.includes(String(v.result))) fail("int03-operation-receipt-invalid");
+  };
+  const writeReceipt=(path:string,result:string):void=>{
+    int03DurableWrite(path,Buffer.from(JSON.stringify({schemaVersion:1,transactionId:r.transactionId,captureSha256:r.captureSha256,deviceVaultSha256:r.deviceVaultSha256,result})));
+  };
+  const intended=int03Digests(int03Set(transfer));
+  // New device export for every observation; its device-side provenance is
+  // an Owner attestation, never inferred from Windows filesystem access.
+  const observe=():string=>{
+    const readback=r.platform==="ios"?join(workspace,"ios-readback-"+r.readbackId):target;
+    int03Directory(readback);
+    if(r.platform==="ios") int03DurableWrite(join(workspace,"readback-consumed-"+r.readbackId+".json"),
+      Buffer.from(JSON.stringify({requestId:r.requestId,operation:r.operation})));
+    if(int03Stat(join(readback,INT03_LOCK))!==undefined||int03Protected(readback)!==binding.protectedSha256) fail("int03-readback-protected-or-locked");
+    return readback;
+  };
+  if(r.operation==="install"){
+    if(int03Stat(rollbackReceipt)!==undefined) fail("int03-transaction-already-rolled-back");
+    if(int03Stat(installReceipt)!==undefined) receipt(installReceipt,["installed","already-exact"]);
+    const result=int03Transaction({binding,transfer,backup,operation:"install",transactionId:r.transactionId},pin,checkStopped);
+    if(int03Stat(installReceipt)===undefined) writeReceipt(installReceipt,result);
+    return result;
   }
-  // iOS readback must be a new device-side export, not the local prepared
-  // copy. Provenance/force-quit is an explicit Owner attestation, not a claim
-  // that Windows can independently inspect iOS processes or its sandbox.
-  const readback=r.platform==="ios"?join(workspace,"ios-readback-"+r.readbackId):target;
-  int03Directory(readback);
-  if(r.platform==="ios") {
-    // A distinct export is required for each observation, including the final seal.
-    // Reusing an export ID is forbidden even if bytes still match.
-    int03DurableWrite(join(workspace,"readback-consumed-"+r.readbackId+".json"),Buffer.from(JSON.stringify({requestId:r.requestId,operation:r.operation})));
+  if(r.operation==="rollback"){
+    if(r.platform==="ios"){
+      const observed=int03Prior(observe());
+      if(INT03_FILES.some(n=>observed[n]!==binding.prior[n]&&observed[n]!==intended[n])) fail("int03-ios-ambiguous-device-export");
+    }
+    if(int03Stat(rollbackReceipt)!==undefined) receipt(rollbackReceipt,["rolled-back"]);
+    const result=int03Transaction({binding,transfer,backup,operation:"rollback",transactionId:r.transactionId},pin,checkStopped);
+    if(int03Stat(rollbackReceipt)===undefined) writeReceipt(rollbackReceipt,result);
+    return result;
   }
-  if(int03Stat(join(readback,INT03_LOCK))!==undefined||int03Protected(readback)!==binding.protectedSha256) fail("int03-readback-protected-or-locked");
+  // Readback is observation-only, never an implicit install or repair.
+  if(int03Stat(backup)!==undefined) int03ReadBackup(backup,binding,r.transactionId,pin,intended);
+  else if(!int03Same(binding.prior,intended)) fail("int03-backup-required");
   if(r.operation==="readback-prior"){
-    if(!int03Same(int03Prior(readback),binding.prior)) fail("int03-prior-readback-mismatch");
-  }else int03RequirePinned(int03Set(readback),r.platform,pin);
+    receipt(rollbackReceipt,["rolled-back"]);
+    if(!int03Same(int03Prior(observe()),binding.prior)) fail("int03-prior-readback-mismatch");
+  }else{
+    if(int03Stat(rollbackReceipt)!==undefined) fail("int03-transaction-already-rolled-back");
+    receipt(installReceipt,["installed","already-exact"]);
+    int03RequirePinned(int03Set(target),r.platform,pin);
+    int03RequirePinned(int03Set(observe()),r.platform,pin);
+  }
   checkStopped();
   if(r.operation==="seal-before-start"){
     // Permanently close binary rollback BEFORE any runtime startup. Actual
@@ -2271,6 +2305,20 @@ export function operateInt03DisposableRequest(workspace:string,value:unknown,pin
   int03Directory(control);
   return int03OperatorTransaction(control,r,pin,checkStopped);
 }
+/** Private request path contract; no filesystem mutation. */
+export function int03PrivateRequestWorkspace(privateRoot:string,path:string,request?:unknown):string {
+  const workspace=dirname(path),name=path.slice(workspace.length+1);
+  const match=/^request-([a-z-]+)-([a-f0-9-]{36})\.json$/.exec(name);
+  if(!isAbsolute(privateRoot)||resolve(privateRoot)!==privateRoot||!isAbsolute(path)||resolve(path)!==path||
+      dirname(workspace)!==privateRoot||!GUID.test(workspace.slice(privateRoot.length+1))||
+      !match||!INT03_OPERATIONS.includes(match[1] as Int03Operation)||!GUID.test(match[2]!)) fail("int03-private-request-path-invalid");
+  if(request!==undefined){
+    const r=int03ParseOperation(request);
+    if(workspace.slice(privateRoot.length+1)!==r.transactionId||
+       path!==join(workspace,"request-"+r.operation+"-"+r.requestId+".json")) fail("int03-transaction-path-mismatch");
+  }
+  return workspace;
+}
 async function runInt03AuthorizedOperation():Promise<void>{
   const root=resolve(process.cwd());
   const runId=currentRunId(root);
@@ -2280,14 +2328,13 @@ async function runInt03AuthorizedOperation():Promise<void>{
   if(!requestFile||process.env.BVP_INSTALLATION_OWNER_CONFIRMATION!=="YES"||!process.env.LOCALAPPDATA) fail("int03-operation-not-authorized");
   const requestPath=resolve(requestFile);
   const privateRoot=resolve(process.env.LOCALAPPDATA,"BRAIN","ArtifactBackups","InstallationTransactions");
-  const workspace=dirname(requestPath);
-  if(requestPath!==requestFile||dirname(workspace)!==privateRoot||!GUID.test(workspace.slice(privateRoot.length+1))||
-      !/^request-[a-z-]+\.json$/.test(requestPath.slice(workspace.length+1))) fail("int03-private-request-path-invalid");
+  if(requestPath!==requestFile) fail("int03-private-request-path-invalid");
+  const workspace=int03PrivateRequestWorkspace(privateRoot,requestPath);
   int03Directory(workspace);
   const requestBytes=int03Read(requestPath);
   const approvedSource=int03OperationAuthority(readFileSync(join(root,"dev/state/current-state.yaml"),"utf8"),int03Hash(requestBytes));
   const r=int03ParseOperation(JSON.parse(requestBytes.toString("utf8")));
-  if(workspace.slice(privateRoot.length+1)!==r.transactionId||requestPath!==join(workspace,"request-"+r.operation+"-"+r.requestId+".json")) fail("int03-transaction-path-mismatch");
+  int03PrivateRequestWorkspace(privateRoot,requestPath,r);
   const git=gitEvidencePort(root);
   const head=spawnSync("git",["-C",root,"rev-parse","HEAD"],{encoding:"utf8",timeout:15000,windowsHide:true});
   if(head.error||head.status!==0||!HEX40.test(head.stdout.trim())) fail("int03-operation-source-unavailable");
