@@ -22,6 +22,19 @@
   ],
   "entries": [
     {
+      "name": "prepareS09AInstallationKit",
+      "kind": "function",
+      "signature": "export function prepareS09AInstallationKit(stageRoot: string, workspace: string, pin: Int03Pin, faultAfter?: number)",
+      "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
+      "publicOperatorExposure": "NOT_ASSUMED",
+      "effect": "PHX_CI_CONSUMED_OFFLINE_INSTALLATION_PREPARATION",
+      "disposition": "INTERNAL_IMPLEMENTATION",
+      "sideEffectClass": "exclusive-offline-kit-and-synthetic-rehearsal-only",
+      "operatorCommand": null,
+      "accessRequirement": "internal-PHX-CI-consumer-no-live-device-installer",
+      "coverageTest": "bvp-powershell-api-inventory.test.ts"
+    },
+    {
       "name": "BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL",
       "kind": "const",
       "signature": "export const BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL = \"BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL\";",

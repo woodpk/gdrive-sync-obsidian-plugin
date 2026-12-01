@@ -5,13 +5,14 @@
  */
 import { deepStrictEqual, strictEqual, throws } from "node:assert/strict";
 import { test } from "node:test";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync, existsSync, unlinkSync, linkSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { resolve, join } from "node:path";
 import { getLiveBattery } from "./batteries/battery-registry";
 import { scenarioDefinitionDigest } from "../src/scenario/scenario-checkpoint";
 import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
 import {
-  buildLiveRunnerArguments, publicPhysicalDeviceId,
+  prepareS09AInstallationKit, buildLiveRunnerArguments, publicPhysicalDeviceId,
   projectPhysicalDualReadinessResultForEvidence,
   type BridgeAttempt, type LiveRunnerPaths,
 } from "./batteries/phxci-physical-bridge";
@@ -338,3 +339,130 @@ test("current controller descendant allowlist excludes product, device runtime, 
     strictEqual(currentS09AControllerPathsAllowed([path]), false, path);
   }
 });
+
+
+// INT03 uses the same preparation consumer with synthetic fixtures; the
+// owner-selected PHX-CI run also reobserves and packages the original six bytes.
+const int03Hash = (value: Buffer): string => createHash("sha256").update(value).digest("hex");
+function int03Fixture(): {root:string;stage:string;pin: Parameters<typeof prepareS09AInstallationKit>[2]} {
+  const root = mkdtempSync(resolve(process.cwd(), ".test-build", "int03-"));
+  const stage = join(root, "stage");
+  mkdirSync(stage);
+  const main = Buffer.from("synthetic validation artifact");
+  const sourceCommit = "a".repeat(40), iosReleaseTag = "0.1.20-bvp.5";
+  const manifestDigests: string[] = [], identityDigests: string[] = [];
+  for (const platform of ["windows", "ios"]) {
+    const dir = join(stage, platform);
+    mkdirSync(dir);
+    const manifest = Buffer.from(JSON.stringify({id:"brain-google-drive-sync",
+      version: platform === "windows" ? "0.1.19" : iosReleaseTag}));
+    const identity = Buffer.from(JSON.stringify({schemaVersion:1,sourceCommit,
+      artifactSize:main.length,artifactSha256:int03Hash(main),manifestSha256:int03Hash(manifest)}));
+    writeFileSync(join(dir, "main.js"), main);
+    writeFileSync(join(dir, "manifest.json"), manifest);
+    writeFileSync(join(dir, "build-identity.json"), identity);
+    manifestDigests.push(int03Hash(manifest)); identityDigests.push(int03Hash(identity));
+  }
+  return {root,stage,pin:{sourceCommit,iosReleaseTag,artifactSize:main.length,artifactSha256:int03Hash(main),
+    windowsManifestSha256:manifestDigests[0]!,iosManifestSha256:manifestDigests[1]!,
+    windowsIdentitySha256:identityDigests[0]!,iosIdentitySha256:identityDigests[1]!}};
+}
+test("INT03 exact paired transfer kit, all-three-file readback, repeat refusal and restored prior state", () => {
+  const f=int03Fixture();
+  try {
+    const result=prepareS09AInstallationKit(f.stage,f.root,f.pin);
+    const marker=JSON.parse(readFileSync(join(result.directory,"READY.json"),"utf8"));
+    strictEqual(marker.installationAuthorized,false);
+    strictEqual(marker.sourceCommit,f.pin.sourceCommit);
+    for (const platform of ["windows","ios"]) {
+      for (const file of ["main.js","manifest.json","build-identity.json"]) {
+        const original=readFileSync(join(f.stage,platform,file));
+        deepStrictEqual(readFileSync(join(result.directory,"transfer",platform,file)),original);
+        strictEqual(marker[platform][file],int03Hash(original));
+      }
+      const target=join(result.directory,"rehearsal",platform+"-prior-install");
+      strictEqual(readFileSync(join(target,"main.js"),"utf8"),"synthetic prior main "+platform);
+      strictEqual(readFileSync(join(target,"manifest.json"),"utf8"),"synthetic prior manifest "+platform);
+      strictEqual(existsSync(join(target,"build-identity.json")),platform==="ios");
+      strictEqual(readFileSync(join(target,"data.json"),"utf8"),"synthetic settings / pairing / recovery");
+      strictEqual(readFileSync(join(target,".bvp-relay","retained"),"utf8"),"synthetic pending relay state");
+    }
+    throws(()=>prepareS09AInstallationKit(f.stage,f.root,f.pin),/int03-kit-already-exists/);
+    deepStrictEqual(JSON.parse(readFileSync(join(result.directory,"READY.json"),"utf8")),marker);
+  } finally {rmSync(f.root,{recursive:true,force:true});}
+});
+test("INT03 rejects each missing or modified staged file before any kit mutation", () => {
+  for (const platform of ["windows","ios"]) for (const file of ["main.js","manifest.json","build-identity.json"]) {
+    for (const remove of [false,true]) {
+      const f=int03Fixture();
+      try {
+        const path=join(f.stage,platform,file);
+        if(remove) unlinkSync(path); else writeFileSync(path,"wrong bytes");
+        throws(()=>prepareS09AInstallationKit(f.stage,f.root,f.pin));
+        strictEqual(existsSync(join(f.root,"int03-installation")),false);
+      } finally {rmSync(f.root,{recursive:true,force:true});}
+    }
+  }
+});
+test("INT03 rejects wrong source, mixed platform and linked staged files", () => {
+  const f=int03Fixture();
+  try {
+    throws(()=>prepareS09AInstallationKit(f.stage,f.root,{...f.pin,sourceCommit:"b".repeat(40)}),/int03-staged-identity-mismatch/);
+    const win=join(f.stage,"windows","manifest.json");
+    const ios=join(f.stage,"ios","manifest.json");
+    const prior=readFileSync(win);
+    writeFileSync(win,readFileSync(ios));
+    throws(()=>prepareS09AInstallationKit(f.stage,f.root,f.pin),/int03-staged-bytes-mismatch/);
+    writeFileSync(win,prior);
+    linkSync(win,join(f.root,"hardlink"));
+    throws(()=>prepareS09AInstallationKit(f.stage,f.root,f.pin),/int03-file-unsafe/);
+    strictEqual(existsSync(join(f.root,"int03-installation")),false);
+  } finally {rmSync(f.root,{recursive:true,force:true});}
+});
+test("INT03 interrupted replacement restores original bytes and absent identity, leaves backup and no ready marker", () => {
+  for (const fault of [1,2,3]) {
+    const f=int03Fixture();
+    try {
+      throws(()=>prepareS09AInstallationKit(f.stage,f.root,f.pin,fault),/int03-rehearsal-restored-after-failure/);
+      const dir=join(f.root,"int03-installation");
+      strictEqual(existsSync(join(dir,"READY.json")),false);
+      const target=join(dir,"rehearsal","windows-prior-install");
+      strictEqual(readFileSync(join(target,"main.js"),"utf8"),"synthetic prior main windows");
+      strictEqual(readFileSync(join(target,"manifest.json"),"utf8"),"synthetic prior manifest windows");
+      strictEqual(existsSync(join(target,"build-identity.json")),false);
+      strictEqual(readFileSync(join(target,"data.json"),"utf8"),"synthetic settings / pairing / recovery");
+      strictEqual(readFileSync(join(target,".bvp-relay","retained"),"utf8"),"synthetic pending relay state");
+      strictEqual(existsSync(join(dir,"rehearsal","windows-rollback","prior-files.json")),true);
+      throws(()=>prepareS09AInstallationKit(f.stage,f.root,f.pin),/int03-kit-already-exists/);
+    } finally {rmSync(f.root,{recursive:true,force:true});}
+  }
+});
+test("INT03 rejects overlapping workspace and retains existing directory on collision", () => {
+  const f=int03Fixture();
+  try {
+    throws(()=>prepareS09AInstallationKit(f.stage,f.stage,f.pin),/int03-workspace-overlap/);
+    const existing=join(f.root,"int03-installation");
+    mkdirSync(existing);
+    writeFileSync(join(existing,"sentinel"),"preserve");
+    throws(()=>prepareS09AInstallationKit(f.stage,f.root,f.pin),/int03-kit-already-exists/);
+    strictEqual(readFileSync(join(existing,"sentinel"),"utf8"),"preserve");
+  } finally {rmSync(f.root,{recursive:true,force:true});}
+});
+if (process.env.BVP_INT03_PREPARE_ROOT !== undefined) {
+  test("INT03 PHX-CI reobserves actual original INT01 six files and creates exact offline transfer kit", () => {
+    const workspace=process.env.BVP_INT03_PREPARE_ROOT!;
+    strictEqual(process.platform,"win32");
+    strictEqual(/^C:\\temp\\[a-f0-9]{32}$/i.test(workspace),true);
+    strictEqual(process.cwd().toLowerCase().startsWith(workspace.toLowerCase()+"\\"),true);
+    strictEqual(Boolean(process.env.PHX_VERIFICATION_CONTEXT_PATH_INTERNAL),true);
+    const run=JSON.parse(readFileSync(resolve(".phx-ci/run.json"),"utf8"));
+    const stage=JSON.parse(readFileSync(resolve(".phx-ci/records/typecheck.json"),"utf8"));
+    strictEqual(stage.runId,run.runId); strictEqual(stage.result,"PASS"); strictEqual(stage.exitCode,0);
+    const original="C:\\temp\\14593128a0f84727937838b7ef3ececa\\validation-artifacts";
+    const result=prepareS09AInstallationKit(original,workspace,{...S09A_CURRENT_VALIDATION_ARTIFACTS,artifactSize:1198771});
+    const observed=JSON.parse(readFileSync(join(result.directory,"READY.json"),"utf8"));
+    strictEqual(observed.installationAuthorized,false);
+    console.log("BVP_INT03_PREPARATION="+JSON.stringify({runId:run.runId, ...observed}));
+    console.log("BVP_INT03_OFFLINE_KIT="+result.directory);
+  });
+}

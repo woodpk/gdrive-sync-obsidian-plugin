@@ -8,8 +8,8 @@
  */
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, resolve, win32 } from "node:path";
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, resolve, sep, win32 } from "node:path";
 import { getLiveBattery } from "./battery-registry";
 import { liveCommandId } from "../../src/live-device/live-scenario-executor";
 import { S09A_VALIDATION_ARTIFACTS, S09A_CURRENT_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, isCurrentS09AArtifact, currentS09AControllerPathsAllowed } from "./s09a-validation-artifacts";
@@ -1787,4 +1787,184 @@ if (require.main === module) {
     console.error("BVP_PHXCI_BRIDGE_DIAGNOSTIC "+JSON.stringify(failure.diagnostic));
     process.exitCode=1;
   });
+}
+
+/** INT03: prepare an exact, offline transfer kit and rehearse the three-file
+ * replacement/rollback in newly created disposable directories only.
+ * No live vault/device destination is accepted. No build or physical dispatch.
+ * This consumer is exercised by the existing PHX-CI focused test stage.
+ */
+type Int03Pin = {
+  sourceCommit: string; artifactSize: number; artifactSha256: string;
+  windowsManifestSha256: string; iosManifestSha256: string;
+  windowsIdentitySha256: string; iosIdentitySha256: string; iosReleaseTag: string;
+};
+const INT03_FILES = ["main.js", "manifest.json", "build-identity.json"] as const;
+type Int03File = typeof INT03_FILES[number];
+type Int03Set = Record<Int03File, Buffer>;
+const INT03_PLATFORMS = ["windows", "ios"] as const;
+type Int03Platform = typeof INT03_PLATFORMS[number];
+const int03Hash = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
+function int03Directory(path: string): void {
+  const info = lstatSync(path);
+  if (!info.isDirectory() || info.isSymbolicLink()) fail("int03-directory-unsafe");
+  const parent = dirname(path);
+  if (parent !== path) int03Directory(parent);
+}
+function int03Read(path: string): Buffer {
+  const info = lstatSync(path);
+  if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1 || info.size > 4 * 1024 * 1024) {
+    fail("int03-file-unsafe");
+  }
+  return readFileSync(path);
+}
+function int03Set(root: string): Int03Set {
+  int03Directory(root);
+  return {
+    "main.js": int03Read(join(root, "main.js")),
+    "manifest.json": int03Read(join(root, "manifest.json")),
+    "build-identity.json": int03Read(join(root, "build-identity.json")),
+  };
+}
+function int03Digests(files: Int03Set): Record<Int03File, string> {
+  return {"main.js": int03Hash(files["main.js"]), "manifest.json": int03Hash(files["manifest.json"]),
+    "build-identity.json": int03Hash(files["build-identity.json"])};
+}
+function int03RequirePinned(files: Int03Set, platform: Int03Platform, pin: Int03Pin): void {
+  const manifestHash = platform === "windows" ? pin.windowsManifestSha256 : pin.iosManifestSha256;
+  const identityHash = platform === "windows" ? pin.windowsIdentitySha256 : pin.iosIdentitySha256;
+  const hashes = int03Digests(files);
+  if (files["main.js"].length !== pin.artifactSize || hashes["main.js"] !== pin.artifactSha256 ||
+      hashes["manifest.json"] !== manifestHash || hashes["build-identity.json"] !== identityHash) {
+    fail("int03-staged-bytes-mismatch");
+  }
+  const manifest = record(JSON.parse(files["manifest.json"].toString("utf8")));
+  const identity = record(JSON.parse(files["build-identity.json"].toString("utf8")));
+  if (manifest.id !== "brain-google-drive-sync" ||
+      manifest.version !== (platform === "windows" ? "0.1.19" : pin.iosReleaseTag) ||
+      identity.schemaVersion !== 1 || identity.sourceCommit !== pin.sourceCommit ||
+      identity.artifactSize !== pin.artifactSize || identity.artifactSha256 !== pin.artifactSha256 ||
+      identity.manifestSha256 !== manifestHash) fail("int03-staged-identity-mismatch");
+}
+function int03WriteSet(root: string, files: Int03Set): void {
+  mkdirSync(root);
+  for (const name of INT03_FILES) writeFileSync(join(root, name), files[name], {flag:"wx"});
+}
+function int03Replace(root: string, name: Int03File, bytes: Buffer): void {
+  const temporary = join(root, "." + name + ".int03-next");
+  writeFileSync(temporary, bytes, {flag:"wx"});
+  renameSync(temporary, join(root, name));
+}
+function int03Rehearse(root: string, platform: Int03Platform, files: Int03Set, faultAfter: number | undefined): void {
+  // Both targets and their backups are created exclusively under the new kit
+  // workspace. These are synthetic prior installations, never real device data.
+  const target = join(root, platform + "-prior-install");
+  const backup = join(root, platform + "-rollback");
+  mkdirSync(target); mkdirSync(backup);
+  const oldMain = Buffer.from("synthetic prior main " + platform);
+  const oldManifest = Buffer.from("synthetic prior manifest " + platform);
+  const oldIdentity = platform === "ios" ? Buffer.from("synthetic prior identity") : undefined;
+  const old: Record<Int03File, Buffer | undefined> = {
+    "main.js": oldMain, "manifest.json": oldManifest, "build-identity.json": oldIdentity,
+  };
+  const settings = Buffer.from("synthetic settings / pairing / recovery");
+  const relay = Buffer.from("synthetic pending relay state");
+  writeFileSync(join(target, "data.json"), settings, {flag:"wx"});
+  mkdirSync(join(target, ".bvp-relay"));
+  writeFileSync(join(target, ".bvp-relay", "retained"), relay, {flag:"wx"});
+  for (const name of INT03_FILES) {
+    const previous = old[name];
+    if (previous !== undefined) {
+      writeFileSync(join(target, name), previous, {flag:"wx"});
+      writeFileSync(join(backup, name), int03Read(join(target, name)), {flag:"wx"});
+    }
+  }
+  writeFileSync(join(backup, "prior-files.json"), JSON.stringify(INT03_FILES.map(name =>
+    ({name, sha256: old[name] === undefined ? null : int03Hash(old[name]!)}))), {flag:"wx"});
+  const unchanged = (): void => {
+    if (!int03Read(join(target, "data.json")).equals(settings) ||
+        !int03Read(join(target, ".bvp-relay", "retained")).equals(relay)) fail("int03-protected-state-changed");
+  };
+  const restored = (): void => {
+    for (const name of INT03_FILES) {
+      const p = join(target, name), previous = old[name];
+      if (previous === undefined ? existsSync(p) : !int03Read(p).equals(previous)) fail("int03-rollback-mismatch");
+    }
+    unchanged();
+  };
+  const restore = (): void => {
+    for (const name of INT03_FILES) {
+      const previous = old[name], p = join(target, name);
+      if (previous === undefined) {
+        if (existsSync(p)) { int03Read(p); unlinkSync(p); }
+      } else {
+        const saved = int03Read(join(backup, name));
+        if (!saved.equals(previous)) fail("int03-backup-mismatch");
+        int03Replace(target, name, saved);
+      }
+    }
+    restored();
+  };
+  const matches = (): boolean => INT03_FILES.every(name =>
+    existsSync(join(target, name)) && int03Read(join(target, name)).equals(files[name]));
+  let failure: unknown;
+  try {
+    for (let i = 0; i < INT03_FILES.length; i++) {
+      const name = INT03_FILES[i]!;
+      int03Replace(target, name, files[name]);
+      if (faultAfter === i + 1) fail("int03-injected-interruption");
+    }
+    if (!matches()) fail("int03-install-readback-mismatch");
+    unchanged();
+    // Repeated install must recognize ALL three files, not just main.js.
+    const snapshot = INT03_FILES.map(name => lstatSync(join(target, name)).mtimeMs);
+    if (!matches() || !INT03_FILES.every((name, i) => lstatSync(join(target, name)).mtimeMs === snapshot[i])) {
+      fail("int03-repeat-mismatch");
+    }
+  } catch (error) { failure = error; }
+  // Restore the exact previous presence/absence and bytes even after a fault.
+  // This is a synchronous rehearsal; interruption by process death is not
+  // represented as a completed rollback. The backup and absent READY record remain.
+  restore();
+  if (failure !== undefined) fail("int03-rehearsal-restored-after-failure");
+}
+/** Internal PHX-CI consumer, not a public device installer. The explicit pin
+ * parameter permits synthetic fixtures. The genuine stage call binds the
+ * registry tuple, original source/size, and the actual PHX-CI run.
+ */
+export function prepareS09AInstallationKit(stageRoot: string, workspace: string, pin: Int03Pin,
+    faultAfter?: number): { readonly directory: string; readonly sourceCommit: string } {
+  stageRoot = resolve(stageRoot);
+  workspace = resolve(workspace);
+  int03Directory(stageRoot); int03Directory(workspace);
+  const directory = join(workspace, "int03-installation");
+  const norm = (p: string): string => process.platform === "win32" ? p.toLowerCase() : p;
+  if (norm(directory) === norm(stageRoot) || norm(directory).startsWith(norm(stageRoot) + sep) ||
+      norm(stageRoot).startsWith(norm(directory) + sep)) fail("int03-workspace-overlap");
+  if (existsSync(directory)) fail("int03-kit-already-exists");
+  const captured = {} as Record<Int03Platform, Int03Set>;
+  for (const platform of INT03_PLATFORMS) {
+    const files = int03Set(join(stageRoot, platform));
+    int03RequirePinned(files, platform, pin);
+    captured[platform] = files;
+  }
+  // Exclusive creation means repeated/concurrent invocations never overwrite
+  // an earlier kit, and no original staged file is written or removed.
+  mkdirSync(directory);
+  const transfer = join(directory, "transfer"), rehearsal = join(directory, "rehearsal");
+  mkdirSync(transfer); mkdirSync(rehearsal);
+  for (const platform of INT03_PLATFORMS) {
+    const destination = join(transfer, platform);
+    int03WriteSet(destination, captured[platform]);
+    int03RequirePinned(int03Set(destination), platform, pin);
+    int03Rehearse(rehearsal, platform, captured[platform], faultAfter);
+  }
+  for (const platform of INT03_PLATFORMS) int03RequirePinned(int03Set(join(stageRoot, platform)), platform, pin);
+  writeFileSync(join(directory, "READY.json"), JSON.stringify({
+    schemaVersion: 1, purpose: "offline-installation-preparation-only",
+    sourceCommit: pin.sourceCommit, installationAuthorized: false,
+    windows: int03Digests(captured.windows), ios: int03Digests(captured.ios),
+    artifactSize: pin.artifactSize,
+  }, null, 2) + "\n", {flag:"wx"});
+  return {directory, sourceCommit: pin.sourceCommit};
 }
