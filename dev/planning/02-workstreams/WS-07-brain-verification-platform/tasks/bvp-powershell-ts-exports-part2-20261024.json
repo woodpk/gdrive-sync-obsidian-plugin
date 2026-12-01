@@ -1090,7 +1090,7 @@
     {
       "name": "operateInt03DisposableRequest",
       "kind": "function",
-      "signature": "export function operateInt03DisposableRequest(workspace:string,value:unknown,pin:Int03Pin):string",
+      "signature": "export function operateInt03DisposableRequest(workspace:string,value:unknown,pin:Int03Pin,checkStopped:()=>void=()=>{}):string",
       "source": "test-platform/test/batteries/phxci-physical-bridge.ts",
       "publicOperatorExposure": "NOT_ASSUMED",
       "effect": "PHX_CI_INSTALLATION_OPERATION_AUTHORITY_OR_DISPOSABLE_REQUEST",

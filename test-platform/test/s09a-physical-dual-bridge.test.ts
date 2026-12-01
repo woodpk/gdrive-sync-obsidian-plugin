@@ -595,42 +595,87 @@ test("INT03 operator authorization binds exact request hash, accepted source and
   throws(()=>int03OperationAuthority(approved,"c".repeat(64)),/int03-operation-not-authorized/);
   throws(()=>int03OperationAuthority(readFileSync(resolve(process.cwd(),"dev/state/current-state.yaml"),"utf8"),hash),/int03-operation-not-authorized/);
 });
-test("INT03 operator uses persisted capture for install rollback and seals binary rollback before startup",()=>{
+
+function int03RequestFixture(f:ReturnType<typeof int03Existing>,platform:"windows"|"ios"){
+  const control=join(f.root,"operation");mkdirSync(control);
+  const r={schemaVersion:1,transactionId:randomUUID(),requestId:randomUUID(),deviceVaultSha256:"d".repeat(64),
+    platform,target:f.target,transfer:f.request.transfer,stopped:true,neverStartedSinceCapture:true,operation:"capture"};
+  const dispatch=(value:unknown,checkStopped?:()=>void)=>operateInt03DisposableRequest(f.root,value,f.pin,checkStopped);
+  const capture=()=>dispatch(r);
+  const next=(operation:string,extras:Record<string,unknown>={})=>({...r,requestId:randomUUID(),operation,
+    captureSha256:int03Hash(readFileSync(join(control,"capture.json"))),...extras});
+  return {control,r,dispatch,capture,next};
+}
+test("INT03 operator uses persisted capture for install rollback and consumes each request once",()=>{
   const f=int03Existing("windows",["main.js","manifest.json"]);
   try{
-    const control=join(f.root,"operation");mkdirSync(control);
-    const r={schemaVersion:1,transactionId:randomUUID(),platform:"windows",target:f.target,transfer:f.request.transfer,
-      stopped:true,neverStartedSinceCapture:true,operation:"capture"};
-    strictEqual(operateInt03DisposableRequest(f.root,r,f.pin),"captured");
-    throws(()=>operateInt03DisposableRequest(f.root,r,f.pin),/int03-capture-already-exists-or-locked/);
-    const bound={...r,captureSha256:int03Hash(readFileSync(join(control,"capture.json")))};
-    throws(()=>operateInt03DisposableRequest(f.root,{...bound,captureSha256:"f".repeat(64),operation:"install"},f.pin),/int03-capture-digest-mismatch/);
-    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"install"},f.pin),"installed");
-    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"readback-installed"},f.pin),"installed-readback-exact");
-    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"rollback"},f.pin),"rolled-back");f.restored();
-    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"readback-prior"},f.pin),"prior-readback-exact");
+    const x=int03RequestFixture(f,"windows");
+    strictEqual(x.capture(),"captured");
+    throws(()=>x.capture());
+    throws(()=>x.dispatch(x.next("install",{captureSha256:"f".repeat(64)})),/int03-capture-digest-mismatch/);
+    throws(()=>x.dispatch(x.next("install",{deviceVaultSha256:"e".repeat(64)})),/int03-capture-binding-mismatch/);
+    const install=x.next("install");
+    strictEqual(x.dispatch(install),"installed");
+    throws(()=>x.dispatch(install));
+    strictEqual(x.dispatch(x.next("readback-installed")),"installed-readback-exact");
+    strictEqual(x.dispatch(x.next("rollback")),"rolled-back");f.restored();
+    strictEqual(x.dispatch(x.next("readback-prior")),"prior-readback-exact");
   }finally{rmSync(f.root,{recursive:true,force:true});}
 });
-test("INT03 iOS local export requires separate fresh three-file readback and permanently closes pre-start rollback",()=>{
+test("INT03 iOS export readback binds distinct exports to each request and closes binary rollback before start",()=>{
   const f=int03Existing("ios",["main.js","manifest.json","build-identity.json"]);
   try{
-    const control=join(f.root,"operation");mkdirSync(control);
-    const r={schemaVersion:1,transactionId:randomUUID(),platform:"ios",target:f.target,transfer:f.request.transfer,
-      stopped:true,neverStartedSinceCapture:true,operation:"capture"};
-    strictEqual(operateInt03DisposableRequest(f.root,r,f.pin),"captured");
-    const bound={...r,captureSha256:int03Hash(readFileSync(join(control,"capture.json")))};
-    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"install"},f.pin),"installed");
-    throws(()=>operateInt03DisposableRequest(f.root,{...bound,operation:"readback-installed"},f.pin));
-    const readback=join(control,"ios-readback");
-    mkdirSync(readback);mkdirSync(join(readback,".bvp-relay"));
-    for(const n of ["main.js","manifest.json","build-identity.json","data.json"])writeFileSync(join(readback,n),readFileSync(join(f.target,n)));
-    writeFileSync(join(readback,".bvp-relay","pending"),readFileSync(join(f.target,".bvp-relay","pending")));
-    unlinkSync(join(readback,"build-identity.json"));
-    throws(()=>operateInt03DisposableRequest(f.root,{...bound,operation:"readback-installed"},f.pin));
-    writeFileSync(join(readback,"build-identity.json"),readFileSync(join(f.target,"build-identity.json")));
-    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"readback-installed"},f.pin),"installed-readback-exact");
-    strictEqual(operateInt03DisposableRequest(f.root,{...bound,operation:"seal-before-start"},f.pin),"prestart-window-sealed");
-    throws(()=>operateInt03DisposableRequest(f.root,{...bound,operation:"rollback"},f.pin),/int03-prestart-window-closed/);
+    const x=int03RequestFixture(f,"ios");
+    strictEqual(x.capture(),"captured");
+    strictEqual(x.dispatch(x.next("install")),"installed");
+    throws(()=>x.dispatch(x.next("readback-installed",{readbackId:randomUUID()})));
+    const makeExport=(id:string,includeIdentity:boolean)=>{
+      const readback=join(x.control,"ios-readback-"+id);
+      mkdirSync(readback);mkdirSync(join(readback,".bvp-relay"));
+      for(const n of ["main.js","manifest.json","build-identity.json","data.json"])
+        if(n!=="build-identity.json"||includeIdentity)writeFileSync(join(readback,n),readFileSync(join(f.target,n)));
+      writeFileSync(join(readback,".bvp-relay","pending"),readFileSync(join(f.target,".bvp-relay","pending")));
+      return readback;
+    };
+    const broken=randomUUID();makeExport(broken,false);
+    throws(()=>x.dispatch(x.next("readback-installed",{readbackId:broken})));
+    const good=randomUUID();makeExport(good,true);
+    strictEqual(x.dispatch(x.next("readback-installed",{readbackId:good})),"installed-readback-exact");
+    throws(()=>x.dispatch(x.next("seal-before-start",{readbackId:good})));
+    const fresh=randomUUID();makeExport(fresh,true);
+    strictEqual(x.dispatch(x.next("seal-before-start",{readbackId:fresh})),"prestart-window-sealed");
+    throws(()=>x.dispatch(x.next("rollback")),/int03-prestart-window-closed/);
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+});
+test("INT03 request stop gate and control lease prevent target effects and preserve failed operation evidence",()=>{
+  const f=int03Existing("windows",["main.js","manifest.json"]);
+  try{
+    const x=int03RequestFixture(f,"windows");
+    strictEqual(x.capture(),"captured");
+    const stop=()=>{throw new Error("runtime-running");};
+    throws(()=>x.dispatch(x.next("install"),stop),/runtime-running/);f.restored();
+    strictEqual(existsSync(join(x.control,"prior")),false);
+    const lock=join(x.control,"operation.lock");
+    writeFileSync(lock,"other-owner");
+    throws(()=>x.dispatch(x.next("install")));f.restored();
+    strictEqual(readFileSync(lock,"utf8"),"other-owner");
+    unlinkSync(lock);
+    strictEqual(x.dispatch(x.next("install")),"installed");
+    throws(()=>x.dispatch(x.next("rollback"),stop),/runtime-running/);
+    strictEqual(x.dispatch(x.next("rollback")),"rolled-back");f.restored();
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+});
+test("INT03 exact preexisting target can roll back as a no-op without invented prior files",()=>{
+  const f=int03Fixture(),target=join(f.root,"existing");
+  try{
+    mkdirSync(target);
+    const transfer=join(f.stage,"windows");
+    for(const name of ["main.js","manifest.json","build-identity.json"])writeFileSync(join(target,name),readFileSync(join(transfer,name)));
+    const request={binding:captureInt03DisposableBinding(f.root,target,"windows"),transfer,backup:join(f.root,"backup"),
+      operation:"install" as const,transactionId:randomUUID()};
+    strictEqual(operateInt03Disposable(f.root,request,f.pin),"already-exact");
+    strictEqual(operateInt03Disposable(f.root,{...request,operation:"rollback"},f.pin),"rolled-back");
+    strictEqual(existsSync(request.backup),false);
   }finally{rmSync(f.root,{recursive:true,force:true});}
 });
 test("INT03 operational CLI is blocked outside PHX-CI even with owner confirmation",()=>{
