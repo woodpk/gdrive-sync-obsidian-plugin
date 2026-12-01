@@ -6,7 +6,7 @@
  * its normal evidence publisher (not this module) publishes the stage record.
  * No PHX-CI source/config change or physical execution is authorized here.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve, sep, win32 } from "node:path";
@@ -1495,6 +1495,11 @@ function prepareApprovedS09ADualReadinessRequest(): string {
 
 /** PHX-only stage subcommand: no external status publisher or checkpoint repository writer. */
 export async function main(): Promise<void> {
+  if (process.argv.includes("--prepare-int03-installation-kit")) {
+    if (process.argv.length !== 3) fail("int03-unexpected-arguments");
+    runInt03Preparation();
+    return;
+  }
   if (process.argv.includes("--recover-privacy-blocked-windows-smoke")) {
     recoverPrivacyBlockedWindowsSmoke();
     return;
@@ -1851,7 +1856,7 @@ function int03WriteSet(root: string, files: Int03Set): void {
   for (const name of INT03_FILES) writeFileSync(join(root, name), files[name], {flag:"wx"});
 }
 function int03Replace(root: string, name: Int03File, bytes: Buffer): void {
-  const temporary = join(root, "." + name + ".int03-next");
+  const temporary = join(root, "." + name + ".int03-next-" + randomUUID());
   writeFileSync(temporary, bytes, {flag:"wx"});
   renameSync(temporary, join(root, name));
 }
@@ -1907,19 +1912,35 @@ function int03Rehearse(root: string, platform: Int03Platform, files: Int03Set, f
   };
   const matches = (): boolean => INT03_FILES.every(name =>
     existsSync(join(target, name)) && int03Read(join(target, name)).equals(files[name]));
-  let failure: unknown;
-  try {
+  const install = (injectFault: number | undefined): boolean => {
+    if (matches()) return false;
     for (let i = 0; i < INT03_FILES.length; i++) {
       const name = INT03_FILES[i]!;
       int03Replace(target, name, files[name]);
-      if (faultAfter === i + 1) fail("int03-injected-interruption");
+      if (injectFault === i + 1) fail("int03-injected-interruption");
     }
     if (!matches()) fail("int03-install-readback-mismatch");
     unchanged();
-    // Repeated install must recognize ALL three files, not just main.js.
+    return true;
+  };
+  let failure: unknown;
+  try {
+    // Verify the backup before any replacement begins.
+    for (const name of INT03_FILES) {
+      const previous = old[name], saved = join(backup, name);
+      if (previous === undefined ? existsSync(saved) : !int03Read(saved).equals(previous)) {
+        fail("int03-backup-mismatch");
+      }
+    }
+    if (!install(faultAfter)) fail("int03-initial-install-not-performed");
     const snapshot = INT03_FILES.map(name => lstatSync(join(target, name)).mtimeMs);
-    if (!matches() || !INT03_FILES.every((name, i) => lstatSync(join(target, name)).mtimeMs === snapshot[i])) {
+    if (install(undefined) || !INT03_FILES.every((name, i) => lstatSync(join(target, name)).mtimeMs === snapshot[i])) {
       fail("int03-repeat-mismatch");
+    }
+    // Same main.js is insufficient; individually perturb each companion file.
+    for (const name of ["manifest.json", "build-identity.json"] as const) {
+      int03Replace(target, name, Buffer.from("synthetic wrong companion"));
+      if (!install(undefined) || !matches()) fail("int03-companion-repair-mismatch");
     }
   } catch (error) { failure = error; }
   // Restore the exact previous presence/absence and bytes even after a fault.
@@ -1934,6 +1955,7 @@ function int03Rehearse(root: string, platform: Int03Platform, files: Int03Set, f
  */
 export function prepareS09AInstallationKit(stageRoot: string, workspace: string, pin: Int03Pin,
     faultAfter?: number): { readonly directory: string; readonly sourceCommit: string } {
+  if (faultAfter !== undefined && (!Number.isInteger(faultAfter) || faultAfter < 1 || faultAfter > 6)) fail("int03-invalid-fault");
   stageRoot = resolve(stageRoot);
   workspace = resolve(workspace);
   int03Directory(stageRoot); int03Directory(workspace);
@@ -1957,7 +1979,9 @@ export function prepareS09AInstallationKit(stageRoot: string, workspace: string,
     const destination = join(transfer, platform);
     int03WriteSet(destination, captured[platform]);
     int03RequirePinned(int03Set(destination), platform, pin);
-    int03Rehearse(rehearsal, platform, captured[platform], faultAfter);
+    const offset = platform === "windows" ? 0 : 3;
+    const localFault = faultAfter !== undefined && faultAfter > offset && faultAfter <= offset + 3 ? faultAfter - offset : undefined;
+    int03Rehearse(rehearsal, platform, captured[platform], localFault);
   }
   for (const platform of INT03_PLATFORMS) int03RequirePinned(int03Set(join(stageRoot, platform)), platform, pin);
   writeFileSync(join(directory, "READY.json"), JSON.stringify({
@@ -1967,4 +1991,25 @@ export function prepareS09AInstallationKit(stageRoot: string, workspace: string,
     artifactSize: pin.artifactSize,
   }, null, 2) + "\n", {flag:"wx"});
   return {directory, sourceCommit: pin.sourceCommit};
+}
+
+/** Mandatory PHX-CI focused-stage consumer, not ambient test discovery.
+ * Derive the new workspace only from the pinned runtime's isolated worktree.
+ */
+function runInt03Preparation(): void {
+  const root = resolve(process.cwd());
+  if (process.platform !== "win32") fail("int03-windows-required");
+  const match = /^(C:\\temp\\[a-f0-9]{32})\\phx-[a-f0-9]+\\w$/i.exec(root);
+  if (!match) fail("int03-phx-worktree-path-invalid");
+  const runId = currentRunId(root);
+  if (!GUID.test(runId)) fail("int03-phx-run-id-invalid");
+  const workspace = match[1]!;
+  const original = "C:\\temp\\14593128a0f84727937838b7ef3ececa\\validation-artifacts";
+  const result = prepareS09AInstallationKit(original, workspace, {
+    ...S09A_CURRENT_VALIDATION_ARTIFACTS, artifactSize:1198771,
+  });
+  const observed = record(JSON.parse(readFileSync(join(result.directory, "READY.json"), "utf8")));
+  if (observed.installationAuthorized !== false) fail("int03-marker-authority-invalid");
+  console.log("BVP_INT03_PREPARATION=" + JSON.stringify({runId, ...observed}));
+  console.log("BVP_INT03_OFFLINE_KIT=" + result.directory);
 }

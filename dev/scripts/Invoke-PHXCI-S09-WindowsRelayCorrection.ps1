@@ -13,6 +13,7 @@ param(
   [string]$SoftwareOnlyBranch,
   [switch]$SoftwareOnlyGovernance,
   [switch]$StageValidationArtifacts,
+  [switch]$PrepareInt03InstallationKit,
   [switch]$RunWindowsPhysicalSmoke,
   [switch]$UseRecoveredSoftwareEvidence,
   [switch]$RecoverPreviouslyDispatchedWindowsSmoke,
@@ -35,6 +36,9 @@ $branch = 'fix/s09-bvp-live-controller-20261022'
 # Explicit software-only feature verification cannot select any physical or recovery mode.
 if ($StageValidationArtifacts -and (-not $SoftwareOnlyBranch -or $SoftwareOnlyGovernance -or $RunWindowsPhysicalSmoke -or $UseRecoveredSoftwareEvidence -or $RecoverPreviouslyDispatchedWindowsSmoke -or $RunS09AReadinessSoftware -or $RunS09ADualPhysicalReadiness)) {
   throw 'Validation artifact staging requires ordinary software-only mode and cannot be combined with physical or recovery modes.'
+}
+if ($PrepareInt03InstallationKit -and ($SoftwareOnlyBranch -cne 'build/ws07/s09-dec367-integration' -or $SoftwareOnlyGovernance -or $StageValidationArtifacts -or $RunWindowsPhysicalSmoke -or $UseRecoveredSoftwareEvidence -or $RecoverPreviouslyDispatchedWindowsSmoke -or $RunS09AReadinessSoftware -or $RunS09ADualPhysicalReadiness)) {
+  throw 'INT03 preparation requires the exact ordinary software-only branch; no staging or physical mode.'
 }
 if ($StageValidationArtifacts -and $SoftwareOnlyBranch -cne 'build/ws07/s09-dec367-integration') {
   throw 'Unexpected artifact staging branch.'
@@ -107,7 +111,9 @@ $priorScratch = [Environment]::GetEnvironmentVariable('BVP_WINDOWS_SMOKE_SCRATCH
 $priorIosId = [Environment]::GetEnvironmentVariable('BVP_IOS_DEVICE_ID', 'Process')
 $priorIosApproval = [Environment]::GetEnvironmentVariable('BVP_S09A_DUAL_OWNER_APPROVAL', 'Process')
 $priorIosReady = [Environment]::GetEnvironmentVariable('BVP_IOS_VALIDATION_READY_CONFIRMED', 'Process')
-$qualifiedCommand = if ($RunS09AReadinessSoftware) {
+$qualifiedCommand = if ($PrepareInt03InstallationKit) {
+  'npm run test:bvp-root && node .test-build/bvp/test-platform/test/batteries/phxci-physical-bridge.js --prepare-int03-installation-kit'
+} elseif ($RunS09AReadinessSoftware) {
   'node node_modules/typescript/bin/tsc -p test-platform/tsconfig.json && node --test .test-build/bvp/test-platform/test/s09a-dual-device-readiness.test.js'
 } else {
   'npm run test:bvp-root'
