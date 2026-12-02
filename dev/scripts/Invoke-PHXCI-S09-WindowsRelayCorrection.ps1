@@ -36,7 +36,10 @@ $branch = 'fix/s09-bvp-live-controller-20261022'
 if ($StageValidationArtifacts -and (-not $SoftwareOnlyBranch -or $SoftwareOnlyGovernance -or $RunWindowsPhysicalSmoke -or $UseRecoveredSoftwareEvidence -or $RecoverPreviouslyDispatchedWindowsSmoke -or $RunS09AReadinessSoftware -or $RunS09ADualPhysicalReadiness)) {
   throw 'Validation artifact staging requires ordinary software-only mode and cannot be combined with physical or recovery modes.'
 }
-if ($StageValidationArtifacts -and $SoftwareOnlyBranch -cne 'build/ws07/s09-dec367-integration') {
+if ($StageValidationArtifacts -and $SoftwareOnlyBranch -cnotin @(
+  'build/ws07/s09-dec367-integration',
+  'fix/ws07-s09-bvp-prerelease-version-consistency-20261202'
+)) {
   throw 'Unexpected artifact staging branch.'
 }
 if ($SoftwareOnlyGovernance -and -not $SoftwareOnlyBranch) {
