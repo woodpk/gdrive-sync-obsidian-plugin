@@ -271,8 +271,7 @@ async function stageValidationPair(destination: string, expectedSource: string) 
   const staged = [];
   try {
     for (const platform of ["windows", "ios"] as const) {
-      if (platform === "windows") delete process.env.BVP_VALIDATION_PRERELEASE_VERSION;
-      else process.env.BVP_VALIDATION_PRERELEASE_VERSION = "0.1.20-bvp.5";
+      process.env.BVP_VALIDATION_PRERELEASE_VERSION = "0.1.20-bvp.6";
       const built = await buildValidationArtifact(repositoryRoot);
       equal(built.sourceCommit, expectedSource);
       const output = join(destination, platform);
@@ -293,13 +292,11 @@ async function stageValidationPair(destination: string, expectedSource: string) 
       equal(identity.manifestSha256, sha256(manifest));
       equal(identity.manifestSha256, built.manifestSha256);
       equal(JSON.parse(manifest.toString("utf8")).id, "brain-google-drive-sync");
-      equal(JSON.parse(manifest.toString("utf8")).version, platform === "windows" ? "0.1.19" : "0.1.20-bvp.5");
-      if (platform === "windows") deepEqual(manifest, shippingManifest);
-      else {
-        const expected = JSON.parse(shippingManifest.toString("utf8"));
-        expected.version = "0.1.20-bvp.5";
-        deepEqual(JSON.parse(manifest.toString("utf8")), expected);
-      }
+      equal(JSON.parse(manifest.toString("utf8")).version, "0.1.20-bvp.6");
+      const expected = JSON.parse(shippingManifest.toString("utf8"));
+      expected.version = "0.1.20-bvp.6";
+      deepEqual(JSON.parse(manifest.toString("utf8")), expected);
+      notEqual(sha256(manifest), sha256(shippingManifest), "test-only manifest must differ from shipping version");
       equal(main.includes(BVP_TEST_PLATFORM_NONSHIPPING_SENTINEL), true);
       notEqual(sha256(main), sha256(shippingMain));
       staged.push({ platform, sourceCommit: expectedSource, artifactSize: identity.artifactSize as number,
@@ -307,7 +304,8 @@ async function stageValidationPair(destination: string, expectedSource: string) 
         identitySha256: sha256(readFileSync(join(output, "build-identity.json"))) });
     }
     equal(staged[0]!.artifactSha256, staged[1]!.artifactSha256);
-    notEqual(staged[0]!.manifestSha256, staged[1]!.manifestSha256);
+    equal(staged[0]!.manifestSha256, staged[1]!.manifestSha256, "Windows and iOS must expose one prerelease version");
+    equal(staged[0]!.identitySha256, staged[1]!.identitySha256, "matching bytes and source must yield matching build identities");
     deepEqual(readFileSync(resolve(repositoryRoot, "manifest.json")), shippingManifest);
     deepEqual(readFileSync(resolve(repositoryRoot, "main.js")), shippingMain);
     return staged;
