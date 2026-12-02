@@ -1,0 +1,31 @@
+# Final independent acceptance — S09 validation-only prerelease correction
+
+Verdict: PASS WITH MINOR FINDINGS — FEATURE ACCEPTED (software-only correction).
+Reviewer: review-brain-12. Source 177b4ab42e3ed730efad902997456aa0aa62387c; tree 7609f84269da790e215a6285eddbd8180db0a29a. Incoming handoff count 1, state commit 766326a2120d2c98cb075bb29ed462f38f006a5e. Frozen source assessment: dev/reviews/s09-prerelease-manifest-consistency-20261202-review-brain-12-source.md at 643b3d13758e675de372a1fdbf0b1a2ec673d96a. Owner directed continuation following disclosure of initial state-filter exposure to historical verification/review summaries. Do not characterize the first assessment as pristine blind review.
+
+## Scope and source
+Authority: dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-prerelease-manifest-consistency-2026-12-02.md at incoming state commit. Compare 56df854f99a732b847dae7d12199abd2d761e293 to qualified source: exactly two modified files, test-platform/test/s08b-validation-build-entrypoint.test.ts and dev/scripts/Invoke-PHXCI-S09-WindowsRelayCorrection.ps1. Actual changes implement owner-authorized common bvp.6 prerelease instead of Windows shipping/iOS bvp.5 split; the new equal manifest and identity hash oracles replace the superseded difference oracle. Shipping manifest/package/lock/versions remain 0.1.19; shipping main.js is generated, not tracked, and its unchanged bytes across staging are asserted. Generic artifact builder unchanged. No product source changes.
+
+Staging helper checks full expected HEAD before creating destination, exclusively creates directories and copies exactly the three designated files; it hashes copied bytes and verifies source, size, artifact identity and manifest identity, compares both platform hashes, verifies manifest equals shipping manifest except version, and rejects shipping executable/manifest equivalence. Operator explicitly permits correction branch only within existing software-only staging allowlist, clears inherited selectors, pins source and checks clean/ref-matching checkout. No physical dispatch enabled by correction. Earlier artifact allowlists remain unchanged; this is staging, not installation authorization or allowlist promotion.
+
+## Ten-family adequacy (scoped to correction)
+1. Nominal: actual staged Windows/iOS pair and both version assertions, PASS.
+2. Negative/boundary: wrong SHA, occupied destination and repeated staging rejected; exact version/identity assertions fail on wrong output, PASS.
+3. State transitions: fresh destination to staged, occupied to rejected; no install transition; PASS.
+4. Repetition/retry/recovery: repeated staging rejected without overwrite, builder deterministic rebuild and environment restoration; PASS.
+5. Concurrency/order/stale: exclusive mkdir/copy protects competing destination writes; HEAD guard and equal hashes cover stale/mixed output; no newly introduced concurrent lifecycle; dedicated simultaneous-process fault test absent, not materially necessary to this serial staging correction.
+6. Persistence/integrity: copied bytes re-read and hashed, shipping bytes preserved; no new persistent schema or restart workflow; PASS.
+7. Identity/security/trust: source and artifact/manifest hashes, validation sentinel, branch/mode guard; no auth/security policy changes; PASS.
+8. Contracts/integration: three-file pairing, full manifest semantic equality excluding version, same identity and executable hashes; PASS.
+9. Architecture/ownership: validation-only build separate from shipping, allowed input and mobile dependency tests, guard/repository check; PASS.
+10. E2E/fail-closed/destructive safety: actual PHX-CI staging run, wrong source/existing root rejected, no shipping changes or install/dispatch; physical E2E not materially applicable to this software-only correction and explicitly unauthorized.
+
+Test integrity: exact diff shows the previous different-version/hash expectation replaced by the explicit owner requirement; no weakening of source, copy, shipping preservation or hash checks. New identity equality strengthens oracle. No test execution by Reviewer.
+
+## Original PHX-CI
+Run ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca; evidence commit c6b838ec01097a650ac8ec76b331ba6a0f86c4b5. Read result.md, result.json and extracted relevant terminal.log observations from original run directory. Verified HEAD/expected HEAD/tree match. Framework 0.2.0-dev.2, runtime pin 4cf0c865c7b189641e2acebc0a6ad757b6f01992 corroborated by stage commands. All 13 stages PASS/exit 0, focused npm run test:bvp-root 665/665, native npm test 1413/1413, zero failed/skipped/cancelled. Focused tests 428 and 429 executed; actual BVP_VALIDATION_STAGE_IDENTITIES emitted in both JSON stdout and terminal transcript. Both platforms: 1198771 bytes; main SHA256 dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe; manifest f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef; identity c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d. Shipping build hash a833473ed188b0b97b560b53125daafc58e42a5e3352e6406326cad47e99efc6 differs. Direct access to local staged files not available; identity measurements are original PHX-CI evidence, not reviewer rehash.
+
+## Minor findings and limitations
+M1: Initial metadata retrieval exposed historical summaries before freeze; disclosed to Owner who directed review to proceed. Independent source and original evidence evaluated, but pristine blindness cannot be asserted.
+M2: Staging assertions detect mismatches, but there is no explicit injected copied-byte corruption or simultaneous staging process test in the changed test file. Existing exclusive filesystem operations, actual byte-hash assertions and repeated/occupied rejection substantiate the narrow version correction. Retain as optional follow-up, not a demonstrated functional defect.
+No acceptance of broader DEC-367 integration, installation, release, physical S09, promotion, or Stage 3. No production/test/script/evidence modification or software validation by Reviewer.
