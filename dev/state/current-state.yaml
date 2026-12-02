@@ -3127,14 +3127,14 @@ s09_current_validation_artifact_2026_11_28:
   release_authorized: false
 
 s09_dec367_integration_2026_11_30:
-  status: "INT01_CORRECTED_PRERELEASE_BUILDER_QUALIFIED_REVIEW_PENDING"
+  status: "INT01_VERSION_CORRECTION_REVIEW_ACCEPTED_BUILDER_CLOSED"
   branch: "fix/ws07-s09-bvp-prerelease-version-consistency-20261202"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   metadata_closeout: "c7148be4de389653db91d977be744fcb65509d1c"
   s09_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-integration-and-restaging-2026-11-30.md"
   handoff-count: 2
-  handoff-owner-role: REVIEWER
+  handoff-owner-role: BUILDER
   handoff-recipient-role: BUILDER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-07/S09_DEC367_INTEGRATION_RESTAGE"
   historical_s09_pair_status: "PRESERVED_NOT_CURRENT_INSTALLATION_CANDIDATE"
@@ -3144,7 +3144,7 @@ s09_dec367_integration_2026_11_30:
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "REVIEWER_BLIND_FIRST_FINAL_ASSESSMENT_OF_EXACT_QUALIFIED_SOURCE"
+  next_action: "AWAIT_SEPARATE_OWNER_AUTHORIZATION_FOR_CONTROLLED_INSTALLATION_PREPARATION"
   stage_prerelease: "0.1.20-bvp.6"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   expected_focused_count: 665
@@ -3162,4 +3162,15 @@ s09_dec367_integration_2026_11_30:
   stage_windows_ios_identity_sha256: "c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d"
   staged_artifact_root: 'C:\\temp\\c6b07a6a9c4e4ef39d772d20f9b68a21\\validation-artifacts'
   scope: "CORRECT_TEST_ONLY_VERSION_LABELS_NO_SHIPPING_RELEASE_NO_PHYSICAL_DISPATCH"
-  reviewer_acceptance_status: "NOT_YET_REVIEWED"
+  reviewer_acceptance_status: "PASS_WITH_MINOR_FINDINGS_FEATURE_ACCEPTED_SOFTWARE_ONLY"
+  reviewer_final_report: "dev/reviews/s09-prerelease-manifest-consistency-20261202-review-brain-12-final.md"
+  reviewer_final_report_commit: "a6fecab8b9abb1d2a5095a29dd054b01a40ebaef"
+  reviewer_frozen_assessment: "dev/reviews/s09-prerelease-manifest-consistency-20261202-review-brain-12-source.md"
+  reviewer_frozen_assessment_commit: "643b3d13758e675de372a1fdbf0b1a2ec673d96a"
+  reviewer_handoff_state_commit: "bda54d3f0e7aa888497ec258a972572d1ec6d6fa"
+  reviewer_minor_findings: "M1_NONPRISTINE_BLIND_FIRST_PASS_OWNER_ALLOWED_CONTINUATION;M2_NO_EXPLICIT_CORRUPTION_OR_SIMULTANEOUS_STAGING_TESTS"
+  builder_closeout_session: "build-brain-76"
+  builder_closeout_status: "COMPLETE_ACCEPTED_SOFTWARE_ONLY_NO_REQUALIFICATION_NO_PROMOTION"
+  builder_closeout_record: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-prerelease-manifest-consistency-builder-closeout-2026-12-02.md"
+  builder_closeout_record_commit: "b36d43b57b21bc648d56603a27064c92f5486e00"
+  next_installation_preparation_status: "OWNER_APPROVAL_AND_LOCAL_ARTIFACT_REHASH_REQUIRED"
