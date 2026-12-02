@@ -3127,26 +3127,39 @@ s09_current_validation_artifact_2026_11_28:
   release_authorized: false
 
 s09_dec367_integration_2026_11_30:
-  status: "INT01_SOURCE_READY_AWAITING_PHXCI_AND_RESTAGING"
-  branch: "build/ws07/s09-dec367-integration"
+  status: "INT01_CORRECTED_PRERELEASE_BUILDER_QUALIFIED_REVIEW_PENDING"
+  branch: "fix/ws07-s09-bvp-prerelease-version-consistency-20261202"
   master_baseline: "31a664f9b3361503c693f8a52a58d24d1b292d11"
   metadata_closeout: "c7148be4de389653db91d977be744fcb65509d1c"
   s09_closeout: "1fe3e07ebf8da23df1edc757fa300844471e1ec4"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-dec367-integration-and-restaging-2026-11-30.md"
-  handoff-count: 0
+  handoff-count: 1
   handoff-owner-role: BUILDER
-  handoff-recipient-role: BUILDER
+  handoff-recipient-role: REVIEWER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-07/S09_DEC367_INTEGRATION_RESTAGE"
   historical_s09_pair_status: "PRESERVED_NOT_CURRENT_INSTALLATION_CANDIDATE"
-  canonical_evidence_pointer: "HISTORICAL_DEC367_BU02_UNTIL_COMBINED_QUALIFICATION"
-  qualification_status: "NOT_RUN"
+  canonical_evidence_pointer: "dev/test-results/ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca/result.json"
+  qualification_status: "PASS_13_OF_13_FOCUSED_665_OF_665_PRODUCT_1413_OF_1413"
   master_integration_authorized: false
   installation_authorized: false
   physical_dispatch_authorized: false
   release_authorized: false
-  next_action: "EXECUTE_PINNED_PHXCI_SOFTWARE_ONLY_WITH_STAGE_VALIDATION_ARTIFACTS"
-  stage_prerelease: "0.1.20-bvp.5"
+  next_action: "REVIEWER_BLIND_FIRST_FINAL_ASSESSMENT_OF_EXACT_QUALIFIED_SOURCE"
+  stage_prerelease: "0.1.20-bvp.6"
   phxci_runtime_sha: "4cf0c865c7b189641e2acebc0a6ad757b6f01992"
   expected_focused_count: 665
   expected_native_count: 1413
-  source_readiness_status: "STATIC_INSPECTION_COMPLETE_EXECUTION_PENDING"
+  source_readiness_status: "COMPLETE_PHXCI_PASSED_SOURCE_FROZEN"
+  correction_planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-prerelease-manifest-consistency-2026-12-02.md"
+  qualified_source_sha: "177b4ab42e3ed730efad902997456aa0aa62387c"
+  qualified_source_tree: "7609f84269da790e215a6285eddbd8180db0a29a"
+  phxci_run_id: "ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca"
+  phxci_evidence_commit: "c6b838ec01097a650ac8ec76b331ba6a0f86c4b5"
+  phxci_result_md: "dev/test-results/ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca/result.md"
+  phxci_terminal_log: "dev/test-results/ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca/terminal.log"
+  stage_windows_ios_main_sha256: "dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe"
+  stage_windows_ios_manifest_sha256: "f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef"
+  stage_windows_ios_identity_sha256: "c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d"
+  staged_artifact_root: 'C:\\temp\\c6b07a6a9c4e4ef39d772d20f9b68a21\\validation-artifacts'
+  scope: "CORRECT_TEST_ONLY_VERSION_LABELS_NO_SHIPPING_RELEASE_NO_PHYSICAL_DISPATCH"
+  reviewer_acceptance_status: "NOT_YET_REVIEWED"
