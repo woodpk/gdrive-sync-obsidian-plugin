@@ -20,7 +20,7 @@ $Expected = [ordered]@{
  'release-sha256.txt'='6512118a2f2b81df3414185ec12cc7533dc69e6bf20863b657c45ea9e3cd56df'
 }
 $Work = 'C:\Temp\brain-bvp6-release-publisher-20261202'
-$Source = Join-Path $Work 'qualified-source'
+$Source = Join-Path $Work 'qualified-source-node-path-repair-v2' # New immutable-source checkout; preserve the failed npm install directory.
 $Assets = Join-Path $Work 'release-assets'
 $Controller = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $Evidence = Join-Path $Controller 'dev\_ca-output.md'
@@ -115,7 +115,28 @@ try {
  }
 
  Write-Host '--- STEP 3: REPRODUCE EXACT ACCEPTED NONSHIPPING FILES ---'
+ # PowerShell can resolve a node shim even when npm's cmd.exe lifecycle cannot.
+ # Resolve the actual running Node binary and explicitly put its directory on the inherited PATH.
+ $nodeExec = (Run node @('-p','process.execPath')).Trim()
+ if (-not (Test-Path -LiteralPath $nodeExec -PathType Leaf)) {
+   throw ('Node reported a missing executable: '+$nodeExec)
+ }
+ if ([IO.Path]::GetFileName($nodeExec) -ine 'node.exe') {
+   throw ('Node process.execPath did not resolve node.exe: '+$nodeExec)
+ }
+ $nodeDir = [IO.Path]::GetDirectoryName($nodeExec)
+ if ([string]::IsNullOrWhiteSpace($nodeDir)) { throw 'Could not determine node.exe directory.' }
+ $OldEnv['PATH'] = [Environment]::GetEnvironmentVariable('PATH','Process')
+ $env:PATH = $nodeDir + [IO.Path]::PathSeparator + $env:PATH
+ Write-Host ('NODE_EXECUTABLE='+$nodeExec)
+ Write-Host ('NODE_DIRECTORY_ADDED_TO_CHILD_PATH='+$nodeDir)
  if ((Run node @('--version')) -cne 'v22.23.2') { throw 'Requires Node v22.23.2.' }
+ # npm invokes install scripts through cmd.exe on Windows; check that runtime explicitly.
+ $childVersion = (Run cmd.exe @('/d','/c','node --version')).Trim()
+ Write-Host ('CMD_CHILD_NODE_VERSION='+$childVersion)
+ if ($childVersion -cne 'v22.23.2') {
+   throw ('cmd.exe still cannot locate the exact Node runtime: '+$childVersion)
+ }
  if ((Run npm @('--version')) -cne '10.9.8') { throw 'Requires npm 10.9.8.' }
  foreach ($key in @('BVP_VALIDATION_PRERELEASE_VERSION','BVP_DEC359_LIVE_RUN','BVP_VALIDATION_STAGE_ROOT','BVP_VALIDATION_STAGE_SOURCE')) {
    $OldEnv[$key] = [Environment]::GetEnvironmentVariable($key,'Process')
@@ -124,6 +145,15 @@ try {
  $env:BVP_DEC359_LIVE_RUN = 'NO'
  [Environment]::SetEnvironmentVariable('BVP_VALIDATION_STAGE_ROOT',$null,'Process')
  [Environment]::SetEnvironmentVariable('BVP_VALIDATION_STAGE_SOURCE',$null,'Process')
+ # Discard only dependencies from any interrupted attempt in this disposable source clone.
+ # The previous failed workspace remains intact for troubleshooting.
+ $modulesDir = Join-Path $Source 'node_modules'
+ if (Test-Path -LiteralPath $modulesDir) {
+   Write-Host ('CLEARING_PREVIOUS_PARTIAL_DEPENDENCIES='+$modulesDir)
+   try { Remove-Item -LiteralPath $modulesDir -Recurse -Force -ErrorAction Stop }
+   catch { throw ('Cannot clear partial node_modules in disposable workspace: '+$_.Exception.Message) }
+   if (Test-Path -LiteralPath $modulesDir) { throw 'Partial node_modules directory could not be fully removed.' }
+ }
  $null = Run npm @('--prefix',$Source,'ci','--no-audit','--no-fund')
  Push-Location $Source
  try {
