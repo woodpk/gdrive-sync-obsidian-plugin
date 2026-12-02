@@ -1,0 +1,103 @@
+name: Publish BRAIN BVP 0.1.20-bvp.6 prerelease
+
+on:
+  push:
+    branches:
+      - release/bvp-0.1.20-bvp.6-20261202
+    paths:
+      - .github/workflows/publish-bvp-0.1.20-bvp.6.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-bvp-0.1.20-bvp.6
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: woodpk/gdrive-sync-obsidian-plugin
+      VERSION: 0.1.20-bvp.6
+      SOURCE_SHA: 177b4ab42e3ed730efad902997456aa0aa62387c
+      SOURCE_TREE: 7609f84269da790e215a6285eddbd8180db0a29a
+      BVP_VALIDATION_PRERELEASE_VERSION: 0.1.20-bvp.6
+      BVP_DEC359_LIVE_RUN: "NO"
+    steps:
+      - name: Enable Windows Git long paths before checkout
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config --global core.longpaths true
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot enable Git long paths.' }
+          if ((git config --global --get core.longpaths) -ne 'true' -or $LASTEXITCODE -ne 0) { throw 'Git long paths were not enabled.' }
+      - name: Check out exact previously qualified staging source
+        uses: actions/checkout@v4
+        with:
+          repository: woodpk/gdrive-sync-obsidian-plugin
+          ref: 177b4ab42e3ed730efad902997456aa0aa62387c
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.2'
+      - name: Reproduce exact accepted Windows/iOS validation package
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -cne $env:SOURCE_SHA -or (git rev-parse 'HEAD^{tree}') -cne $env:SOURCE_TREE) { throw 'Source identity mismatch.' }
+          if (@(git status --porcelain --untracked-files=all).Count -ne 0) { throw 'Unexpected source checkout changes.' }
+          npm ci --no-audit --no-fund
+          node node_modules/typescript/bin/tsc -p test-platform/tsconfig.json
+          node .test-build/bvp/test-platform/src/build-validation-artifact.js
+          $dir = '.test-build/bvp-live-device/plugin'
+          $pins = [ordered]@{
+            'main.js' = 'dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe'
+            'manifest.json' = 'f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef'
+            'build-identity.json' = 'c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d'
+          }
+          $assets = @()
+          $lines = @()
+          foreach ($name in $pins.Keys) {
+            $file = Join-Path $dir $name
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            Write-Host "$hash  $name"
+            if ($hash -cne $pins[$name]) { throw "Qualified byte identity mismatch: $name. Publication blocked." }
+            $assets += $file
+            $lines += "$hash  $name"
+          }
+          $checksums = Join-Path $dir 'release-sha256.txt'
+          Set-Content -LiteralPath $checksums -Value $lines -Encoding utf8NoBOM
+          $assets += $checksums
+          # Create as a draft first; never overwrite an existing tag or release.
+          # The authenticated REST collection must succeed; failure is not absence.
+          $releaseTags = @(gh api "repos/$env:REPOSITORY/releases" --paginate --jq '.[].tag_name')
+          $tags = @(gh api "repos/$env:REPOSITORY/tags" --paginate --jq '.[].name')
+          if ($env:VERSION -cin $releaseTags -or $env:VERSION -cin $tags) { throw 'Existing release or tag; refusing overwrite.' }
+          $notes = @'
+          TEST ONLY — BVP validation prerelease. Not a general production release.
+
+          Owner-directed GitHub Actions publication of the exact previously PHX-CI-qualified Windows/iOS validation artifact bytes. The Windows and iOS packages carry byte-identical main.js, manifest.json and build-identity.json; manifest version 0.1.20-bvp.6. Frozen source: 177b4ab42e3ed730efad902997456aa0aa62387c; tree: 7609f84269da790e215a6285eddbd8180db0a29a. Original PHX-CI run: ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca; original evidence commit: c6b838ec01097a650ac8ec76b331ba6a0f86c4b5. Independent final review PASS WITH MINOR FINDINGS — FEATURE ACCEPTED (version consistency only) at a6fecab8b9abb1d2a5095a29dd054b01a40ebaef; Builder closeout at 5c1adb3f8acd86d782bf91656c26d034b1b1c113. This Actions job is artifact reproduction/publication, not a new PHX-CI qualification or software acceptance. Shipping version 0.1.19 and master remain unchanged. No physical installation, migration, OAuth/Drive or S09 physical approval is implied.
+          '@
+          gh release create $env:VERSION @assets --repo $env:REPOSITORY --target $env:SOURCE_SHA --draft --prerelease --latest=false --title "BRAIN BVP $env:VERSION (test only)" --notes $notes
+          $readback = Join-Path $env:RUNNER_TEMP 'bvp5-release-readback'
+          New-Item -ItemType Directory -Path $readback | Out-Null
+          gh release download $env:VERSION --repo $env:REPOSITORY --dir $readback
+          foreach ($name in $pins.Keys) {
+            if ((Get-FileHash -LiteralPath (Join-Path $readback $name) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pins[$name]) { throw "Draft readback mismatch: $name. Draft preserved." }
+          }
+          if ((Get-FileHash -LiteralPath (Join-Path $readback 'release-sha256.txt')).Hash -cne (Get-FileHash -LiteralPath $checksums).Hash) { throw 'Draft checksum asset mismatch.' }
+          gh release edit $env:VERSION --repo $env:REPOSITORY --draft=false --prerelease --latest=false
+          $release = gh release view $env:VERSION --repo $env:REPOSITORY --json isDraft,isPrerelease,tagName,url,assets | ConvertFrom-Json
+          $tag = gh api "repos/$env:REPOSITORY/git/ref/tags/$env:VERSION" --jq '.object.sha'
+          if ($release.isDraft -or -not $release.isPrerelease -or $release.tagName -cne $env:VERSION -or $tag -cne $env:SOURCE_SHA) { throw 'Published metadata mismatch; inspect release.' }
+          $expected = @('main.js','manifest.json','build-identity.json','release-sha256.txt') | Sort-Object
+          if (Compare-Object $expected @($release.assets.name | Sort-Object)) { throw 'Published assets mismatch.' }
+          Write-Host "PUBLISHED_RELEASE_URL=$($release.url)"
+          Write-Host 'PUBLICATION_COMPLETE: Exact previously qualified artifact bytes; no device installation.'
