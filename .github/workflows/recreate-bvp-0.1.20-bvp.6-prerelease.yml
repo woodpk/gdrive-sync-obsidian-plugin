@@ -1,0 +1,127 @@
+name: Recreate BRAIN BVP 0.1.20-bvp.6 prerelease for BRAT discovery
+
+on:
+  push:
+    branches:
+      - release/bvp-0.1.20-bvp.6-20261202
+    paths:
+      - .github/workflows/recreate-bvp-0.1.20-bvp.6-prerelease.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recreate-bvp-0.1.20-bvp.6-release
+  cancel-in-progress: false
+
+jobs:
+  recreate-indexed-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: woodpk/gdrive-sync-obsidian-plugin
+      VERSION: 0.1.20-bvp.6
+      SOURCE_SHA: 177b4ab42e3ed730efad902997456aa0aa62387c
+    steps:
+      - name: Recreate release record with byte-identical accepted artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $repo = $env:REPOSITORY
+          $tag = $env:VERSION
+          $source = '177b4ab42e3ed730efad902997456aa0aa62387c'
+          $oldReleaseId = 466655213
+          $pins = [ordered]@{
+            'main.js' = 'dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe'
+            'manifest.json' = 'f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef'
+            'build-identity.json' = 'c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d'
+            'release-sha256.txt' = '6512118a2f2b81df3414185ec12cc7533dc69e6bf20863b657c45ea9e3cd56df'
+          }
+          $ref = gh api "repos/$repo/git/ref/tags/$tag" | ConvertFrom-Json
+          if ($ref.object.type -cne 'commit' -or $ref.object.sha -cne $source) {
+            throw 'Tag does not point to accepted source; no mutation.'
+          }
+          $previous = gh api "repos/$repo/releases/tags/$tag" | ConvertFrom-Json
+          if ($previous.id -ne $oldReleaseId -or $previous.draft -or -not $previous.prerelease -or
+              $previous.target_commitish -cne $source -or @($previous.assets).Count -ne 4) {
+            throw 'Unexpected prior release identity/state; no mutation.'
+          }
+          foreach ($name in $pins.Keys) {
+            $asset = @($previous.assets | Where-Object { $_.name -ceq $name })
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne ('sha256:' + $pins[$name]) -or $asset[0].state -cne 'uploaded') {
+              throw "Prior published asset differs: $name. No mutation."
+            }
+          }
+          $assetsRoot = Join-Path $env:RUNNER_TEMP 'bvp6-preserved-assets'
+          New-Item -ItemType Directory -Path $assetsRoot -ErrorAction Stop | Out-Null
+          gh release download $tag --repo $repo --dir $assetsRoot
+          foreach ($name in $pins.Keys) {
+            $asset = Join-Path $assetsRoot $name
+            if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing source asset: $name" }
+            if ((Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pins[$name]) {
+              throw "Downloaded source asset differs: $name. No mutation."
+            }
+          }
+          $manifest = Get-Content -LiteralPath (Join-Path $assetsRoot 'manifest.json') -Raw | ConvertFrom-Json
+          if ($manifest.id -cne 'brain-google-drive-sync' -or $manifest.version -cne $tag) {
+            throw 'Frozen Obsidian manifest identity mismatches tag; no mutation.'
+          }
+          $identity = Get-Content -LiteralPath (Join-Path $assetsRoot 'build-identity.json') -Raw | ConvertFrom-Json
+          if ($identity.sourceCommit -cne $source -or $identity.artifactSha256 -cne $pins['main.js'] -or
+              $identity.manifestSha256 -cne $pins['manifest.json']) {
+            throw 'Frozen build-identity contract mismatch; no mutation.'
+          }
+          Write-Host 'PRESERVED_QUALIFIED_BYTES=PASS'
+          $initialList = @(gh api "repos/$repo/releases?per_page=100" --jq '.[].tag_name')
+          if ($tag -cin $initialList) {
+            Write-Host 'BRAT_RELEASE_LIST=PASS_ALREADY_INDEXED; no destructive replacement required.'
+            exit 0
+          }
+          Write-Host 'Deleting only unindexed release record. Git tag remains unchanged.'
+          gh api --method DELETE "repos/$repo/releases/$oldReleaseId"
+          $retainedTag = gh api "repos/$repo/git/ref/tags/$tag" | ConvertFrom-Json
+          if ($retainedTag.object.sha -cne $source) { throw 'Qualified Git tag unexpectedly changed: stop.' }
+          $assets = @($pins.Keys | ForEach-Object { Join-Path $assetsRoot $_ })
+          $notes = @'
+          TEST ONLY — BVP 0.1.20-bvp.6 validation prerelease, not production.
+          Exact accepted source: 177b4ab42e3ed730efad902997456aa0aa62387c
+          Exact accepted tree: 7609f84269da790e215a6285eddbd8180db0a29a
+          Original PHX-CI: ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca
+          Original evidence commit: c6b838ec01097a650ac8ec76b331ba6a0f86c4b5
+          Independent review: PASS WITH MINOR FINDINGS — software-only version correction.
+          Existing release object was omitted from GitHub releases/list used by BRAT. The identical downloaded and verified four accepted assets have been republished under the unchanged qualified tag.
+          This release authorizes no physical device installation, sync migration, release promotion or production use.
+          '@
+          gh release create $tag @assets --repo $repo --verify-tag --target $source --draft --prerelease --latest=false --title $tag --notes $notes
+          $new = gh api "repos/$repo/releases/tags/$tag" | ConvertFrom-Json
+          if ($new.id -eq $oldReleaseId -or @($new.assets).Count -ne 4) { throw 'New release record/asset count mismatch; draft preserved.' }
+          foreach ($name in $pins.Keys) {
+            $asset = @($new.assets | Where-Object { $_.name -ceq $name })
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne ('sha256:' + $pins[$name])) {
+              throw "New draft bytes mismatch: $name. Draft preserved."
+            }
+          }
+          gh release edit $tag --repo $repo --draft=false --prerelease --latest=false
+          $published = gh api "repos/$repo/releases/tags/$tag" | ConvertFrom-Json
+          if ($published.draft -or -not $published.prerelease -or $published.tag_name -cne $tag) {
+            throw 'New release not public prerelease.'
+          }
+          if (@($published.assets).Count -ne 4) { throw 'New published asset count mismatch.' }
+          foreach ($name in $pins.Keys) {
+            $asset = @($published.assets | Where-Object { $_.name -ceq $name })
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne ('sha256:' + $pins[$name])) { throw "Published asset mismatch: $name" }
+          }
+          $listed = $false
+          foreach ($attempt in 1..12) {
+            $list = @(gh api "repos/$repo/releases?per_page=100" --jq '.[].tag_name')
+            $listed = $tag -cin $list
+            Write-Host "BRAT_RELEASE_INDEX_ATTEMPT_$attempt=$listed"
+            if ($listed) { break }
+            Start-Sleep -Seconds 5
+          }
+          if (-not $listed) { throw 'New release still missing from list consumed by BRAT. GH backend indexing blocked.' }
+          Write-Host "BRAT_RELEASE_LIST=PASS"
+          Write-Host "NEW_RELEASE_ID=$($published.id)"
+          Write-Host "RELEASE_URL=$($published.html_url)"
