@@ -364,3 +364,18 @@ End time: 20261202135030
 **********************
 
 END TRANSCRIPT
+
+---
+## BRAIN 0.1.20-bvp.6 — publication outcome corrected after false-negative script result
+
+- Evidence addendum date: 2026-12-02.
+- This addendum preserves, and does not overwrite, the full original failed-wrapper transcript above.
+- Local launcher: `dev/scripts/Publish-BRAIN-BVP6-Prerelease.ps1`, run reported `PUBLICATION=BLOCKED` and process exit 1.
+- **Direct observed effect:** GitHub PATCH of release `466682073` succeeded; release now has `draft=false`, `prerelease=true`, tag `0.1.20-bvp.6`, published at `2026-12-02T18:50:28Z`.
+- The attached original PowerShell log independently shows `RELEASE_LIST_ATTEMPT_1=True`, followed by a **failed additional unauthenticated public-list assertion**, which produced the misleading final exit 1.
+- A subsequent independent GitHub connector read verified that `GET /releases/466682073`, `GET /releases/tags/0.1.20-bvp.6`, and `GET /releases?per_page=100` each expose the **same published prerelease ID 466682073**.
+- Git tag `refs/tags/0.1.20-bvp.6` remains at original accepted source `177b4ab42e3ed730efad902997456aa0aa62387c`.
+- The published assets remained unchanged: `main.js` SHA-256 `dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe`; `manifest.json` `f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef`; `build-identity.json` `c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d`; `release-sha256.txt` `6512118a2f2b81df3414185ec12cc7533dc69e6bf20863b657c45ea9e3cd56df`.
+- **Corrected outcome:** GitHub release publication **PASS**; GitHub Releases listing **PASS**; subsequent BRAT in-app refresh/install not physically verified.
+- No rebuilding, source modification, retagging, GitHub Actions, or device installation was needed for this correction.
+- Publication URL: https://github.com/woodpk/gdrive-sync-obsidian-plugin/releases/tag/0.1.20-bvp.6
