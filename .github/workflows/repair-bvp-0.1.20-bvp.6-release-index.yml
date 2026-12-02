@@ -1,0 +1,92 @@
+name: Repair BRAIN BVP 0.1.20-bvp.6 prerelease visibility
+
+on:
+  push:
+    branches:
+      - release/bvp-0.1.20-bvp.6-20261202
+    paths:
+      - .github/workflows/repair-bvp-0.1.20-bvp.6-release-index.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repair-bvp-0.1.20-bvp.6-index
+  cancel-in-progress: false
+
+jobs:
+  restore-release-list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: woodpk/gdrive-sync-obsidian-plugin
+      VERSION: 0.1.20-bvp.6
+      SOURCE_SHA: 177b4ab42e3ed730efad902997456aa0aa62387c
+    steps:
+      - name: Preserve qualified assets and repair GitHub release-list visibility
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $repo = $env:REPOSITORY
+          $tag = $env:VERSION
+          $release = gh api "repos/$repo/releases/tags/$tag" | ConvertFrom-Json
+          if ($release.id -ne 466655213 -or $release.tag_name -cne $tag -or $release.draft -or -not $release.prerelease) {
+            throw 'Unexpected release identity or state: refusing mutation.'
+          }
+          $ref = gh api "repos/$repo/git/ref/tags/$tag" | ConvertFrom-Json
+          if ($ref.object.type -cne 'commit' -or $ref.object.sha -cne $env:SOURCE_SHA) {
+            throw 'Tagged source is not the qualified commit: refusing mutation.'
+          }
+          $pins = [ordered]@{
+            'main.js' = 'dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe'
+            'manifest.json' = 'f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef'
+            'build-identity.json' = 'c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d'
+            'release-sha256.txt' = '6512118a2f2b81df3414185ec12cc7533dc69e6bf20863b657c45ea9e3cd56df'
+          }
+          if (@($release.assets).Count -ne $pins.Count) { throw 'Asset count differs: refusing mutation.' }
+          foreach ($name in $pins.Keys) {
+            $asset = @($release.assets | Where-Object { $_.name -ceq $name })
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne ('sha256:' + $pins[$name]) -or $asset[0].state -cne 'uploaded') {
+              throw "Unexpected published asset $name : refusing mutation."
+            }
+          }
+          Write-Host 'FROZEN RELEASE/TAG/FOUR ASSET DIGESTS: CONFIRMED'
+          $listed = @((gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json) | Where-Object { $_.tag_name -ceq $tag })
+          Write-Host "INITIAL_RELEASE_LIST_MATCHES=$($listed.Count)"
+          if ($listed.Count -ne 1) {
+            Write-Host 'Release missing from list: toggling existing release draft and republishing metadata without altering assets or tag.'
+            gh release edit $tag --repo $repo --draft --title $tag
+            gh release edit $tag --repo $repo --draft=false --prerelease --latest=false --title $tag
+          } elseif ($release.name -cne $tag) {
+            Write-Host 'Release is indexed; aligning its title with the BRAT tag/manifest version.'
+            gh release edit $tag --repo $repo --title $tag
+          }
+          $final = gh api "repos/$repo/releases/tags/$tag" | ConvertFrom-Json
+          $tagAfter = gh api "repos/$repo/git/ref/tags/$tag" | ConvertFrom-Json
+          if ($final.id -ne 466655213 -or $final.draft -or -not $final.prerelease -or
+              $final.name -cne $tag -or $tagAfter.object.sha -cne $env:SOURCE_SHA) {
+            throw 'Published release metadata or qualified tag changed unexpectedly.'
+          }
+          if (@($final.assets).Count -ne $pins.Count) { throw 'Post-publish asset count mismatch.' }
+          foreach ($name in $pins.Keys) {
+            $asset = @($final.assets | Where-Object { $_.name -ceq $name })
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne ('sha256:' + $pins[$name])) {
+              throw "Post-publish digest mismatch: $name"
+            }
+          }
+          $visible = $false
+          foreach ($attempt in 1..18) {
+            $versions = @(gh api "repos/$repo/releases?per_page=100" --jq '.[].tag_name')
+            $visible = $tag -cin $versions
+            Write-Host "RELEASE_LIST_ATTEMPT_$attempt=$visible"
+            if ($visible) { break }
+            Start-Sleep -Seconds 5
+          }
+          if (-not $visible) {
+            throw 'Release remains absent from GitHub release-list endpoint used by BRAT. Publication visibility still blocked.'
+          }
+          Write-Host 'BRAT_RELEASE_LIST=PASS'
+          Write-Host 'RELEASE_VERSION=0.1.20-bvp.6'
+          Write-Host 'RELEASE_URL=https://github.com/woodpk/gdrive-sync-obsidian-plugin/releases/tag/0.1.20-bvp.6'
