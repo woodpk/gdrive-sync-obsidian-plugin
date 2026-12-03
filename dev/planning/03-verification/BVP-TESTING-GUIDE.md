@@ -6,6 +6,18 @@
 
 > **In one minute:** Most synchronization logic has already been tested automatically using the existing Windows-hosted virtual devices. **Do not rerun those suites just because we are now testing in Obsidian.** Use the isolated Windows BVP vault for the real Windows/Google Drive behavior that simulation cannot prove. **A real iPhone is deferred under Owner decision DEC-347**; use one only for the remaining **genuinely iOS-specific** evidence after a separate explicit Owner authorization. Do not pretend the simulator is the iOS operating system.
 
+## At-a-glance progress
+
+| Area | Status today | What that means |
+| --- | --- | --- |
+| **Automated source and BVP tests** | **COMPLETED — PASS** | Current `.6` source: 665/665 BVP, 1,413/1,413 product, 13/13 verification stages; historical 107/107 direct deterministic tests are separately recorded |
+| **Windows BVP-3 installation and pairing** | **SET UP — owner observed** | Three installed release files hash-verified; isolated Drive root created; plugin reports `idle-ready`. **No sync test has passed yet** |
+| **S09A physical acceptance** | **NOT COMPLETE** | Real Windows+iOS device-bound evidence, original S09A acceptance and separate authorizations remain open |
+| **S09B–S09E real-platform checks** | **NOT STARTED** | Do not mistake passing simulation for live sync, real network/device lifecycle or mobile evidence |
+| **Real iPhone** | **DEFERRED** | DEC-347 requires a separate explicit Owner decision before actual mobile testing |
+
+**How to use this document:** Scroll to **[Section 2 — completed test checkboxes](#2-test-progress-checklist)** and **[Section 3 — remaining test checkboxes](#3-the-actual-plan-what-goes-where)**. A checked item means **the specifically stated evidence exists**; it does not make every parent phase PASS. Every unchecked real-device item remains pending, not failed.
+
 ## 1. Three kinds of proof — and what they really mean
 
 | Label | What it tests | What it cannot prove |
@@ -16,15 +28,49 @@
 
 **Key distinction:** BVP's “simulated iPhone” is a *logical device in a deterministic virtual world*. It is **not** an iPhone or an iOS emulator. A registered `live` scenario is **not automatically runnable in the simulator**. Check the mode and actual runner before claiming coverage.
 
-## 2. What has already been done? Do not start over
+## 2. Test progress checklist
 
-- **Latest accepted software-only qualification:** `0.1.20-bvp.6`, exact executable source `177b4ab42e3ed730efad902997456aa0aa62387c`. PHX-CI run `ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca`: **665/665 focused BVP tests, 1,413/1,413 native product tests, 13/13 stages PASS**. Independent review accepted the prerelease-version correction with minor findings. This is **software evidence, not iPhone evidence**. [Original result](../../test-results/ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca/result.md).
-- **Additional operational simulation evidence:** the November 28 DEC-339/362 direct BVP run reported **107/107** tests passing (25 metadata-continuity plus 82 recovery/safety), using **an earlier exact accepted source**. Preserve its provenance; do not relabel it as a physical or fresh `.6` run. [Assessment](../02-workstreams/WS-05-integrated-sync-product/tasks/dec339-direct-bvp-operational-assessment-2026-11-28.md) · [Original summary](../../research/bvp-operational-runs/30455216137b4a808365e2c68dca78e2/operational-summary.json).
-- **S09A simulated readiness software** already has published PASS evidence; STATE explicitly says **do not rerun it administratively**. [STATE](../../state/current-state.yaml).
-- **Owner-reported December 3 Windows progress:** a new isolated BVP-3 vault has the verified `.6` files, an isolated Google Drive managed root, and plugin status `idle-ready`. This is a **reported real Windows observation**, **not** a formal S09A Windows+iOS PASS, BVP live-run receipt, or successful synchronization.
-- **Known separate problem:** the earlier BVP-2 canonical-inventory migration blocked startup. Fresh BVP-3 startup does **not** prove that migration works.
+**Legend:** `[x]` = completed for the **exact source and kind of evidence shown**; `[ ]` = still pending, blocked, deferred, or not established. **“Completed automatically” is not “completed on a real iPhone.”** Evidence links are attached below; individual tests remain in the original machine-readable results. To keep this checklist human-readable, a single checkbox represents an established test group, not hundreds of repeated one-line test cases.
 
-**Rule:** Reuse original results against their own immutable source identities. Re-run a test only for a documented change, real defect, or unsatisfied acceptance requirement—not to recreate an already accepted checklist.
+### A. Automated testing — completed, do not rerun routinely
+
+**Exact `0.1.20-bvp.6` software run (December 2, 2026)** — [full original report](../../test-results/ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca/result.md) · [machine-readable evidence](../../test-results/ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca/result.json):
+
+- [x] **Complete BVP automated suite:** 665/665 tests PASS.
+- [x] **Complete product automated suite:** 1,413/1,413 tests PASS.
+- [x] **All 13 source-qualification stages:** PASS; source `177b4ab42e3ed730efad902997456aa0aa62387c`.
+- [x] **Independent review** of the `.6` version correction: PASS WITH MINOR FINDINGS — accepted for **software scope** ([final review](../../reviews/s09-prerelease-manifest-consistency-20261202-review-brain-12-final.md)).
+- [x] **S06A —** initialization, initial and one-sided sync rules (deterministic).
+- [x] **S06B —** text merge, true conflict, binary conflict, delete-versus-modify rules (deterministic).
+- [x] **S06C —** delete/absence, stale devices, clock skew and unreadable paths (deterministic).
+- [x] **S06D —** move/rename identity, invalid paths and collisions (deterministic).
+- [x] **S06E —** excluded/protected files, unknown binaries and empty folders (deterministic).
+- [x] **S07A —** crash-order, commit and ambiguous-effect safety (deterministic).
+- [x] **S07B —** corrupted/incompatible state, cursor, root and remote-listing recovery (deterministic).
+- [x] **S07C —** device authority, cloning/restoration and cancellation (deterministic).
+- [x] **S07D —** upload/download integrity and retry/failure semantics (deterministic).
+- [x] **S07E —** quota/disk, destructive safety, protected configuration and lifecycle faults (deterministic).
+- [x] **S08 —** automated validation infrastructure, artifact/relay/controller and runtime-boundary tests within the focused BVP suite.
+- [x] **S09A readiness *software* tests —** simulated responses, guarded dispatch, identity matching and failure handling; **no actual iPhone was tested** ([STATE](../../state/current-state.yaml)).
+
+**Additional already completed direct BVP operations (November 28, 2026)** — these are **earlier exact-source** results, not a new `.6` run:
+
+- [x] **DEC-339 metadata continuity and simulated multi-device lifecycle:** 25/25 PASS ([result](../../research/bvp-operational-runs/30455216137b4a808365e2c68dca78e2/dec339-metadata-continuity-result.json)).
+- [x] **S07 recovery/safety/scale including S07F:** 82/82 PASS ([result](../../research/bvp-operational-runs/30455216137b4a808365e2c68dca78e2/s07-fault-recovery-safety-result.json)). 
+- [x] **107/107 direct deterministic tests overall:** original results reconciled; **no real Google service or iOS runtime was used** ([assessment](../02-workstreams/WS-05-integrated-sync-product/tasks/dec339-direct-bvp-operational-assessment-2026-11-28.md)).
+
+### B. BVP-3 Windows test-vault setup — completed observations, **not** a physical test-suite PASS
+
+- [x] **Fresh Windows vault prepared:** `D:\\~TESTING\\bvp-3` with no copied old pairing/relay/database settings (December 3 owner-provided setup output).
+- [x] **Installed `.6` release files verified:** `main.js`, `manifest.json`, `build-identity.json`; all three installed SHA-256 checks PASS (owner-provided PowerShell log, `C:\\Temp\\brain-bvp3-setup-20261203\\bvp3-setup-20261203-070053-074.log`).
+- [x] **Real Obsidian plugin loads:** correct version reported by owner; startup showed expected `Setup required` before pairing.
+- [x] **New isolated managed Google Drive vault created and connected:** [BVP-3 Drive folder](https://drive.google.com/drive/u/1/folders/1dVmDG2DDBbql2P2PX5b4yEvUOF-4-i4C), owner-reported.
+- [x] **BVP-3 status is `idle-ready`:** owner-reported after setup/pairing.
+- [ ] **Formal S09A Windows+iOS physical acceptance:** **NOT complete.** No complete two-device, live-run, authenticated/receipt-bound S09A evidence and acceptance has been presented.
+- [ ] **Actual BVP-3 file synchronization success:** **NOT tested/verified** by the observations above.
+- [ ] **Original BVP-2 inventory migration failure:** separately **UNRESOLVED**; clean BVP-3 initialization does not test that migration.
+
+**What the checkmarks do *not* mean:** None of the above proves iPhone installation, same-device iPhone OAuth, a real two-device run, upload/download success, or the resolution of the BVP-2 migration issue.
 
 ## 3. The actual plan: what goes where
 
@@ -37,6 +83,51 @@
 | **S09E — Security and lifecycle** | Auth-failure handling, state preservation, revocation classification, re-link/unlink rules and lifecycle invariants | Actual Windows Google revocation/reauthentication and Windows plugin disable/re-enable or uninstall/reinstall, when approved | **On-device iOS OAuth restoration and iOS plugin/credential/data lifecycle** where the requirement specifically concerns iOS. A Windows revocation proves real provider behavior, but not iPhone credential persistence |
 
 **Important:** The rightmost column explains the *unresolved original physical acceptance obligations*. It is **not an instruction to run them now**. The existing S09A–S09E documents are **PREPLANNED / NOT-YET-EXECUTABLE** and DEC-347 defers actual mobile testing until an explicit new Owner decision. Their acceptance criteria have **not** been waived.
+
+### C. Remaining real-platform test checklist — do **only** when authorized
+
+These boxes are intentionally **unchecked**. Each case is a distinct live/physical claim; the already completed automated semantics above do **not** need to be repeated. **DEC-347 still defers all physical iPhone activities**. Items below describe the existing planned gates, not immediate instructions.
+
+#### S09A — Installation, authentication, pairing and readiness
+
+- [ ] **WINDOWS LIVE:** reconcile exact BVP-3 installed/runtime identity, production-authoritative managed-root pairing and device/relay observations into a properly accepted S09A run (not merely the visible `idle-ready` status).
+- [ ] **IPHONE LIVE — DEFERRED:** prove the exact artifact actually loads in iOS Obsidian, independently authenticates on that iPhone and pairs to the same managed root with a distinct device identity. **Why:** the simulator has no iOS Obsidian runtime or real mobile OAuth.
+- [ ] **S09A formal acceptance:** independently observed, source/device/run-bound Windows **and iPhone** evidence and acceptance, under the original plan. **Do not call S09A PASS before this.**
+
+#### S09B — Real synchronization and conflict
+
+- [ ] **WINDOWS LIVE:** a controlled, approved BVP-3 ↔ actual Google Drive write/read and verified production receipt. **Why:** modeled Drive calls are not real provider interactions.
+- [ ] **IPHONE LIVE — DEFERRED:** representative Windows→iPhone creation/download and iPhone→Windows update/download. **Why:** proves actual mobile adapter and cross-device interoperability, not another deterministic semantics permutation.
+- [ ] **IPHONE LIVE — DEFERRED:** one representative real cross-device text merge/conflict and convergence. **Why:** proves real clients exchange and apply concurrent edits.
+- [ ] **S09B accepted physical evidence** after S09A acceptance.
+
+#### S09C — Real network outage and application restart
+
+- [ ] **WINDOWS LIVE:** genuine Windows offline/reconnect and subsequent safe recovery.
+- [ ] **WINDOWS LIVE:** actual Windows Obsidian termination, restart and safe resumed reconciliation.
+- [ ] **IPHONE LIVE — DEFERRED:** only actual iOS suspension, app restart/foreground transition and recovery obligations not demonstrable on Windows. **Why:** simulated restarts cannot reproduce iOS lifecycle.
+- [ ] **S09C accepted physical evidence** after S09B.
+
+#### S09D — Real paths, content and mobile resources
+
+- [ ] **WINDOWS LIVE:** representative actual Windows path/Unicode handling and content-integrity verification.
+- [ ] **IPHONE LIVE — DEFERRED:** actual iOS storage/DataAdapter paths and representative transfer/integrity behavior.
+- [ ] **IPHONE LIVE — DEFERRED:** bounded, real mobile large-transfer/resource observation (the registered live test uses an **8 MiB** binary fixture). **Why:** simulated resources are not phone resource limits.
+- [ ] **S09D accepted physical evidence** after S09C.
+
+#### S09E — Real provider authorization and plugin lifecycle
+
+- [ ] **WINDOWS LIVE:** real Google revocation, observed non-success, and normal same-device reauthorization/restoration.
+- [ ] **WINDOWS LIVE:** real plugin disable/re-enable or uninstall/reinstall and data preservation, under the documented live contract.
+- [ ] **IPHONE LIVE — DEFERRED:** iOS-specific credential persistence, restoration and plugin/device lifecycle checks still required by target specification. **Why:** Windows credentials and installed plugin behavior are not iOS proof.
+- [ ] **S09E accepted physical evidence** after S09D.
+
+#### S09F / S09V — Final closeout
+
+- [ ] **S09F:** reconcile existing accepted automated evidence with **actually completed** real-platform results, listing any deferred iOS requirement as UNVERIFIED/BLOCKED.
+- [ ] **S09V / Stage-3 readiness:** final applicable verification, review and Owner acceptance based on real evidence; no invented completeness from a simulator.
+
+**Status rule:** Until explicitly authorized and run, these remain *pending/deferred*, not FAIL and not PASS. Future Owner changes to the physical scope must be formally recorded; this checklist does not waive the original test requirements.
 
 ### The shortest defensible real-iPhone test set (if later authorized)
 
