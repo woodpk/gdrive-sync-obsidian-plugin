@@ -1,5 +1,7 @@
 # Engineering Scripts
 
+**BVP operators — first read:** [Human-friendly BRAIN testing guide](../planning/03-verification/BVP-TESTING-GUIDE.md), then the mandatory [BVP operator runbook](../planning/03-verification/bvp-operator-runbook.md) and current STATE. These distinguish already-qualified simulated tests from Windows live and separately authorized iPhone-only checks. Do not invent or rerun tests based on registered live scenario names alone.
+
 Purpose: repository-controlled engineering and PHX-CI operating scripts only.
 
 Allowed artifact classes: scripts that invoke, configure, operate, or publish PHX-CI execution, plus non-validation engineering automation that does not create a competing validation authority.
