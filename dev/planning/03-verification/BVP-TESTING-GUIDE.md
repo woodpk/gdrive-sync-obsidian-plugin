@@ -61,8 +61,8 @@
 
 ### B. BVP-3 Windows test-vault setup — completed observations, **not** a physical test-suite PASS
 
-- [x] **Fresh Windows vault prepared:** `D:\\~TESTING\\bvp-3` with no copied old pairing/relay/database settings (December 3 owner-provided setup output).
-- [x] **Installed `.6` release files verified:** `main.js`, `manifest.json`, `build-identity.json`; all three installed SHA-256 checks PASS (owner-provided PowerShell log, `C:\\Temp\\brain-bvp3-setup-20261203\\bvp3-setup-20261203-070053-074.log`).
+- [x] **Fresh Windows vault prepared:** `D:\~TESTING\bvp-3` with no copied old pairing/relay/database settings (December 3 owner-provided setup output).
+- [x] **Installed `.6` release files verified:** `main.js`, `manifest.json`, `build-identity.json`; all three installed SHA-256 checks PASS (owner-provided PowerShell log, `C:\Temp\brain-bvp3-setup-20261203\bvp3-setup-20261203-070053-074.log`).
 - [x] **Real Obsidian plugin loads:** correct version reported by owner; startup showed expected `Setup required` before pairing.
 - [x] **New isolated managed Google Drive vault created and connected:** [BVP-3 Drive folder](https://drive.google.com/drive/u/1/folders/1dVmDG2DDBbql2P2PX5b4yEvUOF-4-i4C), owner-reported.
 - [x] **BVP-3 status is `idle-ready`:** owner-reported after setup/pairing.
