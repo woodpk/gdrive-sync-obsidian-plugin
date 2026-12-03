@@ -1,5 +1,7 @@
 # Development Repository Layout
 
+**Before any BVP test recommendation or physical-test session:** [Read the human-friendly BRAIN testing guide](planning/03-verification/BVP-TESTING-GUIDE.md) for simulation versus real Windows/iPhone proof and accepted evidence. The mandatory [BVP operator runbook](planning/03-verification/bvp-operator-runbook.md) links it first, per repository-root `AGENTS.md` discovery. Do not recreate the already documented test-scope analysis.
+
 **DEC-339 planning update (2026-11-17):** [Minimal inventory integration plan](planning/02-workstreams/WS-05-integrated-sync-product/tasks/dec339-inventory-production-integration-2026-11-17.md) aligns current dormant software with WS-02/03/05/07 ownership. No changes to historical decisions/evidence, active WS-07 work or shipping product behavior. This is planning only; not live migration, activation, physical testing or release.
 
 ## Current DEC-357 / WCO-06 software-only closeout (2026-11-14)
