@@ -598,3 +598,69 @@ for (const scenario of convergenceCases) {
     assert.deepEqual(provider.bytes, encode(initial));
   });
 }
+
+
+/**
+ * BVP-3 live finding 2026-12-04: the first completed synchronization may
+ * advance the provider Changes horizon while canonical authority still holds
+ * the first-sync start cursor and no inventory generation is published.
+ * After process restart, the next normal plan must durably learn that gap
+ * before a guarded metadata-inventory rebaseline. No safety guard is waived.
+ */
+test("BVP-3: post-first-sync restart closes verified Changes gap before inventory rebaseline", async () => {
+  const provider = new ByteProvider();
+  const backing = await device(provider, 41);
+  let active = await backing.open();
+  try {
+    await run(active, true);
+    const before = await authority(active);
+    assert.equal(before.changeCursor, provider.cursor);
+    assert.equal(before.learnedRemoteBatches.length, 0);
+    const changed = "provider changed after first sync\n";
+    provider.bytes = encode(changed);
+    provider.revision += 1;
+    const newCursor = provider.cursor;
+    await active.controller.beginRuntimeDisposal();
+    active = await backing.open();
+
+    const preview = await active.controller.previewManual();
+    assert.ok(preview, JSON.stringify(active.controller.currentSurface().status));
+    assert.equal(active.controller.currentSurface().status.kind, "idle-ready");
+    assert.deepEqual(preview.operations.filter(op => op.kind !== "noop").map(op => op.kind), ["download-update"]);
+    const learned = await authority(active);
+    assert.equal(learned.changeCursor, newCursor, "only a durably learned Changes edge may move the cursor");
+    assert.ok(learned.learnedRemoteBatches.length > 0, "rebuild did not retain learned cursor history");
+    assert.equal((await active.controller.requestPreviewAction({ kind: "execute-plan", planId: preview.planId })).status, "accepted");
+    await stateProof(active, provider, changed);
+    assert.equal(provider.applied.length, 0, "restart must not upload or rewrite remote content");
+    assert.deepEqual(provider.rejected, []);
+  } finally {
+    await active.controller.beginRuntimeDisposal();
+  }
+});
+
+test("BVP-3: unavailable Changes during first post-sync rebuild preserves canonical authority and remote bytes", async () => {
+  const provider = new ByteProvider();
+  const backing = await device(provider, 42);
+  let active = await backing.open();
+  try {
+    await run(active, true);
+    const before = await authority(active);
+    const originalBytes = Uint8Array.from(provider.bytes);
+    provider.revision += 1;
+    provider.refuseChanges = true;
+    await active.controller.beginRuntimeDisposal();
+    active = await backing.open();
+    const preview = await active.controller.previewManual();
+    assert.equal(preview, undefined, "no plan is permitted without complete Changes proof");
+    assert.notEqual(active.controller.currentSurface().status.kind, "idle-ready");
+    const after = await authority(active);
+    assert.equal(after.changeCursor, before.changeCursor);
+    assert.equal(after.learnedRemoteBatches.length, before.learnedRemoteBatches.length);
+    assert.deepEqual(provider.bytes, originalBytes);
+    assert.equal(provider.applied.length, 0);
+  } finally {
+    provider.refuseChanges = false;
+    await active.controller.beginRuntimeDisposal();
+  }
+});
