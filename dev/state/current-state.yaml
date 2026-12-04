@@ -3152,17 +3152,17 @@ s09_dec367_integration_2026_11_30:
   source_readiness_status: "STATIC_INSPECTION_COMPLETE_EXECUTION_PENDING"
 
 s09a_bvp6_controller_binding_2026_12_03:
-  status: "SOFTWARE_ONLY_TECHNICAL_REVIEW_ACCEPTED_FORMAL_HANDOFF_BLOCKED"
+  status: "SOFTWARE_ONLY_REVIEW_ACCEPTED_BUILDER_TO_REVIEWER_TRANSFER_PUBLISHED"
   active_workstream: "WS-07-brain-verification-platform"
   active_build_unit: "S09A_BVP6_CONTROLLER_BINDING"
-  handoff-count: 0
+  handoff-count: 1
   handoff-owner-role: BUILDER
-  handoff-recipient-role: BUILDER
+  handoff-recipient-role: REVIEWER
   handoff-feature-id: "woodpk/gdrive-sync-obsidian-plugin/WS-07/S09A_BVP6_CONTROLLER_BINDING"
-  handoff-count-basis: "INITIALIZED_ZERO_NO_PREVIOUS_VALID_PUBLISHED_CROSS_ROLE_TRANSFER"
-  incoming_builder_to_reviewer_transfer: "NOT_PUBLISHED"
-  outgoing_reviewer_to_builder_transfer: "BLOCKED_NO_VALID_INCOMING_HANDOFF"
-  source_branch: "fix/ws07-s09a-bvp6-binding-20261203"
+  handoff-count-basis: "INITIALIZED_ZERO_THEN_NEW_BUILDER_TO_REVIEWER_TRANSFER_COUNT_1"
+  incoming_builder_to_reviewer_transfer: "PUBLISHED"
+  outgoing_reviewer_to_builder_transfer: "PENDING_REVIEWER_VERIFICATION_AND_OWN_PUBLICATION"
+  transfer_publication_context: "LATE_ADMINISTRATIVE_RECOVERY_REVIEW_REPORT_ALREADY_PUBLISHED_NO_RETROACTIVE_CLAIM"\n  source_branch: "fix/ws07-s09a-bvp6-binding-20261203"
   planning: "dev/planning/02-workstreams/WS-07-brain-verification-platform/tasks/s09/s09-current-identity-binding-contract-2026-11-29.md"
   qualified_source_sha: "7e0bc92c17f75765026574204a0232c977965c67"
   qualified_tree_sha: "971ca0d50c1fac73e82388ac33bf7b89248f8b45"
@@ -3181,4 +3181,4 @@ s09a_bvp6_controller_binding_2026_12_03:
   live_drive_mutation_authorized: false
   master_integration_authorized: false
   release_authorized: false
-  next_action: "RESOLVE_FORMAL_HANDOFF_GOVERNANCE_WITHOUT_BACKDATING_OR_INVENTING_TRANSFER"
+  next_action: "REVIEWER_VERIFY_COUNT_1_AND_EXISTING_REVIEW_THEN_PUBLISH_REVIEWER_TO_BUILDER_COUNT_2"
