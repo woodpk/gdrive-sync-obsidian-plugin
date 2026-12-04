@@ -20,6 +20,8 @@ import { decodeScenarioCheckpoint } from "../../src/scenario/scenario-checkpoint
 import type { ScenarioResumeEvidence } from "../../src/scenario/scenario-checkpoint";
 
 const MARKER = "BVP-PHXCI-BRIDGE-V1";
+// Exact Owner-observed isolated BVP-3 vault; not a generic path allowance.
+const S09A_BVP3_RELAY_ROOT = "D:\\~TESTING\\bvp-3\\.obsidian\\plugins\\brain-google-drive-sync\\.bvp-relay";
 const MAX_FRAME_BYTES = 96 * 1024;
 const MAX_PUBLISHED_EVIDENCE_BYTES = 2 * 1024 * 1024;
 const MAX_RESULT_BYTES = 48 * 1024;
@@ -777,8 +779,9 @@ function isApprovedWindowsPluginRelay(path: string): boolean {
   return typeof path === "string" && !path.includes("..") &&
     !path.includes("\0") && !path.startsWith("\\\\") &&
     win32.isAbsolute(path) &&
-    /^D:\\bvp-s08f-vault-[a-f0-9]{32}\\\.obsidian\\plugins\\brain-google-drive-sync\\\.bvp-relay$/i.test(path) &&
-    win32.normalize(path).toLowerCase() === path.toLowerCase();
+    win32.normalize(path).toLowerCase() === path.toLowerCase() &&
+    (/^D:\\bvp-s08f-vault-[a-f0-9]{32}\\\.obsidian\\plugins\\brain-google-drive-sync\\\.bvp-relay$/i.test(path) ||
+      path.toLowerCase() === S09A_BVP3_RELAY_ROOT.toLowerCase());
 }
 
 /** Construct only the existing BVP CLI's supported arguments, never a shell command. */
@@ -804,6 +807,8 @@ export function buildLiveRunnerArguments(
   // with Obsidian; all checkpoint/results/identity stay in C:\temp\<GUID>.
   const physical = paths.physicalPluginRelayRoot !== undefined;
   const dualReadiness = attempt.battery === "s09a-dual-device-readiness";
+  const currentBvp6 = dualReadiness && isCurrentS09AArtifact(attempt.sourceCommit, attempt.artifactSha256);
+  const bvp3Relay = paths.relayRoot.toLowerCase() === S09A_BVP3_RELAY_ROOT.toLowerCase();
   if (privatePhysicalDeviceIds) {
     const expectedLabels = dualReadiness ? ["ios", "windows"] : ["windows"];
     if (!physical ||
@@ -819,6 +824,7 @@ export function buildLiveRunnerArguments(
   }
   if (physical && (paths.physicalPluginRelayRoot !== paths.relayRoot ||
       !isApprovedWindowsPluginRelay(paths.relayRoot) ||
+      (dualReadiness ? currentBvp6 !== bvp3Relay : bvp3Relay) ||
       !["windows-live-smoke", "s09a-dual-device-readiness"].includes(attempt.battery) ||
       JSON.stringify(Object.keys(attempt.deviceIds).sort()) !==
         JSON.stringify(dualReadiness ? ["ios", "windows"] : ["windows"]))) {
@@ -1390,7 +1396,8 @@ function prepareApprovedWindowsSmokeRequest(currentDual = false): string {
       scratch.includes("..") || scratch.startsWith("\\\\") || existsSync(scratch)) {
     fail("physical-smoke-scratch-must-be-new");
   }
-  const relayRoot = "D:\\bvp-s08f-vault-0f4c76d5c20b4aad80f69109c852c93b\\.obsidian\\plugins\\brain-google-drive-sync\\.bvp-relay";
+  const relayRoot = currentDual ? S09A_BVP3_RELAY_ROOT :
+    "D:\\bvp-s08f-vault-0f4c76d5c20b4aad80f69109c852c93b\\.obsidian\\plugins\\brain-google-drive-sync\\.bvp-relay";
   if (!existsSync(relayRoot)) fail("physical-installed-relay-not-ready");
   const pluginRoot = win32.dirname(relayRoot);
   const original = win32.join(pluginRoot, "build-identity.json");
