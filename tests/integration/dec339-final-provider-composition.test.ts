@@ -634,6 +634,14 @@ test("BVP-3: post-first-sync restart closes verified Changes gap before inventor
     assert.equal((await active.controller.requestPreviewAction({ kind: "execute-plan", planId: preview.planId })).status, "accepted");
     await stateProof(active, provider, changed);
     assert.equal(provider.applied.length, 0, "restart must not upload or rewrite remote content");
+    // The next ordinary restart must also remain functional; one successful
+    // rebuild must not merely defer an unreduced-history deadlock.
+    await active.controller.beginRuntimeDisposal();
+    active = await backing.open();
+    const stable = await active.controller.previewManual();
+    assert.ok(stable, JSON.stringify(active.controller.currentSurface().status));
+    assert.equal(active.controller.currentSurface().status.kind, "idle-ready");
+    assert.equal(stable.operations.filter(op => op.kind !== "noop").length, 0);
     assert.deepEqual(provider.rejected, []);
   } finally {
     await active.controller.beginRuntimeDisposal();
