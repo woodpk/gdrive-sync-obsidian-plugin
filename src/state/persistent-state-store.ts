@@ -1160,7 +1160,18 @@ export function prepareInventoryAuthorityPublication(
         state.learnedRemoteBatches.some(old => old.checkpoint.batchId === batch.checkpoint.batchId))
       return { status: "recovery-required", reason: "missing-duplicate-or-discontinuous-learned-batch" };
   } else if (expected.learnedBatch) {
-    return { status: "recovery-required", reason: "baseline-must-not-invent-learned-batch" };
+    // This is not a legacy backlog or an unproved cursor advance: the
+    // verified full-scan reader has fixed its start and terminal horizons to
+    // the exact terminal token of this durably supplied complete Changes batch.
+    // The caller commits BOTH the new inventory pointer and this batch under
+    // the same authoritative CAS; if either fails, the transaction aborts.
+    const batch = expected.learnedBatch;
+    if (expected.canonicalCursor === null ||
+        batch.checkpoint.startingToken !== expected.canonicalCursor ||
+        batch.checkpoint.terminalStartToken !== expected.terminalCursor ||
+        batch.checkpoint.persistenceRevision !== state.persistenceRevision ||
+        batch.checkpoint.status !== "learned")
+      return { status: "recovery-required", reason: "baseline-Changes-edge-not-contiguous-or-trusted" };
   }
   const learnedRemoteBatches = expected.learnedBatch
     ? appendDurableRemoteChangeBatch(state.learnedRemoteBatches, expected.learnedBatch)
