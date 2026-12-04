@@ -49,3 +49,67 @@ STATUS: BLOCKED
 
 Final verdict: BLOCKED
 Failure classification: TEST FAILURE
+
+## BVP-3 first-sync inventory continuity — PHX-CI software qualification
+- Candidate source SHA: 83109541f0613411bba9de33c690d4ac3717202f
+- PHX-CI framework SHA: 4cf0c865c7b189641e2acebc0a6ad757b6f01992
+- Exact focused command: node node_modules/typescript/bin/tsc -p tsconfig.test.json && node --test .test-build/tests/integration/dec339-final-provider-composition.test.js
+- PHX-CI exit code: 201
+- Original PHX-CI evidence head: 5d28e63b619bb9da93fef5b0a36d2947092602fc
+- Full console path: C:\Temp\brain-bvp3-inventory-phxci-r2\qualification-console-full.log
+- No physical device or Google Drive testing executed.
+- The original PHX-CI result under dev/test-results remains authoritative.
+
+--- BEGIN FULL PHX-CI CONSOLE ---
+PHX-CI VERIFY
+Repository: C:\Temp\brain-bvp3-inventory-qualification
+Branch: fix/bvp3-firstsync-inventory-continuity-20261204
+Target HEAD: 83109541f0613411bba9de33c690d4ac3717202f
+Runtime SHA: 4cf0c865c7b189641e2acebc0a6ad757b6f01992
+Base ref: refs/remotes/origin/master
+Base SHA: 31a664f9b3361503c693f8a52a58d24d1b292d11
+Changed paths: 91
+Publication mode: push
+Focused test source: explicit
+
+PHX-CI RUN RESULT
+Change-set verification: FAIL
+Repository verification: FAIL
+Overall verification: BLOCKED
+Compatibility status: BLOCKED
+Task exit code: 201
+Source branch: fix/bvp3-firstsync-inventory-continuity-20261204
+Source build HEAD: 83109541f0613411bba9de33c690d4ac3717202f
+Verification checkout HEAD: 83109541f0613411bba9de33c690d4ac3717202f
+Evidence commit: 5d28e63b619bb9da93fef5b0a36d2947092602fc
+Evidence published: YES
+Control checkout preserved: YES
+
+PHX-CI VERIFIER SUMMARY JSON: {"schemaVersion":1,"kind":"PHX-CI VERIFIER OUTCOME","correlationId":"6df5b422-d1f4-4e81-a993-a1e576e2269e","verificationRunId":"25fcd108-54de-460f-81d2-f4ab66e712e5","phase":"FINAL","changeSet":"FAIL","repository":"FAIL","sut":"FAIL","tooling":"PASS","overall":"BLOCKED","classification":"TEST FAILURE","nativeExitCode":201,"evidencePreserved":true,"evidencePublished":true}
+
+[32;1mVerificationStatus       : [0mBLOCKED
+[32;1mChangeSetVerification    : [0mFAIL
+[32;1mRepositoryVerification   : [0mFAIL
+[32;1mOverallVerification      : [0mBLOCKED
+[32;1mTaskExitCode             : [0m201
+[32;1mSourceBranch             : [0mfix/bvp3-firstsync-inventory-continuity-20261204
+[32;1mSourceBuildHead          : [0m83109541f0613411bba9de33c690d4ac3717202f
+[32;1mVerificationCheckoutHead : [0m83109541f0613411bba9de33c690d4ac3717202f
+[32;1mEvidenceCommit           : [0m5d28e63b619bb9da93fef5b0a36d2947092602fc
+[32;1mRunId                    : [0m25fcd108-54de-460f-81d2-f4ab66e712e5
+[32;1mRepositoryIdentity       : [0mwoodpk/gdrive-sync-obsidian-plugin
+[32;1mProjectName              : [0mgdrive-sync-obsidian-plugin
+[32;1mAdapter                  : [0mnode-typescript
+[32;1mPublished                : [0mTrue
+[32;1mControlCheckoutPreserved : [0mTrue
+[32;1mVerificationWorktree     : [0mC:\Temp\brain-bvp3-inventory-phxci-r2\phx-4a2513d9960e461a\w
+[32;1mLocalEvidenceBranch      : [0m
+[32;1mPublicationIssue         : [0m
+[32;1mCleanupIssue             : [0m
+
+PHX-CI RESULT: BLOCKED (exit code 201)
+PHX-CI OPERATOR SUMMARY: correlationId=94cbcb93-6a0e-42bc-99b3-2982a9c7e28b; phase=VERIFIER_EXECUTION; sut=FAIL; tooling=PASS; overall=BLOCKED; nativeExit=201
+PHX-CI OPERATOR SUMMARY JSON: {"schemaVersion":1,"kind":"PHX-CI OPERATOR OUTCOME","correlationId":"94cbcb93-6a0e-42bc-99b3-2982a9c7e28b","verificationRunId":null,"phase":"VERIFIER_EXECUTION","changeSet":"FAIL","repository":"FAIL","sut":"FAIL","tooling":"PASS","overall":"BLOCKED","classification":"TEST FAILURE","nativeExitCode":201,"legacyResult":"BLOCKED"}
+
+--- END FULL PHX-CI CONSOLE ---
+
