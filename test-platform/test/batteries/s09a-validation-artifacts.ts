@@ -12,11 +12,10 @@ export const S09A_VALIDATION_ARTIFACTS = Object.freeze({
   iosReleaseTag: "0.1.20-bvp.1",
 });
 
-/** Current staged pair, independently measured by PHX-CI run
- * 058c81d4-b119-443d-bdbd-8d71f6aef044. Deployment is a separate gate.
- * Keep the original October pair immutable for historical evidence.
+/** Historical .4 staged pair, measured by PHX-CI run
+ * 058c81d4-b119-443d-bdbd-8d71f6aef044; retain immutable evidence.
  */
-export const S09A_CURRENT_VALIDATION_ARTIFACTS = Object.freeze({
+export const S09A_PRIOR_VALIDATION_ARTIFACTS = Object.freeze({
   sourceCommit: "1182bedd252342a25e04dd3a699c31fe49a982a1",
   artifactSha256: "d79f6e551bf046eee6a2a727107ed5de152a8c4984b4105e5adb2ef12e702bf9",
   windowsManifestSha256: "d4e1c6602550e5c6cbd5d233dcc993abca9955d03777a683ce4ab37b01747965",
@@ -25,8 +24,21 @@ export const S09A_CURRENT_VALIDATION_ARTIFACTS = Object.freeze({
   windowsIdentitySha256: "cf38990d1feeb3d0fc49bec87e07f0c5156f0ad007d905df5d8c08fc6852a91c",
   iosIdentitySha256: "42b5ec766d9251fdbea58764d13304942a7cafffff8053a3d890f18b1887af6c",
 });
+
+/** Exact .6 Windows+iOS staging measurements, original PHX-CI
+ * ca4f1023-f1d7-4e97-9a27-0a7d5fff64ca. No installation/dispatch grant.
+ */
+export const S09A_CURRENT_VALIDATION_ARTIFACTS = Object.freeze({
+  sourceCommit: "177b4ab42e3ed730efad902997456aa0aa62387c",
+  artifactSha256: "dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe",
+  windowsManifestSha256: "f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef",
+  iosManifestSha256: "f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef",
+  iosReleaseTag: "0.1.20-bvp.6",
+  windowsIdentitySha256: "c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d",
+  iosIdentitySha256: "c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d",
+});
 export function resolveS09AValidationArtifacts(source: unknown, artifact: unknown, windowsManifest: unknown) {
-  return [S09A_VALIDATION_ARTIFACTS, S09A_CURRENT_VALIDATION_ARTIFACTS].find(pair =>
+  return [S09A_VALIDATION_ARTIFACTS, S09A_PRIOR_VALIDATION_ARTIFACTS, S09A_CURRENT_VALIDATION_ARTIFACTS].find(pair =>
     pair.sourceCommit === source && pair.artifactSha256 === artifact &&
     pair.windowsManifestSha256 === windowsManifest);
 }
