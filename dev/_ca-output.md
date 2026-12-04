@@ -1,20 +1,20 @@
-STATUS: COMPLETE
+STATUS: BLOCKED
 
 # phx-ci evidence - gdrive-sync-obsidian-plugin
 
 ## Verification summary
 
-- Change-set verification: PASS
-- Repository verification: PASS
-- Overall verification: PASS
+- Change-set verification: BLOCKED; DEPENDENCY FAILURE; Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0)
+- Repository verification: BLOCKED; DEPENDENCY FAILURE; Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0)
+- Overall verification: BLOCKED; PRODUCT FAILURE; Promotion requires PASS for both change-set and repository verification.
 
 - Framework version: 0.2.0-dev.2
-- Run ID: c02898d6-8cc9-4968-83c6-a59a6f101b4b
-- Repository: C:/temp/7e0bc92c17f75765026574204a0232c9/phx-7a6de78cbd6a49ac/w
+- Run ID: e827fb45-78aa-4c05-866e-cb41e3ffe567
+- Repository: C:/temp/brain-bvp3-inventory-phxci/phx-6f7b04b10e3c4261/w
 - Branch:
-- Verified HEAD: 7e0bc92c17f75765026574204a0232c977965c67
-- Verified tree: 971ca0d50c1fac73e82388ac33bf7b89248f8b45
-- Expected HEAD: 7e0bc92c17f75765026574204a0232c977965c67
+- Verified HEAD: f66c8f84703edc0bdee9591db737a9768365b352
+- Verified tree: cf736d97fe4d13bb5d11289a69bad6b062c7817a
+- Expected HEAD: f66c8f84703edc0bdee9591db737a9768365b352
 - Base SHA: 31a664f9b3361503c693f8a52a58d24d1b292d11
 - Task version: 3.53.1
 - OS: Microsoft Windows NT 10.0.26200.0
@@ -24,27 +24,28 @@ STATUS: COMPLETE
 - npm: 10.9.8
 - nodeExecutable: C:\Program Files\nodejs\node.exe
 - npmExecutable: C:\Program Files\nodejs\npm.cmd
-- Started: 2026-12-04T02:29:50.6536717Z
-- Ended: 2026-12-04T02:35:09.1510337Z
+- Started: 2026-12-04T14:33:31.4150722Z
+- Ended: 2026-12-04T14:33:59.9744584Z
 
 ## Ordered stages
 
-- authority-check: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- preflight: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- node-preflight: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- node-project-files: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- install: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- typecheck: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- test-focused: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- test: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- artifact-preparation: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- build: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- artifacts: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- check: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
-- repository-check: PASS (exit 0; NONE; run c02898d6-8cc9-4968-83c6-a59a6f101b4b)
+- authority-check: PASS (exit 0; NONE; run e827fb45-78aa-4c05-866e-cb41e3ffe567)
+- preflight: PASS (exit 0; NONE; run e827fb45-78aa-4c05-866e-cb41e3ffe567)
+- node-preflight: PASS (exit 0; NONE; run e827fb45-78aa-4c05-866e-cb41e3ffe567)
+- node-project-files: PASS (exit 0; NONE; run e827fb45-78aa-4c05-866e-cb41e3ffe567)
+- install: PASS (exit 0; NONE; run e827fb45-78aa-4c05-866e-cb41e3ffe567)
+- typecheck: FAIL (exit 2; PRODUCT FAILURE; run e827fb45-78aa-4c05-866e-cb41e3ffe567; reason: Stage 'typecheck' exited unsuccessfully.)
+- test-focused: BLOCKED (exit not executed; DEPENDENCY FAILURE; run e827fb45-78aa-4c05-866e-cb41e3ffe567; reason: Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0))
+- test: BLOCKED (exit not executed; DEPENDENCY FAILURE; run e827fb45-78aa-4c05-866e-cb41e3ffe567; reason: Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0))
+- artifact-preparation: BLOCKED (exit not executed; DEPENDENCY FAILURE; run e827fb45-78aa-4c05-866e-cb41e3ffe567; reason: Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0); test-focused (prerequisite is not an executed PASS with native exit 0); test (prerequisite is not an executed PASS with native exit 0))
+- build: BLOCKED (exit not executed; DEPENDENCY FAILURE; run e827fb45-78aa-4c05-866e-cb41e3ffe567; reason: Dependent stage was not executed: artifact-preparation (prerequisite is not an executed PASS with native exit 0))
+- artifacts: BLOCKED (exit not executed; DEPENDENCY FAILURE; run e827fb45-78aa-4c05-866e-cb41e3ffe567; reason: Dependent stage was not executed: build (prerequisite is not an executed PASS with native exit 0))
+- check: PASS (exit 0; NONE; run e827fb45-78aa-4c05-866e-cb41e3ffe567)
+- repository-check: BLOCKED (exit not executed; DEPENDENCY FAILURE; run e827fb45-78aa-4c05-866e-cb41e3ffe567; reason: Dependent stage was not executed: artifacts (prerequisite is not an executed PASS with native exit 0))
 
 ## Artifacts
 
-- main.js: 1103217 bytes; SHA-256 a833473ed188b0b97b560b53125daafc58e42a5e3352e6406326cad47e99efc6
+- None recorded for current run
 
-Final verdict: COMPLETE
+Final verdict: BLOCKED
+Failure classification: PRODUCT FAILURE

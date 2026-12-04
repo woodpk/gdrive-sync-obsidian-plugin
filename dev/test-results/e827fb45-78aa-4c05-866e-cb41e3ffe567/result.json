@@ -1,0 +1,262 @@
+{
+  "schemaVersion": "2",
+  "frameworkVersion": "0.2.0-dev.2",
+  "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+  "status": "BLOCKED",
+  "verification": {
+    "changeSet": {
+      "label": "Change-set verification",
+      "stage": "test-focused",
+      "status": "BLOCKED",
+      "command": "",
+      "exitCode": null,
+      "classification": "DEPENDENCY FAILURE",
+      "reason": "Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0)"
+    },
+    "repository": {
+      "label": "Repository verification",
+      "stage": "test",
+      "status": "BLOCKED",
+      "command": "",
+      "exitCode": null,
+      "classification": "DEPENDENCY FAILURE",
+      "reason": "Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0)"
+    },
+    "overall": {
+      "label": "Overall verification",
+      "status": "BLOCKED",
+      "classification": "PRODUCT FAILURE",
+      "reason": "Promotion requires PASS for both change-set and repository verification."
+    }
+  },
+  "repository": {
+    "path": "C:/temp/brain-bvp3-inventory-phxci/phx-6f7b04b10e3c4261/w",
+    "name": "gdrive-sync-obsidian-plugin",
+    "branch": "",
+    "verifiedHead": "f66c8f84703edc0bdee9591db737a9768365b352",
+    "verifiedTree": "cf736d97fe4d13bb5d11289a69bad6b062c7817a",
+    "expectedHead": "f66c8f84703edc0bdee9591db737a9768365b352",
+    "baseSha": "31a664f9b3361503c693f8a52a58d24d1b292d11"
+  },
+  "environment": {
+    "os": "Microsoft Windows NT 10.0.26200.0",
+    "taskVersion": "3.53.1",
+    "powerShellVersion": "7.6.10",
+    "nativeToolVersions": {
+      "git": "git version 2.52.0.windows.1",
+      "node": "v22.23.2",
+      "npm": "10.9.8",
+      "nodeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "npmExecutable": "C:\\Program Files\\nodejs\\npm.cmd"
+    }
+  },
+  "startedAt": "2026-12-04T14:33:31.4150722Z",
+  "endedAt": "2026-12-04T14:33:59.9744584Z",
+  "stages": [
+    {
+      "name": "authority-check",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "phx-ci git gate",
+      "stdout": "repository=C:/temp/brain-bvp3-inventory-phxci/phx-6f7b04b10e3c4261/w\r\nbranch=\r\nhead=f66c8f84703edc0bdee9591db737a9768365b352\r\ntree=cf736d97fe4d13bb5d11289a69bad6b062c7817a",
+      "stderr": "",
+      "exitCode": 0,
+      "classification": "NONE",
+      "result": "PASS",
+      "reason": null,
+      "blockedBy": [],
+      "startedAt": "12/04/2026 14:33:32",
+      "endedAt": "12/04/2026 14:33:33"
+    },
+    {
+      "name": "preflight",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "& 'C:\\Users\\woodpk\\AppData\\Local\\PHX-CI\\runtimes\\4cf0c865c7b189641e2acebc0a6ad757b6f01992/scripts/windows/Test-WindowsPreflight.ps1' -FrameworkRoot 'C:\\Users\\woodpk\\AppData\\Local\\PHX-CI\\runtimes\\4cf0c865c7b189641e2acebc0a6ad757b6f01992' -ExpectedFrameworkVersion '0.2.0-dev.2' -TempRoot 'C:\\Temp\\brain-bvp3-inventory-phxci'",
+      "stdout": "os=Microsoft Windows NT 10.0.26200.0\r\npowershell=7.6.10\r\ntask=3.53.1\r\ntaskExecutable=C:\\Users\\woodpk\\.dotnet\\tools\\task.exe\r\npathWithSpaces=PASS\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "classification": "NONE",
+      "result": "PASS",
+      "reason": null,
+      "blockedBy": [],
+      "startedAt": "12/04/2026 14:33:33",
+      "endedAt": "12/04/2026 14:33:34"
+    },
+    {
+      "name": "node-preflight",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "& 'C:\\Users\\woodpk\\AppData\\Local\\PHX-CI\\runtimes\\4cf0c865c7b189641e2acebc0a6ad757b6f01992/scripts/node/Test-NodePreflight.ps1' -Mode toolchain -ProjectRoot 'C:\\Temp\\brain-bvp3-inventory-phxci\\phx-6f7b04b10e3c4261\\w' -OutputPath 'C:\\Temp\\brain-bvp3-inventory-phxci\\phx-6f7b04b10e3c4261\\w/.phx-ci/tool-versions.json'",
+      "stdout": "node=v22.23.2\r\nnpm=10.9.8\r\nnodeExecutable=C:\\Program Files\\nodejs\\node.exe\r\nnpmExecutable=C:\\Program Files\\nodejs\\npm.cmd\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "classification": "NONE",
+      "result": "PASS",
+      "reason": null,
+      "blockedBy": [],
+      "startedAt": "12/04/2026 14:33:35",
+      "endedAt": "12/04/2026 14:33:37"
+    },
+    {
+      "name": "node-project-files",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "& 'C:\\Users\\woodpk\\AppData\\Local\\PHX-CI\\runtimes\\4cf0c865c7b189641e2acebc0a6ad757b6f01992/scripts/node/Test-NodePreflight.ps1' -Mode project-files -ProjectRoot 'C:\\Temp\\brain-bvp3-inventory-phxci\\phx-6f7b04b10e3c4261\\w'",
+      "stdout": "package.json=present\r\npackage-lock.json=present\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "classification": "NONE",
+      "result": "PASS",
+      "reason": null,
+      "blockedBy": [],
+      "startedAt": "12/04/2026 14:33:37",
+      "endedAt": "12/04/2026 14:33:38"
+    },
+    {
+      "name": "install",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "npm ci",
+      "stdout": "\nadded 16 packages, and audited 17 packages in 5s\n\nfound 0 vulnerabilities\n",
+      "stderr": "",
+      "exitCode": 0,
+      "classification": "NONE",
+      "result": "PASS",
+      "reason": null,
+      "blockedBy": [],
+      "startedAt": "12/04/2026 14:33:39",
+      "endedAt": "12/04/2026 14:33:45"
+    },
+    {
+      "name": "typecheck",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "npm run typecheck",
+      "stdout": "\n> brain-google-drive-sync@0.1.19 typecheck\n> tsc --noEmit\n\nsrc/product/inventory-backed-snapshot-assembler.ts(183,15): error TS2740: Type 'SynchronizationStateStore' is missing the following properties from type 'PersistentSynchronizationStateStore': semanticValidator, storage, currentSchemaVersion, loadCore, and 23 more.\r\n",
+      "stderr": "",
+      "exitCode": 2,
+      "classification": "PRODUCT FAILURE",
+      "result": "FAIL",
+      "reason": "Stage 'typecheck' exited unsuccessfully.",
+      "blockedBy": [],
+      "startedAt": "12/04/2026 14:33:46",
+      "endedAt": "12/04/2026 14:33:52"
+    },
+    {
+      "name": "test-focused",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "",
+      "stdout": "",
+      "stderr": "",
+      "exitCode": null,
+      "classification": "DEPENDENCY FAILURE",
+      "result": "BLOCKED",
+      "reason": "Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0)",
+      "blockedBy": [
+        "typecheck"
+      ],
+      "startedAt": "12/04/2026 14:33:52",
+      "endedAt": "12/04/2026 14:33:52"
+    },
+    {
+      "name": "test",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "",
+      "stdout": "",
+      "stderr": "",
+      "exitCode": null,
+      "classification": "DEPENDENCY FAILURE",
+      "result": "BLOCKED",
+      "reason": "Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0)",
+      "blockedBy": [
+        "typecheck"
+      ],
+      "startedAt": "12/04/2026 14:33:53",
+      "endedAt": "12/04/2026 14:33:53"
+    },
+    {
+      "name": "artifact-preparation",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "",
+      "stdout": "",
+      "stderr": "",
+      "exitCode": null,
+      "classification": "DEPENDENCY FAILURE",
+      "result": "BLOCKED",
+      "reason": "Dependent stage was not executed: typecheck (prerequisite is not an executed PASS with native exit 0); test-focused (prerequisite is not an executed PASS with native exit 0); test (prerequisite is not an executed PASS with native exit 0)",
+      "blockedBy": [
+        "typecheck",
+        "test-focused",
+        "test"
+      ],
+      "startedAt": "12/04/2026 14:33:54",
+      "endedAt": "12/04/2026 14:33:54"
+    },
+    {
+      "name": "build",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "",
+      "stdout": "",
+      "stderr": "",
+      "exitCode": null,
+      "classification": "DEPENDENCY FAILURE",
+      "result": "BLOCKED",
+      "reason": "Dependent stage was not executed: artifact-preparation (prerequisite is not an executed PASS with native exit 0)",
+      "blockedBy": [
+        "artifact-preparation"
+      ],
+      "startedAt": "12/04/2026 14:33:55",
+      "endedAt": "12/04/2026 14:33:55"
+    },
+    {
+      "name": "artifacts",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "",
+      "stdout": "",
+      "stderr": "",
+      "exitCode": null,
+      "classification": "DEPENDENCY FAILURE",
+      "result": "BLOCKED",
+      "reason": "Dependent stage was not executed: build (prerequisite is not an executed PASS with native exit 0)",
+      "blockedBy": [
+        "build"
+      ],
+      "startedAt": "12/04/2026 14:33:55",
+      "endedAt": "12/04/2026 14:33:55"
+    },
+    {
+      "name": "check",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "phx-ci git gate",
+      "stdout": "repository=C:/temp/brain-bvp3-inventory-phxci/phx-6f7b04b10e3c4261/w\r\nbranch=\r\nhead=f66c8f84703edc0bdee9591db737a9768365b352\r\ntree=cf736d97fe4d13bb5d11289a69bad6b062c7817a",
+      "stderr": "",
+      "exitCode": 0,
+      "classification": "NONE",
+      "result": "PASS",
+      "reason": null,
+      "blockedBy": [],
+      "startedAt": "12/04/2026 14:33:56",
+      "endedAt": "12/04/2026 14:33:57"
+    },
+    {
+      "name": "repository-check",
+      "runId": "e827fb45-78aa-4c05-866e-cb41e3ffe567",
+      "command": "",
+      "stdout": "",
+      "stderr": "",
+      "exitCode": null,
+      "classification": "DEPENDENCY FAILURE",
+      "result": "BLOCKED",
+      "reason": "Dependent stage was not executed: artifacts (prerequisite is not an executed PASS with native exit 0)",
+      "blockedBy": [
+        "artifacts"
+      ],
+      "startedAt": "12/04/2026 14:33:58",
+      "endedAt": "12/04/2026 14:33:58"
+    }
+  ],
+  "focusedTestResult": "BLOCKED",
+  "fullTestResult": "BLOCKED",
+  "overallVerificationResult": "BLOCKED",
+  "buildResult": "BLOCKED",
+  "repositoryGateResult": "PASS",
+  "artifacts": [],
+  "knownPlatformExceptions": [],
+  "finalVerdict": "BLOCKED",
+  "failureClassification": "PRODUCT FAILURE"
+}
