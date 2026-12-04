@@ -1,5 +1,11 @@
 schema_version: 1
 project: "woodpk/gdrive-sync-obsidian-plugin"
+project_status: "TEMPORARILY_SUSPENDED"
+project_status_effective_date: "2026-12-04"
+project_status_scope: "ENTIRE_BRAIN_PROJECT_ALL_WORKSTREAMS"
+project_status_reason: "OWNER_EVALUATING_POTENTIALLY_HIGHER_QUALITY_ALTERNATIVE_TO_UNDERLYING_PROBLEM"
+project_execution_authorized: false
+project_resume_requires_explicit_owner_directive: true
 lifecycle_stage: "STAGE_2A_PHASE_6"
 active_workstream: "WS-07-brain-verification-platform"
 active_build_unit: "BVP_CLI_RESULT_FINALIZATION"
@@ -1766,4 +1772,44 @@ repository_consolidation_2026_11_16:
   windows_installation_from_noncanonical_release: "NOT_PERFORMED"
   iphone_installation: "OWNER_MANAGED_OUTSIDE_THIS_CLOSEOUT"
   oauth_drive_sync_activity: "NOT_PERFORMED"
+
+# OWNER ORDER — PROJECT-WIDE SUSPENSION. This overrides historical active tasks.
+project_suspension_2026_12_04:
+  status: "TEMPORARILY_SUSPENDED"
+  effective_date: "2026-12-04"
+  ordered_by: "OWNER"
+  recorded_by_session: "build-brain-77"
+  scope: "WHOLE_PROJECT_ALL_WORKSTREAMS_ALL_BUILD_UNITS_AND_EXECUTION"
+  reason: "OWNER_EXPLORING_POTENTIALLY_HIGHER_QUALITY_WAY_TO_SOLVE_SAME_UNDERLYING_PROBLEM"
+  decision_type: "TEMPORARY_PAUSE_NOT_ABANDONMENT_NOT_REPLACEMENT_DECISION"
+  priority: "OVERRIDES_ALL_HISTORICAL_ACTIVE_NEXT_ACTIONS_AND_HANDOFF_INSTRUCTIONS"
+  execution_status: "ALL_PROJECT_EXECUTION_PAUSED"
+  build_test_verification_review: "PAUSED_NO_NEW_RUNS_OR_HANDOFFS"
+  live_sync_device_testing_deployment_release: "PAUSED_NOT_AUTHORIZED"
+  code_editing_integrating_merging: "PAUSED_NOT_AUTHORIZED"
+  github_actions: "PROHIBITED_BY_STANDING_OWNER_RULE"
+  authorized_residual_activity: "READ_ONLY_DISCUSSION_OR_RETRIEVAL_ONLY_WHEN_EXPLICITLY_REQUESTED"
+  preserve: "ALL_GIT_HISTORY_BRANCHES_SOURCE_EVIDENCE_LOGS_DECISIONS_AND_LOCAL_REMOTE_BVP3_DATA"
+  automatic_resume: false
+  resume_date: "NONE"
+  resume_condition: "NEW_EXPLICIT_OWNER_DIRECTIVE_IDENTIFYING_SCOPE"
+  alternative_architecture_selected: false
+  authoritative_planning_record: "dev/planning/PROJECT-TEMPORARY-SUSPENSION-2026-12-04.md"
+  correction_branch: "fix/bvp3-firstsync-inventory-continuity-20261204"
+  r3_source_candidate_sha: "0b58f69a9fd92a76a693561581020fc651e4553d"
+  r3_qualification_status: "NOT_RUN_NOT_QUALIFIED"
+  r1_run_id: "e827fb45-78aa-4c05-866e-cb41e3ffe567"
+  r1_status: "BLOCKED_TYPECHECK"
+  r1_evidence_commit: "9d8cdedf49fbb6062cdc56c2c31f746ca36f789b"
+  r2_run_id: "25fcd108-54de-460f-81d2-f4ab66e712e5"
+  r2_status: "BLOCKED_TEST_FAILURE_SIX_OF_1415"
+  r2_evidence_commit: "5d28e63b619bb9da93fef5b0a36d2947092602fc"
+  installed_bvp3_source_sha: "177b4ab42e3ed730efad902997456aa0aa62387c"
+  installed_bvp3_version: "0.1.20-bvp.6"
+  last_physical_upload: "PASS_ONE_REAL_WINDOWS_TO_GOOGLE_DRIVE_CANARY_SHA256_MATCH"
+  post_restart_physical_test: "FAILED_RECOVERY_REQUIRED_AT_PLANNING"
+  blocking_reason: "rebaseline-would-advance-canonical-cursor-without-learned-changes"
+  physical_acceptance: "INCOMPLETE"
+  pending_work: "FROZEN_NOT_AUTHORIZED_TO_RESUME_R3_OR_PHYSICAL_TESTS"
+  next_action: "NO_BRAIN_PROJECT_EXECUTION_UNTIL_EXPLICIT_OWNER_RESUMPTION_DECISION"
 
