@@ -90,7 +90,7 @@ export class VerifiedInventoryBaselineCoordinator {
 
   async publishBaseline(
     fence: InventoryIdentityFence, generation: InventoryGeneration,
-    options: { readonly preserveCanonicalCursor?: boolean } = {},
+    options: { readonly preserveCanonicalCursor?: boolean; readonly learnedBatch?: DurableRemoteChangeBatch } = {},
   ): Promise<InventoryIntegrationResult> {
     if (typeof generation !== "string" || !generation.trim())
       return failed("invalid", "invalid-candidate-generation");
@@ -99,7 +99,21 @@ export class VerifiedInventoryBaselineCoordinator {
     const provider = await this.reader.baseline(fence, generation);
     if (provider.status !== "ok") return failed(provider.status, provider.reason);
     const candidate = provider.value;
-    if (options.preserveCanonicalCursor && candidate.terminalCursor !== before.value.canonicalCursor)
+    // A normal rebuild cannot advance the canonical cursor. The exceptional
+    // post-first-sync gap is allowed only with a complete, EXACT Changes batch
+    // ending at the full census start AND verified scan-window terminal.
+    // A changing provider horizon rejects the candidate rather than truncating
+    // or silently skipping any remote change.
+    const learned = options.learnedBatch;
+    const cursorAdvanced = candidate.terminalCursor !== before.value.canonicalCursor;
+    if (learned && (!options.preserveCanonicalCursor || !cursorAdvanced ||
+        !before.value.canonicalCursor ||
+        learned.checkpoint.startingToken !== before.value.canonicalCursor ||
+        learned.checkpoint.terminalStartToken !== candidate.inputCursor ||
+        learned.checkpoint.terminalStartToken !== candidate.terminalCursor ||
+        learned.checkpoint.persistenceRevision !== before.value.persistenceRevision))
+      return failed("recovery-required", "baseline-learned-Changes-identity-or-horizon-unproven");
+    if (options.preserveCanonicalCursor && cursorAdvanced && !learned)
       return failed("recovery-required", "rebaseline-would-advance-canonical-cursor-without-learned-changes");
     // A verified full baseline may replace an invalid or stale inventory even when
     // the terminal Changes cursor is unchanged. Cursor progress is mandatory only
@@ -156,8 +170,9 @@ export class VerifiedInventoryBaselineCoordinator {
       expectedAuthoritySemanticGeneration: before.value.semanticGeneration,
       expectedCanonicalCursor: before.value.canonicalCursor,
       nextCanonicalCursor: candidate.terminalCursor, fence,
+      ...(learned ? { learnedBatchId: String(learned.checkpoint.batchId) } : {}),
     };
-    const result = await this.storage.publishAtomically(publish);
+    const result = await this.storage.publishAtomically(publish, learned);
     if (result.status !== "published") return failed(result.status, result.reason);
     return {
       status: "published", generation: result.generation, terminalCursor: result.terminalCursor,
