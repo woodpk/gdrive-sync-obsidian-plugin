@@ -1,5 +1,8 @@
 # BVP-3 — First-sync to subsequent synchronization cursor continuity repair
 
+> [!IMPORTANT]
+> **OWNER SUSPENSION — EFFECTIVE 2026-12-04:** This repair is **PAUSED** under the **BRAIN PROJECT-WIDE TEMPORARY SUSPENSION** while the Owner evaluates a potentially higher-quality approach to the underlying problem. **DO NOT EXECUTE R3 PHX-CI, MODIFY CODE, TEST, REVIEW, MERGE, INSTALL, OR RUN PHYSICAL BVP-3.** The R3 source is unqualified; previous instructions and pending work below are historical, not execution authorization. Resume only after explicit new Owner direction. See [project-wide suspension](../../../PROJECT-TEMPORARY-SUSPENSION-2026-12-04.md).
+
 **Owner direction:** 2026-12-04 — proceed with the narrowly scoped corrective build.
 **Repository:** `woodpk/gdrive-sync-obsidian-plugin`
 **Correction branch:** `fix/bvp3-firstsync-inventory-continuity-20261204`
