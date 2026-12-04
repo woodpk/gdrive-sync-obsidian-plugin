@@ -608,6 +608,7 @@ for (const scenario of convergenceCases) {
  * before a guarded metadata-inventory rebaseline. No safety guard is waived.
  */
 test("BVP-3: post-first-sync restart closes verified Changes gap before inventory rebaseline", async () => {
+  withRangeOnly();
   const provider = new ByteProvider();
   const backing = await device(provider, 41);
   let active = await backing.open();
@@ -640,6 +641,7 @@ test("BVP-3: post-first-sync restart closes verified Changes gap before inventor
 });
 
 test("BVP-3: unavailable Changes during first post-sync rebuild preserves canonical authority and remote bytes", async () => {
+  withRangeOnly();
   const provider = new ByteProvider();
   const backing = await device(provider, 42);
   let active = await backing.open();
