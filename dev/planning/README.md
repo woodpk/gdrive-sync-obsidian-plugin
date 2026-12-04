@@ -1,5 +1,11 @@
 # Planning
 
+> [!IMPORTANT]
+> **PROJECT-WIDE OWNER HOLD — TEMPORARILY SUSPENDED AS OF 2026-12-04.**
+> The entire BRAIN project is paused while the Owner explores a potentially higher-quality method of solving the underlying problem. **No development, build, tests/PHX-CI, independent review, sync/device operation, integration, installation, or release is authorized.**
+> **R3 is NOT qualified and MUST NOT be executed without a fresh Owner directive.** Prior "active", "authorized", and "next step" statements below are retained as historical context and **do not authorize continuing work**. No automatic resume date.
+> See [authoritative project-wide suspension and frozen checkpoint](PROJECT-TEMPORARY-SUSPENSION-2026-12-04.md) and [project status in current-state.yaml](../state/current-state.yaml).
+
 **DEC-362 (2026-11-18):** [Stable Drive-ID content-update correction](02-workstreams/WS-05-integrated-sync-product/tasks/stable-drive-id-content-update-correction-2026-11-18.md) is the required corrective prerequisite before DEC-339 planner cutover/activation. Ordinary existing-file update and clean-merge propagation must preserve the established Google Drive ID; implementation has not started.
 
 **DEC-339 (2026-11-17):** [Minimal production inventory integration](02-workstreams/WS-05-integrated-sync-product/tasks/dec339-inventory-production-integration-2026-11-17.md) remains the current inventory integration plan, now explicitly gated behind DEC-362. Dormant software exists; live database migration, activation and release remain unauthorized.
