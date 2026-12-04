@@ -1,5 +1,9 @@
 # BVP Operator Runbook — Mandatory Fresh-Session Read
 
+## START HERE: which tests are already simulated, and when is a real iPhone needed?
+
+**Before recommending, scheduling, or running ANY BVP test, read the human-friendly [BRAIN testing guide](BVP-TESTING-GUIDE.md).** It maps accepted automated evidence, BVP-3 Windows testing and the genuine iOS-only gaps against S09A–S09E; it explains DEC-347's physical-iPhone deferral. Do **not** suggest a new coverage matrix, broad rerun, physical iPhone session or ad hoc sync test without first using that existing guide and checking current STATE/Owner authority. The guide is an index, not a new test authorization.
+
 ## Current DEC-357 / WCO-06 controlling status — ACCEPTED software-only, NOT authorized for live use
 
 **Final independent disposition:** **PASS WITH MINOR FINDINGS — ACCEPTED** for exact source `07f8b20c12e4ab769c4bb8e8b386663d9f02f7f0`, tree `759cc887985823293cd75fa4239c10096a45fdcc`, original PHX-CI run `e579438f-8a22-434d-8284-ef966f6db535`, original evidence `6b7c67e0639cba184e875d6184497bad781317fd`, and Owner-approved DEC-358 runtime `4cf0c865c7b189641e2acebc0a6ad757b6f01992`. Original result: 13/13 stages PASS, focused 628/628, product 1292/1292, overall PASS exit 0. Corrected review: `dev/reviews/bvp-windows-controller-oauth-20261114-wco06-acceptance-addendum.md`; original historical CORRECTION REQUIRED report remains unmodified. **Handoff-count 14**, recipient BUILDER; Builder [closeout](../02-workstreams/WS-07-brain-verification-platform/tasks/wco06-dec357-accepted-software-only-closeout-2026-11-14.md) complete. Residual nonblocking findings F02/F03/F04 remain in the independent acceptance record.
