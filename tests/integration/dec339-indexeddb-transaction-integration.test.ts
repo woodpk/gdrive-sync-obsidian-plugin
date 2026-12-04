@@ -1634,3 +1634,119 @@ test("WS-02 BU-05 rejects replacing a readable foreign pairing without backup or
   assert.equal(db.tables.get("sync-state")?.records.size, originalCount,
     "no backup may be created for an unapproved foreign-pairing takeover");
 });
+
+test("BVP-3 atomic rebaseline learns a proved cursor edge with the same inventory publication CAS", async () => {
+  withRangeOnly();
+  const db = new FakeDatabase(), factory = db.openFactory();
+  const inventory = await seeded(factory);
+  const raw = new PersistentSynchronizationStateStore(
+    new IndexedDbInventoryAwareStateByteStorage("device:idb:test", factory));
+  const initial = await raw.loadAuthority();
+  assert.equal(initial.status, "trusted");
+  if (initial.status !== "trusted") return;
+  const established = await raw.saveAuthority(
+    { ...initial.state, changeCursor: cursor0 },
+    initial.state.persistenceRevision, initial.state.semanticGeneration);
+  assert.equal(established.status, "saved");
+  const before = await raw.loadAuthority();
+  assert.equal(before.status, "trusted");
+  if (before.status !== "trusted") return;
+  const batch = {
+    checkpoint: {
+      batchId: contractId<"RemoteIngestionBatchId">("bvp3-first-rebuild-batch"),
+      startingToken: cursor0, terminalStartToken: cursor1,
+      persistenceRevision: before.state.persistenceRevision,
+      status: "learned" as const,
+    },
+    changes: [{
+      kind: "removed" as const,
+      remoteObjectId: contractId<"RemoteObjectId">("remote:bvp3-removed-during-firstsync"),
+      lastKnownPath: contractId<"VaultPath">("previous.md") as VaultPath,
+    }] as readonly RemoteChange[],
+  };
+  const candidateWithHorizon = candidate(g("bvp3-contiguous-rebaseline"), cursor1);
+  const baseline = { ...candidateWithHorizon, manifest: {
+    ...candidateWithHorizon.manifest, inputCursor: cursor1, baseStartToken: cursor1,
+  } };
+  const result = await new VerifiedInventoryBaselineCoordinator(
+    simulatedBaseline(baseline), inventory).publishBaseline(
+    fence, baseline.manifest.generation, { preserveCanonicalCursor: true, learnedBatch: batch });
+  assert.equal(result.status, "published", JSON.stringify(result));
+
+  const restarted = new PersistentSynchronizationStateStore(
+    new IndexedDbInventoryAwareStateByteStorage("device:idb:test", factory));
+  const authority = await restarted.loadAuthority();
+  assert.equal(authority.status, "trusted");
+  if (authority.status !== "trusted") return;
+  assert.equal(authority.state.changeCursor, cursor1);
+  assert.deepEqual(authority.state.learnedRemoteBatches.map(b => b.checkpoint.batchId),
+    [batch.checkpoint.batchId], "the authoritative replay history must not be discarded");
+  assert.deepEqual(authority.state.learnedRemoteBatches[0]?.changes, batch.changes);
+  assert.deepEqual(authority.state.base, before.state.base);
+  assert.deepEqual(authority.state.remoteMappings, before.state.remoteMappings);
+  const read = await new IndexedDbInventoryObservationStore("device:idb:test", factory).openRead();
+  assert.equal(read.status, "verified-observation");
+  if (read.status === "verified-observation") {
+    assert.equal(read.value.generation, baseline.manifest.generation);
+    await read.value.release();
+  }
+  const subsequent = await new VerifiedInventoryBaselineCoordinator(
+    simulatedBaseline(baseline), inventory).publishBaseline(
+    fence, g("bvp3-refuse-unreduced-baseline"), { preserveCanonicalCursor: true });
+  assert.equal(subsequent.status, "recovery-required",
+    "unreduced learned Changes must continue to block an unrelated baseline");
+});
+
+test("BVP-3 atomic rebaseline refuses missing, unrelated and scan-horizon-mismatched Changes", async () => {
+  withRangeOnly();
+  const db = new FakeDatabase(), factory = db.openFactory();
+  const inventory = await seeded(factory);
+  const raw = new PersistentSynchronizationStateStore(
+    new IndexedDbInventoryAwareStateByteStorage("device:idb:test", factory));
+  const initial = await raw.loadAuthority();
+  assert.equal(initial.status, "trusted");
+  if (initial.status !== "trusted") return;
+  assert.equal((await raw.saveAuthority({ ...initial.state, changeCursor: cursor0 },
+    initial.state.persistenceRevision, initial.state.semanticGeneration)).status, "saved");
+  const before = await raw.loadAuthority();
+  assert.equal(before.status, "trusted");
+  if (before.status !== "trusted") return;
+  const base = candidate(g("bvp3-rejected-contiguity"), cursor1);
+  const good = { ...base, manifest: { ...base.manifest, inputCursor: cursor1, baseStartToken: cursor1 } };
+  const coordinator = new VerifiedInventoryBaselineCoordinator(simulatedBaseline(good), inventory);
+  const missing = await coordinator.publishBaseline(fence, good.manifest.generation,
+    { preserveCanonicalCursor: true });
+  assert.equal(missing.status, "recovery-required");
+  const batch = {
+    checkpoint: {
+      batchId: contractId<"RemoteIngestionBatchId">("bvp3-negative-Changes"),
+      startingToken: cursor0, terminalStartToken: cursor1,
+      persistenceRevision: before.state.persistenceRevision,
+      status: "learned" as const,
+    },
+    changes: [] as readonly RemoteChange[],
+  };
+  const badPredecessor = await coordinator.publishBaseline(fence, good.manifest.generation,
+    { preserveCanonicalCursor: true, learnedBatch: { ...batch, checkpoint: {
+      ...batch.checkpoint, startingToken: c("cursor:unrelated"),
+    } } });
+  assert.equal(badPredecessor.status, "recovery-required");
+  const badRevision = await coordinator.publishBaseline(fence, good.manifest.generation,
+    { preserveCanonicalCursor: true, learnedBatch: { ...batch, checkpoint: {
+      ...batch.checkpoint, persistenceRevision: rev("revision:stale"),
+    } } });
+  assert.equal(badRevision.status, "recovery-required");
+  const wrongHorizon = candidate(g("bvp3-horizon-drift"), cursor1);
+  const drift = await new VerifiedInventoryBaselineCoordinator(
+    simulatedBaseline(wrongHorizon), inventory).publishBaseline(
+    fence, wrongHorizon.manifest.generation,
+    { preserveCanonicalCursor: true, learnedBatch: batch });
+  assert.equal(drift.status, "recovery-required",
+    "complete Changes must terminate at the exact subsequent full-scan input horizon");
+  const after = await raw.loadAuthority();
+  assert.equal(after.status, "trusted");
+  if (after.status !== "trusted") return;
+  assert.equal(after.state.changeCursor, before.state.changeCursor);
+  assert.equal(after.state.learnedRemoteBatches.length, 0);
+  assert.equal((await inventory.openRead()).status, "stale");
+});
