@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { getLiveBattery } from "./batteries/battery-registry";
 import { scenarioDefinitionDigest } from "../src/scenario/scenario-checkpoint";
-import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_PRIOR_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
+import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
 import {
   buildLiveRunnerArguments, publicPhysicalDeviceId,
   projectPhysicalDualReadinessResultForEvidence,
@@ -254,10 +254,12 @@ test("current artifact registry preserves exact historical and current pair with
   strictEqual(resolveS09AValidationArtifacts(now.sourceCommit, now.artifactSha256, now.windowsManifestSha256), now);
   strictEqual(isCurrentS09AArtifact(old.sourceCommit, old.artifactSha256), false);
   strictEqual(isCurrentS09AArtifact(now.sourceCommit, now.artifactSha256), true);
+  // .6 deliberately shares manifest bytes between the two validation platforms.
+  strictEqual(now.iosManifestSha256, now.windowsManifestSha256);
   for (const [source, hash, win] of [
     [old.sourceCommit, now.artifactSha256, now.windowsManifestSha256],
     [now.sourceCommit, old.artifactSha256, old.windowsManifestSha256],
-    [now.sourceCommit, now.artifactSha256, now.iosManifestSha256],
+    [now.sourceCommit, now.artifactSha256, old.windowsManifestSha256],
     ["f".repeat(40), now.artifactSha256, now.windowsManifestSha256],
     [now.sourceCommit, now.artifactSha256, undefined],
   ]) strictEqual(resolveS09AValidationArtifacts(source, hash, win), undefined);
@@ -325,7 +327,11 @@ const bvp3Relay = "D:\\~TESTING\\bvp-3\\.obsidian\\plugins\\brain-google-drive-s
 
 test("S09A .6 pair is exact-source and same-manifest on Windows and iOS; prior pairs remain immutable", () => {
   const current = S09A_CURRENT_VALIDATION_ARTIFACTS;
-  const prior = S09A_PRIOR_VALIDATION_ARTIFACTS;
+  const prior = resolveS09AValidationArtifacts(
+    "1182bedd252342a25e04dd3a699c31fe49a982a1",
+    "d79f6e551bf046eee6a2a727107ed5de152a8c4984b4105e5adb2ef12e702bf9",
+    "d4e1c6602550e5c6cbd5d233dcc993abca9955d03777a683ce4ab37b01747965",
+  );
   strictEqual(current.sourceCommit, "177b4ab42e3ed730efad902997456aa0aa62387c");
   strictEqual(current.artifactSha256, "dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe");
   strictEqual(current.windowsManifestSha256, "f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef");
@@ -333,15 +339,15 @@ test("S09A .6 pair is exact-source and same-manifest on Windows and iOS; prior p
   strictEqual(current.windowsIdentitySha256, "c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d");
   strictEqual(current.iosIdentitySha256, current.windowsIdentitySha256);
   strictEqual(current.iosReleaseTag, "0.1.20-bvp.6");
-  strictEqual(prior.sourceCommit, "1182bedd252342a25e04dd3a699c31fe49a982a1");
-  strictEqual(prior.iosReleaseTag, "0.1.20-bvp.4");
-  strictEqual(resolveS09AValidationArtifacts(prior.sourceCommit, prior.artifactSha256, prior.windowsManifestSha256), prior);
+  strictEqual(prior?.sourceCommit, "1182bedd252342a25e04dd3a699c31fe49a982a1");
+  strictEqual(prior?.iosReleaseTag, "0.1.20-bvp.4");
+  strictEqual(resolveS09AValidationArtifacts(prior!.sourceCommit, prior!.artifactSha256, prior!.windowsManifestSha256), prior);
   strictEqual(resolveS09AValidationArtifacts(current.sourceCommit, current.artifactSha256, current.windowsManifestSha256), current);
-  strictEqual(isCurrentS09AArtifact(prior.sourceCommit, prior.artifactSha256), false);
+  strictEqual(isCurrentS09AArtifact(prior!.sourceCommit, prior!.artifactSha256), false);
   strictEqual(isCurrentS09AArtifact(current.sourceCommit, current.artifactSha256), true);
-  strictEqual(resolveS09AValidationArtifacts(prior.sourceCommit, current.artifactSha256, current.windowsManifestSha256), undefined);
-  strictEqual(resolveS09AValidationArtifacts(current.sourceCommit, prior.artifactSha256, prior.windowsManifestSha256), undefined);
-  strictEqual(resolveS09AValidationArtifacts(current.sourceCommit, current.artifactSha256, prior.windowsManifestSha256), undefined);
+  strictEqual(resolveS09AValidationArtifacts(prior!.sourceCommit, current.artifactSha256, current.windowsManifestSha256), undefined);
+  strictEqual(resolveS09AValidationArtifacts(current.sourceCommit, prior!.artifactSha256, prior!.windowsManifestSha256), undefined);
+  strictEqual(resolveS09AValidationArtifacts(current.sourceCommit, current.artifactSha256, prior!.windowsManifestSha256), undefined);
 });
 
 test("S09A .6 dual observations use only the exact BVP-3 relay, preserving historical relay confinement", () => {
