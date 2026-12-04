@@ -1,5 +1,11 @@
 # Planning
 
+> [!IMPORTANT]
+> **PROJECT-WIDE OWNER HOLD — TEMPORARILY SUSPENDED AS OF 2026-12-04.**
+> The entire BRAIN project is paused while the Owner explores a potentially higher-quality method of solving the underlying problem. **No development, build, tests/PHX-CI, independent review, sync/device operation, integration, installation, or release is authorized.**
+> **R3 is NOT qualified and MUST NOT be executed without a fresh Owner directive.** Prior "active", "authorized", and "next step" statements below are retained as historical context and **do not authorize continuing work**. No automatic resume date.
+> See [authoritative project-wide suspension and frozen checkpoint](PROJECT-TEMPORARY-SUSPENSION-2026-12-04.md) and [project status in current-state.yaml](../state/current-state.yaml).
+
 Purpose: current target-system definition, workstream decomposition, requirement coverage, and verification planning derived from project authority.
 
 Allowed artifact classes: target-system specifications and traceability, canonical workstreams and their build decompositions, requirement-to-workstream coverage, and Stage-1/whole-project verification planning.
