@@ -31,7 +31,11 @@ $stageRoot = ''
 $framework = '4cf0c865c7b189641e2acebc0a6ad757b6f01992'
 $branch = 'NOT_SELECTED'
 try {
-$branch = 'fix/s09-bvp-live-controller-20261022'
+$branch = if ($RunS09ADualPhysicalReadiness) {
+  'fix/ws07-s09a-bvp6-binding-20261203'
+} else {
+  'fix/s09-bvp-live-controller-20261022'
+}
 # Explicit software-only feature verification cannot select any physical or recovery mode.
 if ($StageValidationArtifacts -and (-not $SoftwareOnlyBranch -or $SoftwareOnlyGovernance -or $RunWindowsPhysicalSmoke -or $UseRecoveredSoftwareEvidence -or $RecoverPreviouslyDispatchedWindowsSmoke -or $RunS09AReadinessSoftware -or $RunS09ADualPhysicalReadiness)) {
   throw 'Validation artifact staging requires ordinary software-only mode and cannot be combined with physical or recovery modes.'
