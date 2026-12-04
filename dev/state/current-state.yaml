@@ -3211,7 +3211,7 @@ s09a_bvp6_controller_binding_2026_12_03:
 bvp3_post_first_sync_cursor_continuity_repair_20261204:
   session: "build-brain-77"
   owner_direction: "2026-12-04_PROCEED_NARROW_CORRECTION"
-  status: "R3_ATOMIC_BASELINE_REPAIR_COMMITTED_PHXCI_PENDING"
+  status: "TEMPORARILY_SUSPENDED_BY_OWNER_R3_SOURCE_UNQUALIFIED"
   source_branch: "fix/bvp3-firstsync-inventory-continuity-20261204"
   accepted_predecessor_head: "165eeb6a6b0647f352453bffbfbf6fb6a163b5d4"
   physical_installed_source: "177b4ab42e3ed730efad902997456aa0aa62387c"
@@ -3232,9 +3232,9 @@ bvp3_post_first_sync_cursor_continuity_repair_20261204:
   next_qualification_workspace: "C:\\Temp\\brain-bvp3-inventory-phxci-r3"
   independent_review: "NOT_STARTED"
   source_installation: "NOT_AUTHORIZED_NOT_PERFORMED"
-  physical_retest: "PENDING_QUALIFICATION_AND_REVIEW"
+  physical_retest: "SUSPENDED_BY_OWNER_NOT_AUTHORIZED"
   master_integration: "NOT_AUTHORIZED"
-  next_action: "ONE_R3_LOCAL_PHXCI_RUN_THEN_FINAL_REVIEW_ONLY_IF_QUALIFIED"
+  next_action: "NO_R3_RUN_OR_REVIEW_UNTIL_FRESH_EXPLICIT_OWNER_RESUMPTION"
 
 # OWNER ORDER — PROJECT-WIDE SUSPENSION. This overrides historical active tasks.
 project_suspension_2026_12_04:
