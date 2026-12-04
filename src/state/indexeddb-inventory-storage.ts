@@ -1063,8 +1063,13 @@ export class IndexedDbInventoryObservationStore implements InventoryObservationS
         return await fail("invalid", "requested-learned-batch-not-supplied");
       if (m.parentGeneration !== null && !learnedBatch)
         return await fail("invalid", "incremental-publication-needs-continuous-learned-batch");
-      if (m.parentGeneration === null && learnedBatch)
-        return await fail("invalid", "baseline-cannot-commit-incremental-batch");
+      if (m.parentGeneration === null && learnedBatch &&
+          (input.expectedCanonicalCursor === null ||
+           learnedBatch.checkpoint.startingToken !== input.expectedCanonicalCursor ||
+           learnedBatch.checkpoint.terminalStartToken !== m.inputCursor ||
+           learnedBatch.checkpoint.terminalStartToken !== m.terminalCursor ||
+           learnedBatch.checkpoint.persistenceRevision !== input.expectedAuthorityPersistenceRevision))
+        return await fail("invalid", "baseline-learned-Changes-not-contiguous-with-census");
 
       for (const domain of ["content", "portable-config"] as const) {
         const rootId = contentDomainRoot(input.fence, domain);
