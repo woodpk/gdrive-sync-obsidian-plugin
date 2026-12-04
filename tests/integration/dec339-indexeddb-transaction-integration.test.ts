@@ -1690,9 +1690,13 @@ test("BVP-3 atomic rebaseline learns a proved cursor edge with the same inventor
     assert.equal(read.value.generation, baseline.manifest.generation);
     await read.value.release();
   }
+  const laterCandidate = candidate(g("bvp3-refuse-unreduced-baseline"), cursor1);
+  const later = { ...laterCandidate, manifest: {
+    ...laterCandidate.manifest, inputCursor: cursor1, baseStartToken: cursor1,
+  } };
   const subsequent = await new VerifiedInventoryBaselineCoordinator(
-    simulatedBaseline(baseline), inventory).publishBaseline(
-    fence, g("bvp3-refuse-unreduced-baseline"), { preserveCanonicalCursor: true });
+    simulatedBaseline(later), inventory).publishBaseline(
+    fence, later.manifest.generation, { preserveCanonicalCursor: true });
   assert.equal(subsequent.status, "recovery-required",
     "unreduced learned Changes must continue to block an unrelated baseline");
 });
