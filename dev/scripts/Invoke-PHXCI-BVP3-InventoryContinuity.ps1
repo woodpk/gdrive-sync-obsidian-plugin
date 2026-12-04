@@ -13,7 +13,7 @@ if (Get-Variable PSNativeCommandUseErrorActionPreference -ErrorAction SilentlyCo
 $branch = 'fix/bvp3-firstsync-inventory-continuity-20261204'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')).TrimEnd([char[]]@('\', '/'))
 $expectedRepo = 'C:\Temp\brain-bvp3-inventory-qualification'
-$runRoot = 'C:\Temp\brain-bvp3-inventory-phxci'
+$runRoot = 'C:\Temp\brain-bvp3-inventory-phxci-r2'
 $logFile = Join-Path $runRoot 'qualification-console-full.log'
 $framework = '4cf0c865c7b189641e2acebc0a6ad757b6f01992'
 $phx = Join-Path $env:LOCALAPPDATA ('PHX-CI\runtimes\' + $framework + '\scripts\Invoke-PhxCi.ps1')
