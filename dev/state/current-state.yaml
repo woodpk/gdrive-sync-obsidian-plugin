@@ -3152,7 +3152,7 @@ s09_dec367_integration_2026_11_30:
   source_readiness_status: "STATIC_INSPECTION_COMPLETE_EXECUTION_PENDING"
 
 s09a_bvp6_controller_binding_2026_12_03:
-  status: "SOFTWARE_ONLY_REVIEW_ACCEPTED_REVIEWER_TO_BUILDER_TRANSFER_PUBLISHED"
+  status: "COMPLETE_ACCEPTED_SOFTWARE_ONLY_ADMINISTRATIVE_CLOSEOUT_NO_PROMOTION"
   active_workstream: "WS-07-brain-verification-platform"
   active_build_unit: "S09A_BVP6_CONTROLLER_BINDING"
   handoff-count: 2
@@ -3185,4 +3185,19 @@ s09a_bvp6_controller_binding_2026_12_03:
   reviewer_handoff_document: "dev/state/handoffs/s09a-bvp6-controller-binding-reviewer-to-builder-2026-12-03.md"
   reviewer_handoff_addendum: "dev/reviews/s09a-bvp6-controller-binding-review-brain-12-administrative-handoff-addendum-2026-12-03.md"
   outgoing_reviewer_to_builder_basis_state_commit: "5069780e2e4f482a830a01e242ff0ad3c033218b"
-  next_action: "BUILDER_ADMINISTRATIVE_SOFTWARE_ONLY_ACCEPTANCE_CLOSEOUT_NO_INSTALLATION_NO_PHYSICAL_DISPATCH"
+  builder_closeout_status: "COMPLETE_ACCEPTED_SOFTWARE_ONLY_NO_PROMOTION"
+  builder_closeout_session: "build-brain-77"
+  builder_closeout_received_handoff_count: 2
+  builder_closeout_received_state_commit: "8f087260d8358244474978eb1976706b7d63ca7b"
+  builder_closeout_received_handoff_document_commit: "30d1430eb06cd227d9024e6922795ccd7c6e1925"
+  builder_closeout_accepted_source_sha: "7e0bc92c17f75765026574204a0232c977965c67"
+  builder_closeout_accepted_tree_sha: "971ca0d50c1fac73e82388ac33bf7b89248f8b45"
+  builder_closeout_review_verdict: "PASS_WITH_MINOR_FINDINGS"
+  builder_closeout_review_report_commit: "1ef0671bb2ed48ea6d89d7edbe596434c3840a48"
+  builder_closeout_phxci_run_id: "c02898d6-8cc9-4968-83c6-a59a6f101b4b"
+  builder_closeout_original_evidence_commit: "fc1301688a651103954b056fec2620a83d2360e4"
+  builder_closeout_source_changes: "NONE"
+  builder_closeout_requalification: "NOT_PERFORMED_NOT_REQUIRED_ADMINISTRATIVE_ONLY"
+  builder_closeout_minor_findings: "M01_HISTORICAL_COMMENT;M02_NO_PHYSICAL_PROOF;M03_BLIND_PASS_LIMITATION"
+  builder_closeout_next_gate: "SEPARATE_OWNER_AUTHORIZATION_REQUIRED_FOR_INTEGRATION_INSTALLATION_PHYSICAL_OPERATIONS_RELEASE"
+  next_action: "AWAIT_SEPARATE_EXPLICIT_OWNER_AUTHORIZATION_NO_FURTHER_ACTION_UNDER_THIS_BUILD_UNIT"
