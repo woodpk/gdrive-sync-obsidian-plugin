@@ -1,6 +1,7 @@
 /**
  * DEC-339 D339-05 / Step 6: opt-in verified inventory planning.
- * Ordinary enabled planning never delegates to legacy incremental Changes.
+ * Ordinary enabled planning uses verified inventory; a bounded rebuild can
+ * learn the existing canonical Changes gap before inventory publication.
  * Full and recovery observations remain explicit canonical safety paths.
  */
 import type {
@@ -20,6 +21,7 @@ import type { IndexedDbInventoryObservationStore } from "../state/indexeddb-inve
 import { inventoryFenceMatches } from "../state/verified-metadata-inventory-validation";
 import { readVerifiedInventoryListing } from "./verified-inventory-planning-projection";
 import type { VerifiedMetadataInventoryReader } from "../drive/verified-metadata-inventory-reader";
+import { persistLearnedRemoteBatch } from "./product-controller";
 import { ProductSnapshotAssembler, SnapshotAssemblyError, type AssembledPlanningInput } from "./snapshot-assembler";
 import type { InventoryPlanningBoundary } from "./inventory-planning-cutover";
 
@@ -164,6 +166,26 @@ export class InventoryBackedSnapshotAssembler extends ProductSnapshotAssembler {
       if (attempt.kind === "rebuild" && !rebuilt && !replayed && attempt.authority && this.options.refresh &&
           this.options.inventory.prepareRemoteRebaseline) {
         rebuilt = true;
+        // First sync can commit real remote mutations before any verified inventory
+        // generation exists. Rebuilding against a newer provider horizon must NOT
+        // silently skip the intervening Changes. Learn them through the existing
+        // canonical durable-batch/CAS writer before attempting a guarded baseline.
+        if (attempt.authority.canonicalCursor && this.options.reliableChanges) {
+          const authorityStore = this.boundAuthority ?? this.options.authorityStore;
+          if (!authorityStore)
+            throw new SnapshotAssemblyError("recovery-required", "inventory rebaseline requires a trusted durable Changes writer");
+          const observed = await super.assemble(true, runId);
+          if (observed.mode !== "incremental" || !observed.remoteChangeBatch ||
+              observed.input.state.status !== "trusted" ||
+              observed.remoteEnumeration.status !== "complete")
+            throw new SnapshotAssemblyError("recovery-required", "inventory rebaseline requires complete canonical Changes continuity");
+          await persistLearnedRemoteBatch(observed, authorityStore,
+            { stateStore: this.options.state, stateContext: this.options.stateContext });
+          // Persistence revisions and the canonical cursor have changed: never
+          // reuse the original inventory fence or rebaseline CAS expectations.
+          attempt = await this.attemptInventory(runId);
+          if (attempt.kind !== "rebuild") continue;
+        }
         const prepared = await this.options.inventory.prepareRemoteRebaseline(attempt.fence, attempt.authority);
         if (prepared.status !== "prepared")
           throw new SnapshotAssemblyError("recovery-required", "verified inventory rebuild refused: " + prepared.reason);
