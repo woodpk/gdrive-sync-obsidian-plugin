@@ -10,6 +10,8 @@ import {
   type RemoteFolderCreateRecoveryReadPort,
   type ReliableRemoteMutationPort,
   type StateRevision,
+  type StateLoadContext,
+  type SynchronizationStateStore,
   type SynchronizationAuthorityStoreV1_1,
 } from "../contracts";
 import type { DiagnosticLogger } from "../diagnostics/diagnostic-logger";
@@ -41,7 +43,7 @@ function nextRevision(current: StateRevision): StateRevision {
 export async function persistLearnedRemoteBatch(
   assembly: AssembledPlanningInput,
   authorityStore: SynchronizationAuthorityStoreV1_1,
-  options: Pick<ProductControllerOptions, "stateStore" | "stateContext">,
+  options: { readonly stateStore: SynchronizationStateStore; readonly stateContext: StateLoadContext },
 ): Promise<void> {
   const batch = assembly.remoteChangeBatch;
   if (!batch) return;
