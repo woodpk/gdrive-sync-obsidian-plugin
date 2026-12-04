@@ -185,6 +185,8 @@ export class InventoryBackedSnapshotAssembler extends ProductSnapshotAssembler {
           // reuse the original inventory fence or rebaseline CAS expectations.
           attempt = await this.attemptInventory(runId);
           if (attempt.kind !== "rebuild") continue;
+          if (!attempt.authority)
+            throw new SnapshotAssemblyError("recovery-required", "inventory rebuild lost its trusted authority fence after Changes learning");
         }
         const prepared = await this.options.inventory.prepareRemoteRebaseline(attempt.fence, attempt.authority);
         if (prepared.status !== "prepared")
