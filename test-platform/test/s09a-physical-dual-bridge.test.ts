@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { getLiveBattery } from "./batteries/battery-registry";
 import { scenarioDefinitionDigest } from "../src/scenario/scenario-checkpoint";
-import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
+import { S09A_CURRENT_VALIDATION_ARTIFACTS, S09A_PRIOR_VALIDATION_ARTIFACTS, S09A_VALIDATION_ARTIFACTS, resolveS09AValidationArtifacts, currentS09AControllerPathsAllowed, isCurrentS09AArtifact } from "./batteries/s09a-validation-artifacts";
 import {
   buildLiveRunnerArguments, publicPhysicalDeviceId,
   projectPhysicalDualReadinessResultForEvidence,
@@ -319,4 +319,54 @@ test("current controller descendant allowlist excludes product, device runtime, 
     "dev/test-results/058c81d4-b119-443d-bdbd-8d71f6aef044/../result.json"]) {
     strictEqual(currentS09AControllerPathsAllowed([path]), false, path);
   }
+});
+
+const bvp3Relay = "D:\\~TESTING\\bvp-3\\.obsidian\\plugins\\brain-google-drive-sync\\.bvp-relay";
+
+test("S09A .6 pair is exact-source and same-manifest on Windows and iOS; prior pairs remain immutable", () => {
+  const current = S09A_CURRENT_VALIDATION_ARTIFACTS;
+  const prior = S09A_PRIOR_VALIDATION_ARTIFACTS;
+  strictEqual(current.sourceCommit, "177b4ab42e3ed730efad902997456aa0aa62387c");
+  strictEqual(current.artifactSha256, "dbe2468a204a587853eeee7fe6a967d822ed5997a18e925ef04054edab71ddfe");
+  strictEqual(current.windowsManifestSha256, "f6c02466d55b47e2cfb55c5efc9fee5d4ca32d5626048f5e22dfe45fbb2b2fef");
+  strictEqual(current.iosManifestSha256, current.windowsManifestSha256);
+  strictEqual(current.windowsIdentitySha256, "c4a88d333c5b28ed168182c53cf1dbf521b7f6c9c8c1e415670826230408d48d");
+  strictEqual(current.iosIdentitySha256, current.windowsIdentitySha256);
+  strictEqual(current.iosReleaseTag, "0.1.20-bvp.6");
+  strictEqual(prior.sourceCommit, "1182bedd252342a25e04dd3a699c31fe49a982a1");
+  strictEqual(prior.iosReleaseTag, "0.1.20-bvp.4");
+  strictEqual(resolveS09AValidationArtifacts(prior.sourceCommit, prior.artifactSha256, prior.windowsManifestSha256), prior);
+  strictEqual(resolveS09AValidationArtifacts(current.sourceCommit, current.artifactSha256, current.windowsManifestSha256), current);
+  strictEqual(isCurrentS09AArtifact(prior.sourceCommit, prior.artifactSha256), false);
+  strictEqual(isCurrentS09AArtifact(current.sourceCommit, current.artifactSha256), true);
+  strictEqual(resolveS09AValidationArtifacts(prior.sourceCommit, current.artifactSha256, current.windowsManifestSha256), undefined);
+  strictEqual(resolveS09AValidationArtifacts(current.sourceCommit, prior.artifactSha256, prior.windowsManifestSha256), undefined);
+  strictEqual(resolveS09AValidationArtifacts(current.sourceCommit, current.artifactSha256, prior.windowsManifestSha256), undefined);
+});
+
+test("S09A .6 dual observations use only the exact BVP-3 relay, preserving historical relay confinement", () => {
+  const current = S09A_CURRENT_VALIDATION_ARTIFACTS;
+  const currentAttempt = { ...attempt(), sourceCommit: current.sourceCommit, artifactSha256: current.artifactSha256 };
+  const bvp3 = { ...paths, relayRoot: bvp3Relay, physicalPluginRelayRoot: bvp3Relay };
+  const args = buildLiveRunnerArguments(currentAttempt, bvp3, [], false, rawByLabel);
+  strictEqual(args[args.indexOf("--relay-root") + 1], bvp3Relay);
+  throws(() => buildLiveRunnerArguments(currentAttempt, paths, [], false, rawByLabel), /physical|relay|scope|path|root/i);
+  throws(() => buildLiveRunnerArguments(attempt(), bvp3, [], false, rawByLabel), /physical|relay|scope|path|root/i);
+  throws(() => buildLiveRunnerArguments(currentAttempt, { ...bvp3,
+    relayRoot: "D:\\~TESTING\\other\\.obsidian\\plugins\\brain-google-drive-sync\\.bvp-relay",
+    physicalPluginRelayRoot: "D:\\~TESTING\\other\\.obsidian\\plugins\\brain-google-drive-sync\\.bvp-relay",
+  }, [], false, rawByLabel), /physical|relay|scope|path|root/i);
+});
+
+test("S09A .6 uses the bounded correction branch; historical physical mode is unchanged and consent is still required", () => {
+  const operator = readFileSync(resolve(process.cwd(), "dev/scripts/Invoke-PHXCI-S09-WindowsRelayCorrection.ps1"), "utf8");
+  const bridge = readFileSync(resolve(process.cwd(), "test-platform/test/batteries/phxci-physical-bridge.ts"), "utf8");
+  strictEqual(operator.includes("'fix/ws07-s09a-bvp6-binding-20261203'"), true);
+  strictEqual(operator.includes("'fix/s09-bvp-live-controller-20261022'"), true);
+  strictEqual(operator.includes("if ($RunS09ADualPhysicalReadiness)"), true);
+  strictEqual(operator.includes("$confirmation = Read-Host $approvalPrompt"), true);
+  strictEqual(operator.includes("if ($confirmation -cne 'YES')"), true);
+  strictEqual(operator.includes("BVP_S09A_DUAL_OWNER_APPROVAL"), true);
+  strictEqual(bridge.includes("--run-approved-s09a-dual-readiness"), true);
+  strictEqual(bridge.includes("physical-approval-or-existing-mailbox-unconfirmed"), true);
 });
