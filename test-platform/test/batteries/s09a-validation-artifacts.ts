@@ -15,7 +15,7 @@ export const S09A_VALIDATION_ARTIFACTS = Object.freeze({
 /** Historical .4 staged pair, measured by PHX-CI run
  * 058c81d4-b119-443d-bdbd-8d71f6aef044; retain immutable evidence.
  */
-export const S09A_PRIOR_VALIDATION_ARTIFACTS = Object.freeze({
+const S09A_PRIOR_VALIDATION_ARTIFACTS = Object.freeze({
   sourceCommit: "1182bedd252342a25e04dd3a699c31fe49a982a1",
   artifactSha256: "d79f6e551bf046eee6a2a727107ed5de152a8c4984b4105e5adb2ef12e702bf9",
   windowsManifestSha256: "d4e1c6602550e5c6cbd5d233dcc993abca9955d03777a683ce4ab37b01747965",
