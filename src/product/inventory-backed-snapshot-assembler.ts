@@ -172,7 +172,8 @@ export class InventoryBackedSnapshotAssembler extends ProductSnapshotAssembler {
         // writing it first would create an unreduced legacy backlog that correctly
         // blocks baseline publication.
         let contiguousChanges: DurableRemoteChangeBatch | undefined;
-        if (attempt.authority.canonicalCursor !== attempt.boundary?.cursor) {
+        if (inventoryContinuityGrant(attempt.fence.scopePolicyFingerprint) &&
+            attempt.authority.canonicalCursor !== attempt.boundary?.cursor) {
           if (!attempt.authority.canonicalCursor || !attempt.boundary ||
               !this.options.reliableChanges || !(this.boundAuthority ?? this.options.authorityStore))
             throw new SnapshotAssemblyError("recovery-required", "inventory rebaseline needs a verified canonical Changes boundary");
